@@ -1,6 +1,6 @@
 import CustomerButtons from './CustomerButtons.jsx'
 import CustomerBasic from './CustomerBasic.jsx'
-import AddressDisplay from './AddressDisplay.jsx'
+import CustomerAddressDisplay from './CustomerAddressDisplay.jsx'
 import ContactTable from '../Tables/ContactTable.jsx'
 import EquipmentTable from '../Tables/EquipmentTable.jsx'
 import LicenseTable from '../Tables/LicenseTable.jsx'
@@ -9,12 +9,15 @@ import CustomerTicketTable from '../Tables/CustomerTicketTable.jsx'
 import FirewallDisplay from './FirewallDisplay.jsx'
 import Servers from './Servers.jsx'
 
-const CustomerDisplay = ({handleRowClick}) => {
+const CustomerDisplay = ({handleRowClick, custId}) => {
+
 
   return (
     <>
       <CustomerBasic/>
-      <AddressDisplay/>
+
+      <CustomerAddressDisplay recordType={"customer"} custId={custId}/>
+
       <FirewallDisplay />
       <Servers />
       <ContactTable/>

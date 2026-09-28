@@ -98,6 +98,7 @@ const getSelectedCustomerData = async (id, dispatch) => {
         const selectedCustomerJson = await selectedCustomerData.json();
 
         if (selectedCustomerJson.status === 200) {
+            // load into the customer state slice
             await dispatch(selectedCustomerActions.loadCustomerData(selectedCustomerJson.customer));
             return ({ status: 200, message: "Successfully Fetched" })
         } else {
@@ -106,8 +107,28 @@ const getSelectedCustomerData = async (id, dispatch) => {
     } catch (error) {
         return ({ status: error.status, message: error.message })
     }
-
 }
+
+// const addrResults = await getAddressData(recordType, id);
+// if (addrResults.status !== 200) { toast.error(`${addrResults.status} - ${addrResults.message}`) }
+const getAddressData = async (recordType, id) => {
+    try {
+        const AddressData = await fetch(`${urls.addressAPI}/${recordType}/${id}`);
+        if (!AddressData.ok) { 
+            return({status: AddressData.status, message: AddressData.statusText}) 
+        }
+
+        const AddressJson = await AddressData.json();
+
+        return AddressJson;
+        
+    } catch (error) {
+        return ({ status: error.status, message: error.message })
+    }
+}
+
+
+
 
 // const techniciansResults = await getTechnicians(dispatch);
 // if (techniciansResults.status !== 200) { toast.error(`${techniciansResults.status} - ${techniciansResults.message}`) }
@@ -257,5 +278,6 @@ export { formatRemainingSeconds,
     getSelectedTicketData,
     getTicketTasksData,
     getTicketQueueTableData,
-    getAllContactsData
+    getAllContactsData,
+    getAddressData
 }

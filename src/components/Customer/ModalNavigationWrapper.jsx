@@ -4,7 +4,6 @@ import CustomerButtons from './CustomerButtons'
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
 import ContactTable from '../Tables/ContactTable.jsx';
-import AddressDisplay from './AddressDisplay';
 import EquipmentTable from '../Tables/EquipmentTable';
 import LicenseTable from '../Tables/LicenseTable';
 import PicturesCarousel from './PicturesCarousel';
@@ -32,6 +31,7 @@ const ModalNavigationWrapper = ({ id }) => {
         // Wrap in an async
         const getData = async () => {
             try {
+                // Get the data and put in the state slice. May need to revisit this one and trim down the data we are grabbing
                 const results = await getSelectedCustomerData(id, dispatch);
                 if (results.status !== 200) { toast.error(`${results.status} - ${results.message}`) }
             } catch (error) {
@@ -74,7 +74,7 @@ const ModalNavigationWrapper = ({ id }) => {
 
                     <Tab eventKey="home" title="Home">
                         <CustomerButtons openNewTab={openNewTab} recordType={"customer"} />
-                        <CustomerDisplay handleRowClick={handleRowClick} />
+                        <CustomerDisplay handleRowClick={handleRowClick} custId={id}/>
                     </Tab>
 
                     <Tab eventKey="contact" title="Contacts">

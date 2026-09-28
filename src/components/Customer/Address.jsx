@@ -1,28 +1,10 @@
-import { useEffect, useState, useRef } from 'react'
-import Loading from '../LoadingScreens/Loading.jsx'
-import { useSelector, useDispatch } from 'react-redux'
-import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
-import { getSelectedCustomerData, getAllCustomers } from "../../util/helperFunctions";
-import { toast } from 'react-toastify';
-import Buttontabi from '../Button/Buttontabi';
-import { useForm } from "react-hook-form"
-import regexPatterns from '../../util/regexPatterns';
-import urls from "../../util/apiPaths.json";
-import usStates from '../../util/usStates.json';
-import countries from '../../util/countries.json';
+import React from 'react'
 
-const AddressDisplay = ({ recordType, id }) => {
+const Address = () => {
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [hasError, setHasError] = useState(false);
-  const [isPending, setIsPending] = useState(false);
-  const [clipboard, setClipboard] = useState(false);
-  const [editingField, setEditingField] = useState("empty");
-
-  const selectedCustomer = useSelector(state => state.scust.customer);
+ const selectedCustomerAddresses = useSelector(state => state.scust.customer.addresses)
 
   const dispatch = useDispatch();
-
 
   // registration for the react form
   const {
@@ -47,47 +29,6 @@ const AddressDisplay = ({ recordType, id }) => {
   }
 
 
-  // handle these two timers with a reference
-  const clipTimer = useRef(null);
-
-
-  // Clean up any residuals on the clipboard
-  useEffect(() => {
-
-    // unmount callback to clean up some timer stuff
-    return () => {
-      if (clipTimer.current != null) {
-        window.clearTimeout(clipTimer)
-      }
-    }
-  }, [])
-
-
-
-  // const copyToClipboard = (type, value) => {
-
-  //   if (value === "" || value == null) {
-  //     toast.warning("Nothing to copy");
-  //     return;
-  //   }
-
-  //   if (type === "Email") { setClipboard("Email") }
-  //   if (type === "Phone") { setClipboard("Phone") }
-  //   if (type === "Phone2") { setClipboard("Phone2") }
-  //   if (type === "Website") { setClipboard("Website") }
-  //   if (type === "vpn_endpoint") { setClipboard("vpn_endpoint") }
-
-  //   clipTimer.current = setTimeout(() => {
-  //     setClipboard(false);
-  //   }, 3000);
-  //   toast.success("Copied!");
-  //   navigator.clipboard.writeText(value);
-
-  //   return;
-  // }
-
-
-
   const onSubmit = async (formData) => {
 
     setIsPending(true); // invoke spinner
@@ -105,7 +46,7 @@ const AddressDisplay = ({ recordType, id }) => {
 
 
     try {
-      const results = await fetch(`${urls.addressAPI}/${formData.id}`, {
+      const results = await fetch(`${urls.addressAPI}/${addressId}`, {
         method: "PUT",
         headers: {
           "Content-Type": 'application/json'
@@ -136,7 +77,10 @@ const AddressDisplay = ({ recordType, id }) => {
         const customerTableResults = await getAllCustomers(dispatch);
         if (customerTableResults.status !== 200) { toast.error(`${customerTableResults.status} - ${customerTableResults.message}`) }
 
+        // refresh the data in this component???
+
         swapToNormalField();
+        reset();
         setIsPending(false)
         return;
       } else {
@@ -151,24 +95,10 @@ const AddressDisplay = ({ recordType, id }) => {
     }
   }
 
-
-
-
-
-
   return (
-    <>
-      {isPending && <Loading />}
-      {!isPending && hasError && <ErrorAlert error={errorMessage} />}
-      {!isPending && !hasError &&
-        <>
-          <hr></hr>
-          <h5 className="text-center baskerville-font mb-3">Addresses</h5>
-          {selectedCustomer?.addresses && selectedCustomer.addresses?.length < 1 && <p className="text-center">No Addresses recorded for this customer.</p>}
-
-          {selectedCustomer?.addresses && selectedCustomer.addresses?.length >= 1 &&
-            <>
-              {selectedCustomer.addresses.map(address => (
+   <>
+               <>
+              {selectedCustomerAddresses.map(address => (
 
                 <div key={address.id}>
                   <p className={`ms-start baskerville-font mb-3 ${address.type == 'Billing' ? `text-success` : `text-tabi-logo`}  `}>{address.type}</p>
@@ -177,7 +107,7 @@ const AddressDisplay = ({ recordType, id }) => {
 
 
 
-                      {editingField && editingField === "street1" ?
+                      {editingField && editingField === `street1_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -209,7 +139,7 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.street1}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("street1")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`street1_${address.id}`)}></i>
                           </div>
                         </div>
                       }
@@ -222,7 +152,7 @@ const AddressDisplay = ({ recordType, id }) => {
 
 
 
-                      {editingField && editingField === "street2" ?
+                      {editingField && editingField === `street2_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -254,13 +184,13 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.street2}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("street2")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`street2_${address.id}`)}></i>
                           </div>
                         </div>
                       }
 
 
-                      {editingField && editingField === "city" ?
+                      {editingField && editingField === `city_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -292,7 +222,7 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.city}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("city")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`city_${address.id}`)}></i>
                           </div>
                         </div>
                       }
@@ -310,7 +240,7 @@ const AddressDisplay = ({ recordType, id }) => {
                     <div className="col-12 col-xl-6">
 
 
-                      {editingField && editingField === "county" ?
+                      {editingField && editingField === `county_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -342,14 +272,14 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.county}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("county")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`county_${address.id}`)}></i>
                           </div>
                         </div>
                       }
 
 
 
-                      {editingField && editingField === "state" ?
+                      {editingField && editingField === `state_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -359,9 +289,9 @@ const AddressDisplay = ({ recordType, id }) => {
                                 <label className="col-form-label">State</label>
                               </div>
                               <div className="col-12 col-md-9">
-                                  <select {...register('state', { required: true, pattern: regexPatterns.alphaNumeric })} 
+                                <select {...register('state', { required: true, pattern: regexPatterns.alphaNumeric })}
                                   defaultValue={address.state} className={errors.state && dirtyFields.state ? 'form-select is-invalid' : 'form-select'}>
-                                    {usStates.map(state => <option key={state.name} value={state.abbreviation}>{state.name}</option>)}
+                                  {usStates.map(state => <option key={state.name} value={state.abbreviation}>{state.name}</option>)}
                                 </select>
                               </div>
                               <input type='hidden' {...register("id")} defaultValue={address.id} />
@@ -380,7 +310,7 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.state}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("state")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`state_${address.id}`)}></i>
                           </div>
                         </div>
                       }
@@ -393,7 +323,7 @@ const AddressDisplay = ({ recordType, id }) => {
 
 
 
-                      {editingField && editingField === "zip" ?
+                      {editingField && editingField === `zip_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -403,10 +333,10 @@ const AddressDisplay = ({ recordType, id }) => {
                                 <label className="col-form-label">Zip</label>
                               </div>
                               <div className="col-12 col-md-9">
-                                <input {...register('zip', { required: true, pattern: regexPatterns.zip })} 
-                                className={errors.zip && dirtyFields.zip ? 'form-control is-invalid' : 'form-control'} 
-                                placeholder={"Zip (Required)"} 
-                                defaultValue={address.zip}/>
+                                <input {...register('zip', { required: true, pattern: regexPatterns.zip })}
+                                  className={errors.zip && dirtyFields.zip ? 'form-control is-invalid' : 'form-control'}
+                                  placeholder={"Zip (Required)"}
+                                  defaultValue={address.zip} />
 
                               </div>
                               <input type='hidden' {...register("id")} defaultValue={address.id} />
@@ -425,13 +355,13 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.zip}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("zip")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`zip_${address.id}`)}></i>
                           </div>
                         </div>
                       }
 
 
-                      {editingField && editingField === "country" ?
+                      {editingField && editingField === `country_${address.id}` ?
                         <div className="row mb-3">
                           <form onSubmit={handleSubmit(onSubmit)}>
 
@@ -441,9 +371,9 @@ const AddressDisplay = ({ recordType, id }) => {
                                 <label className="col-form-label">Country</label>
                               </div>
                               <div className="col-12 col-md-9">
-                                   <select  {...register('country', { required: false, pattern: regexPatterns.alphaNumeric })} 
-                                   defaultValue={address.country} className={errors.country && dirtyFields.country ? 'form-select is-invalid' : 'form-select'}>
-                                    {countries.map(country => <option key={country.name} value={country.abbreviation}>{country.name}</option>)}
+                                <select  {...register('country', { required: false, pattern: regexPatterns.alphaNumeric })}
+                                  defaultValue={address.country} className={errors.country && dirtyFields.country ? 'form-select is-invalid' : 'form-select'}>
+                                  {countries.map(country => <option key={country.name} value={country.abbreviation}>{country.name}</option>)}
                                 </select>
                               </div>
                               <input type='hidden' {...register("id")} defaultValue={address.id} />
@@ -462,7 +392,7 @@ const AddressDisplay = ({ recordType, id }) => {
                             <div>{address.country}</div>
                           </div>
                           <div className="col-lg-1">
-                            <i className="las la-edit icon-hover" onClick={() => swapToEditField("country")}></i>
+                            <i className="las la-edit icon-hover" onClick={() => swapToEditField(`street2_${address.id}`)}></i>
                           </div>
                         </div>
                       }
@@ -483,11 +413,8 @@ const AddressDisplay = ({ recordType, id }) => {
 
               ))}
             </>
-          }
-        </>
-      }
-    </>
+   </>
   )
 }
 
-export default AddressDisplay
+export default Address

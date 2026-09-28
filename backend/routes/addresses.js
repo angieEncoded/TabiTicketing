@@ -6,16 +6,30 @@ const { validateNewAddress } = require("../util/validationHelpers")
 const Address = require('../models/Address');
 const { validateAddressPut } = require("../util/validationHelpers");
 
-// fetch all addresses for a customer
+// fetch all addresses for a given record type
 router.get("/:recordType/:id", async (req, res, next) => {
-
+    
     const {recordType, id} = req.params;
     let results;
-    if (recordType === 'customer') { results = await Address.findAll({ where:{'customerId': id} });}
-    if (recordType === 'contact') { results = await Address.findAll({ where:{'contactId': id} });}
-    if (recordType === 'technician') { results = await Address.findAll({ where:{'technicianId': id} });}
+    
+    try {
+        if (recordType === 'customer') { results = await Address.findAll({ where:{'customerId': id} });}
+        if (recordType === 'contact') { results = await Address.findAll({ where:{'contactId': id} });}
+        if (recordType === 'technician') { results = await Address.findAll({ where:{'technicianId': id} });}
 
-    return res.json(results);
+        if(results.length < 1){
+            return res.json({ status: 400, message: "No addresses exist for that record" })
+        } else {
+            return res.json({ status: 200, message: "Successfully Fetched", addresses: results})
+        }
+
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+
+
+
 })
 
 
