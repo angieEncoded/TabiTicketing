@@ -160,6 +160,8 @@ node scripts/create-admin.js
 
 It asks for an email, your name, and a password (at least 12 characters). This becomes the System Administrator account.
 
+Add everyone else in the app, under **Users** in the sidebar. System Administrators and managers can add, edit, deactivate and reactivate accounts and reset passwords; only a System Administrator can create or change another System Administrator. A password set for someone else is temporary: they choose their own at next sign in.
+
 **Optional: add demo data.** A new install has no customers or tickets. To fill it with made-up ones you can click around in, run:
 
 ```bash

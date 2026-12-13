@@ -14,6 +14,7 @@ const publicUser = (user) => ({
     job_title: user.job_title,
     theme: user.theme || 'LIGHT',
     default_visit_type: user.default_visit_type || 'ONSITE',
+    must_change_password: Boolean(user.must_change_password),
 });
 
 // Name used for the added_by / updated_by audit columns

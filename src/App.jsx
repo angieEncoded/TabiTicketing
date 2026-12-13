@@ -14,7 +14,8 @@ import CustomerTable from "./pages/CustomerTable";
 import Login from "./components/Authentication/Login";
 import AddCustomer from "./pages/AddCustomer"
 import History from './pages/History';
-import AddUser from './pages/AddUser';
+import ManageUsers from './pages/ManageUsers';
+import SetNewPassword from './components/Authentication/SetNewPassword';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Profile from './pages/Profile';
@@ -23,7 +24,6 @@ import TicketQueue from './pages/TicketQueue';
 import TabiCalendar from './pages/TabiCalendar';
 import Error from './pages/Error';
 // import AddTicket from './pages/AddTicket';
-import AddUSer from './pages/AddUser';
 import Contacts from './pages/Contacts';
 // import AllTickets from './pages/AllTickets';
 import OpenTasks from './pages/OpenTasks';
@@ -43,7 +43,7 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/customers", element: <CustomerTable />  },
       { path: "/add-customer", element: <AddCustomer /> },
-      { path: "/add-user", element: <AddUser /> },
+      { path: "/manage-users", element: <ManageUsers /> },
       { path: "/calendar", element: <TabiCalendar /> },
       { path: "/reports", element: <Reports /> },
       { path: "/knowledge-base", element: <KnowledgeBase /> },
@@ -94,7 +94,8 @@ function App() {
     <>
       {/* Initial state of the app, login with nothing else loading */}
       {!isAuthenticated && <Login />}
-      {isAuthenticated && <RouterProvider router={router} />}
+      {isAuthenticated && user.must_change_password && <SetNewPassword />}
+      {isAuthenticated && !user.must_change_password && <RouterProvider router={router} />}
     </>
 
   )

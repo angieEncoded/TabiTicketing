@@ -185,6 +185,12 @@ const addDemoData = async (bulk) => {
     await db.transaction(async (transaction) => {
         const techIds = [];
         for (const tech of technicians) {
+            // one account per email, so use the one that is already there
+            const [existing] = await db.query('SELECT id FROM users WHERE work_email = ?', { replacements: [tech.work_email], type: QueryTypes.SELECT, transaction });
+            if (existing) {
+                techIds.push(existing.id);
+                continue;
+            }
             techIds.push(await insert('users', { ...tech, status: 'Active', role: 'SUPPORT', is_technician: '1', notes: 'Demo technician. Has no password, so it cannot log in.' }, transaction));
         }
 

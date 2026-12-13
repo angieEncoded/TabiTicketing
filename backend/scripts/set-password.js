@@ -22,7 +22,7 @@ const main = async () => {
     const password = await askNewPassword();
 
     await User.update(
-        { password_hash: await hashPassword(password), updated_by: 'set-password script' },
+        { password_hash: await hashPassword(password), must_change_password: false, updated_by: 'set-password script' },
         { where: { id: user.id } }
     );
 

@@ -21,11 +21,15 @@ const User = db.define('user', {
     default_visit_type: {type: Sequelize.STRING, allowNull: false, defaultValue: 'ONSITE'},
     password_hash: {type: Sequelize.STRING(255), allowNull: true},
     last_login: {type: Sequelize.DATE, allowNull: true},
+    must_change_password: {type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false}, // set when someone else chose the password
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},
 }, {
     paranoid: true,
+    // One account per sign in email, deleted accounts included. Declared here, not as
+    // `unique: true` on the column, so that syncing doesn't add another copy every start.
+    indexes: [{ name: 'users_work_email_unique', unique: true, fields: ['work_email'] }],
     // Never send password hashes anywhere by default, including when users are
     // included in other queries (tickets, comments, etc).
     // Use User.scope('withPassword') only where a login is being checked.

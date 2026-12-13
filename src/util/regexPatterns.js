@@ -6,7 +6,7 @@ const regexPatterns = {
         // alphaNumeric: /^[a-zA-Z0-9.,!?;:()'"\s]+$/,
         numericSigned: /^-?\d+$/,
         phone: /^(\+0?1\s)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}$/,
-        email: /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/,
+        email: /^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
         date: /^[0-9]{4}[/-][0-9]{2}[/-][0-9]{2}$/,
         website: /^(https?:\/\/)?([\w.-]+)+(:[0-9]{1,5})?(\/.*)?$/i,
         middleInitial: /^[a-zA-Z0-9._-\s]{1}$/,

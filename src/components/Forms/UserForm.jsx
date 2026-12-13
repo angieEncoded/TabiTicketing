@@ -1,7 +1,7 @@
 
 import { useForm } from "react-hook-form"
 import { useState, useEffect, use } from "react";
-import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Buttontabi from "../Button/Buttontabi";
 import regexPatterns from "../../util/regexPatterns";
 import { toast } from "react-toastify";
@@ -10,12 +10,35 @@ import PhoneInput from 'react-phone-number-input/react-hook-form-input';
 import { MIN_PASSWORD_LENGTH } from "../../util/authApi";
 import RichTextField from '../RichText/RichTextField';
 
-const UserForm = () => {
+export const roles = [
+  { value: 'SUPPORT', title: 'Customer Support' },
+  { value: 'OFFICE', title: 'Office Administration' },
+  { value: 'MGMT', title: 'Management' },
+  { value: 'SYSADMIN', title: 'System Administration' },
+];
+
+const textFields = ['first_name', 'middle_name', 'last_name', 'work_email', 'job_title', 'extension', 'personal_email', 'notes'];
+const phones = ['work_phone', 'cell_phone'];
+// the phone inputs only understand numbers stored with their country code
+const international = value => value?.startsWith('+') ? value : undefined;
+
+// Adds a user, or edits the one given
+const UserForm = ({ user, onSaved, onCancel }) => {
 
   const [isPending, setIsPending] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const me = useSelector(store => store.auth.user);
 
-  const dispatch = useDispatch();
+  // only a System Administrator hands out that role, and nobody changes their own
+  const roleChoices = roles.filter(role => user && user.id === me.id
+    ? role.value === user.role
+    : role.value !== 'SYSADMIN' || me.role === 'SYSADMIN');
+
+  const defaultValues = user ? {
+    ...Object.fromEntries(textFields.map(name => [name, user[name] ?? ''])),
+    ...Object.fromEntries(phones.map(name => [name, international(user[name])])),
+    role: user.role,
+    is_technician: ['1', 'true'].includes(String(user.is_technician)),
+  } : { status: 'Active', role: 'SUPPORT' };
 
   // registration for the react form
   const {
@@ -24,19 +47,18 @@ const UserForm = () => {
     control,
     watch,
     reset,
-    clearErrors,
     setError,
     formState,
-    formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
+    formState: { errors, isValid, dirtyFields },
   } = useForm({
     mode: 'onChange',
+    defaultValues,
   })
 
 
   useEffect(() => {
-    if (formState.isSubmitSuccessful) {
+    if (formState.isSubmitSuccessful && !user) {
       reset();
-      setShowModal(true);
     }
   }, [formState, reset])
 
@@ -47,11 +69,16 @@ const UserForm = () => {
     // confirm_password only exists to catch typos; the server just needs the password
     const { confirm_password, ...formPost } = formData;
 
+    // an emptied phone has to be sent as empty, and one the input couldn't show is left as it was
+    if (user) {
+      phones.forEach(name => { formPost[name] = dirtyFields[name] ? formData[name] ?? '' : user[name] ?? ''; });
+      formPost.salutation = user.salutation ?? '';
+    }
+
     try {
 
-      // Post the new technicians
-      const results = await fetch(urls.usersAPI, {
-        method: "POST",
+      const results = await fetch(user ? `${urls.usersAPI}/${user.id}` : urls.usersAPI, {
+        method: user ? "PUT" : "POST",
         headers: {
           "Content-Type": 'application/json'
         },
@@ -77,8 +104,9 @@ const UserForm = () => {
       }
 
       if (serverResponse.status == "200") {
-        toast.success(`Successfully added ${serverResponse.user.first_name}`);
+        toast.success(user ? `Saved ${serverResponse.user.first_name}'s details.` : `Successfully added ${serverResponse.user.first_name}`);
         setIsPending(false);
+        await onSaved?.(serverResponse.user);
       } else {
         setIsPending(false);
         setError("root.serverError", { type: serverResponse.status }) // prevent the form from clearing
@@ -92,16 +120,12 @@ const UserForm = () => {
     }
   }
 
-  const hideFormModal = () => {
-    setShowModal(false);
-  }
-
   return (
 
     <>
 
       <div className="form-background mb-5 mx-auto">
-        <h2 className="text-center noticaText">Add a new user</h2>
+        <h2 className="text-center noticaText">{user ? `Edit ${user.first_name} ${user.last_name}` : 'Add a new user'}</h2>
         <hr />
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -172,6 +196,7 @@ const UserForm = () => {
                 </div>
               </div>
 
+              {!user && <>
               {/* ================= INITIAL PASSWORD ====================== */}
               <div className="mb-3 row  align-items-center">
                 <div className="col-12 col-md-3">
@@ -187,7 +212,7 @@ const UserForm = () => {
                     placeholder={`Initial Password (Required, at least ${MIN_PASSWORD_LENGTH} characters)`} />
                   {errors.password && dirtyFields.password
                     ? <div className="invalid-feedback">{errors.password.message}</div>
-                    : <div className="form-text">Give this to the user privately. They can change it from the menu after logging in.</div>
+                    : <div className="form-text">Give this to the user privately. They will choose their own when they first log in.</div>
                   }
                 </div>
               </div>
@@ -220,7 +245,6 @@ const UserForm = () => {
                     required: true,
                     pattern: regexPatterns.alphaNumeric
                   })}
-                    defaultValue='Active'
                     className={errors.status && dirtyFields.status ? 'form-select is-invalid' : 'form-select'}>
                     <option value={"Active"}>Active</option>
                     <option value={"Inactive"}>Inactive</option>
@@ -228,22 +252,20 @@ const UserForm = () => {
                 </div>
               </div>
 
+              </>}
+
               {/* ================= ROLE ====================== */}
               <div className="mb-3 row  align-items-center">
                 <div className="col-12 col-md-3">
                   <label className="form-label">Role:<span className={'text-danger'}></span></label>
                 </div>
                 <div className="col-12 col-md-9">
-                  <select   {...register('role', {
+                  <select aria-label="Role" {...register('role', {
                     required: true,
                     pattern: regexPatterns.alphaNumeric
                   })}
-                    defaultValue='Active'
                     className={errors.status && dirtyFields.status ? 'form-select is-invalid' : 'form-select'}>
-                    <option value={"SUPPORT"}>Customer Support</option>
-                    <option value={"OFFICE"}>Office Administration</option>
-                    <option value={"MGMT"}>Management</option>
-                    <option value={"SYSADMIN"}>System Administration</option>
+                    {roleChoices.map(role => <option key={role.value} value={role.value}>{role.title}</option>)}
                   </select>
                 </div>
               </div>
@@ -283,6 +305,7 @@ const UserForm = () => {
 
                 <div className="col-12 col-md-9">
 
+                  {user?.work_phone && !international(user.work_phone) && <div className="form-text">Saved as {user.work_phone}</div>}
                   <PhoneInput name="work_phone" control={control} defaultCountry="US" className={errors.primary_phone && dirtyFields.primary_phone ? 'form-control is-invalid' : 'form-control'}  placeholder="Format (908) 888-8177"/>
                   {/* {errors.primary_phone  <span className="text-danger">This field is required</span>} */}
 
@@ -312,6 +335,7 @@ const UserForm = () => {
                 </div>
                 <div className="col-12 col-md-9">
 
+                  {user?.cell_phone && !international(user.cell_phone) && <div className="form-text">Saved as {user.cell_phone}</div>}
                   <PhoneInput name="cell_phone" control={control} defaultCountry="US" className={errors.primary_phone && dirtyFields.primary_phone ? 'form-control is-invalid' : 'form-control'}  placeholder="Format (908) 888-8177"/>
                   {/* {errors.primary_phone  <span className="text-danger">This field is required</span>} */}
 
@@ -366,8 +390,11 @@ const UserForm = () => {
 
           <div className={"text-end"}>
             <div>
-              <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />
-              <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save User" : "Submitting..."} disabled={!isValid} />
+              {onCancel ?
+                <Buttontabi type='button' buttonClass={'secondary'} title={"Cancel"} onClick={onCancel} />
+                :
+                <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />}
+              <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save User" : "Submitting..."} disabled={isPending || (!user && !isValid)} />
             </div>
           </div>
         </form>

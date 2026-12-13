@@ -181,6 +181,7 @@ const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
 const vendorRoutes = require("./routes/vendors");
 const { requireAuth, stampAuditFields } = require('./util/auth');
+const checkUniqueEmails = require("./util/checkUniqueEmails");
 
 // basics
 //============================================================
@@ -282,6 +283,13 @@ api.use('/auth', authRoutes);
 // Everything below requires a logged in user
 api.use(requireAuth);
 api.use(stampAuditFields);
+// With a temporary password, nothing else works until it has been replaced
+api.use((req, res, next) => {
+    if (req.user.must_change_password && !req.apiKey) {
+        return res.status(403).json({ status: 403, message: 'Choose a new password first.' });
+    }
+    next();
+});
 
 // Settings the browser needs, e.g. so upload forms can refuse an oversized file before sending it
 api.get('/settings', (req, res) => {
@@ -350,6 +358,7 @@ app.use((err, req, res, next) => {
 // need a migration in backend/migrations (see util/migrations.js).
 const start = async () => {
     await db.authenticate();
+    await checkUniqueEmails();
     await db.sync(IN_DEV ? { alter: true } : {});
     await runMigrations();
 

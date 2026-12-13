@@ -36,7 +36,7 @@ const main = async () => {
         }
         const password = await askNewPassword();
         await User.update(
-            { password_hash: await hashPassword(password), role: 'SYSADMIN', status: 'Active', updated_by: 'create-admin script' },
+            { password_hash: await hashPassword(password), role: 'SYSADMIN', status: 'Active', must_change_password: false, updated_by: 'create-admin script' },
             { where: { id: existing.id } }
         );
         console.log('Done. You can log in now.');

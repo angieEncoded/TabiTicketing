@@ -128,7 +128,11 @@ router.put("/password", requireAuth, async (req, res, next) => {
             return res.status(400).json({ status: 400, message: "Your current password is incorrect." });
         }
 
-        await User.update({ password_hash: await hashPassword(new_password) }, { where: { id: user.id } });
+        if (new_password === current_password) {
+            return res.status(400).json({ status: 400, message: "The new password has to be different." });
+        }
+
+        await User.update({ password_hash: await hashPassword(new_password), must_change_password: false }, { where: { id: user.id } });
         logger.info(`User ${user.id} changed their password`);
         return res.json({ status: 200, message: "Password changed" });
 

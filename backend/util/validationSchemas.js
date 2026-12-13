@@ -186,25 +186,34 @@ module.exports.pictureSchema = Joi.object({
     updated_by: Joi.string().required(),
 })
 
-module.exports.userSchema = Joi.object({
-    salutation: Joi.string().allow(''),
-    first_name: Joi.string().required(),
-    middle_name: Joi.string().allow(''),
-    last_name: Joi.string().required(),
-    work_phone: Joi.string().allow(''),
-    extension: Joi.string().allow(''),
-    cell_phone: Joi.string().allow(''),
-    job_title: Joi.string().allow(''),
-    work_email: Joi.string().required(),
-    personal_email: Joi.string().allow(''),
-    status: Joi.string().required(),
-    role: Joi.string().required(),
+// An account's details, whether it is being added or edited
+const userText = () => Joi.string().allow('', null);
+const userDetails = {
+    salutation: userText(),
+    first_name: Joi.string().trim().required(),
+    middle_name: userText(),
+    last_name: Joi.string().trim().required(),
+    work_phone: userText(),
+    extension: userText(),
+    cell_phone: userText(),
+    job_title: userText(),
+    work_email: Joi.string().trim().required(),
+    personal_email: userText(),
+    role: Joi.string().valid('SUPPORT', 'OFFICE', 'MGMT', 'SYSADMIN').required(),
     is_technician: Joi.boolean().required(),
-    notes: Joi.string().allow(''),
+    notes: userText(),
+    updated_by: Joi.string().required(),
+};
+
+module.exports.userSchema = Joi.object({
+    ...userDetails,
+    status: Joi.string().valid('Active', 'Inactive').required(),
     password: Joi.string().min(12).max(256).required(),
     added_by: Joi.string().required(),
-    updated_by: Joi.string().required(),
 })
+
+// status and password have their own routes
+module.exports.userPutSchema = Joi.object(userDetails)
 
 module.exports.ticketSchema = Joi.object({
     title: Joi.string().required(),

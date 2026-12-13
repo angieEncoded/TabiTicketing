@@ -3,7 +3,7 @@ export const linkAllowed = (link, user) => !link.roles || link.roles.includes(us
 
 export const offcanvasLinks = [
     { "title": "Add Cust.", "href": "/add-customer", "icon": "la-4x las la-industry" },
-    { "title": "Add User", "href": "/add-user", "icon": "la-4x las la-user", "roles": ["SYSADMIN"] },
+    { "title": "Users", "href": "/manage-users", "icon": "la-4x las la-user", "roles": ["SYSADMIN", "MGMT"] },
     { "title": "Reports", "href": "/reports", "icon": "la-4x las la-clipboard" },
     { "title": "KB Articles", "href": "/knowledge-base", "icon": "la-4x las la-question" },
     { "title": "History", "href": "/history", "icon": "la-4x las la-history" },
@@ -13,7 +13,7 @@ export const offcanvasLinks = [
 
 export const sidebarLinks = [
     { "title": "Add Cust.", "href": "/add-customer", "icon": "la-2x las la-industry" },
-    { "title": "Add User", "href": "/add-user", "icon": "la-2x las la-user", "roles": ["SYSADMIN"] },
+    { "title": "Users", "href": "/manage-users", "icon": "la-2x las la-user", "roles": ["SYSADMIN", "MGMT"] },
     { "title": "Reports", "href": "/reports", "icon": "la-2x las la-clipboard" },
     { "title": "KB Articles", "href": "/knowledge-base", "icon": "la-2x las la-question" },
     { "title": "History", "href": "/history", "icon": "la-2x las la-history" },
