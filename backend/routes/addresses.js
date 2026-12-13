@@ -17,11 +17,7 @@ router.get("/:recordType/:id", async (req, res, next) => {
         if (recordType === 'contact') { results = await Address.findAll({ where:{'contactId': id} });}
         if (recordType === 'technician') { results = await Address.findAll({ where:{'technicianId': id} });}
 
-        if(results.length < 1){
-            return res.json({ status: 400, message: "No addresses exist for that record" })
-        } else {
-            return res.json({ status: 200, message: "Successfully Fetched", addresses: results})
-        }
+        return res.json({ status: 200, message: "Successfully Fetched", addresses: results})
 
     } catch (error) {
         return res.json({ status: 500, message: error.message })

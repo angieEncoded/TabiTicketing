@@ -4,6 +4,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import Loading from '../LoadingScreens/Loading.jsx';
 import { getAllContactsData } from "../../util/helperFunctions";
 import COLUMNS from '../Tables/columns/ContactColumns';
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
@@ -12,7 +13,7 @@ const AllContacts = () => {
 
     const [clipboard, setClipboard] = useState(false);
     const [contacts, setContacts] = useState({ contacts: [] });
-    const [isPending, setIsPending] = useState(false);
+    const [isPending, setIsPending] = useState(true);
 
     // handle these two timers with a reference
     const clipTimer = useRef(null);
@@ -90,7 +91,8 @@ const AllContacts = () => {
     return (
         <>
 
-            {contacts?.contacts?.length < 1 && <p className="text-center">No contacts recorded for this customer.</p>}
+            {isPending && <Loading />}
+            {!isPending && contacts?.contacts?.length < 1 && <h3 className="text-center noticaText">There are no contacts yet. Why don't you add one from a customer's page?</h3>}
 
             {contacts?.contacts?.length >= 1 &&
 

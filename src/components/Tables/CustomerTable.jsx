@@ -21,7 +21,7 @@ const CustomerTable = () => {
 
 
     const [errorMessage, setErrorMessage] = useState("");
-    const [isPending, setIsPending] = useState(false);
+    const [isPending, setIsPending] = useState(true);
     const [hasError, setHasError] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState({});
@@ -92,6 +92,7 @@ const CustomerTable = () => {
                         <ModalNavigationWrapper id={selectedCustomer.id} /> 
                     </LargeModal>
 
+                    <hr></hr>
                     {customersForTable && customersForTable.length < 1 && <h3 className="text-center noticaText">There's no customers! Why don't you add some?</h3>}
 
                     {customersForTable && customersForTable.length >= 1 &&

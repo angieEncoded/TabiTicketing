@@ -25,9 +25,6 @@ router.get("/:customerId", async (req, res, next) => {
             }
         })
 
-        if(firewall.length < 1){
-            return res.json({status: "500", message: "There are no firewalls to fetch for this customer." })
-        }
 
         return res.json({status: 200, message: "Successfully fetched", firewall: firewall });
 

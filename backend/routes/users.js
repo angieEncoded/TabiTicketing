@@ -22,10 +22,6 @@ router.get("/technicians", async (req, res, next) => {
             ]
         } });
 
-        // Handle if there are no technicians to fetch
-        if(technicians.length < 1){
-            return res.json({"status": "500", "message": "There are no technicians to fetch." })
-        }
         return res.json({status: 200, message: "Successfully fetched", technicians});
     
     } catch (error) {

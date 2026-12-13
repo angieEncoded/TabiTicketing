@@ -45,10 +45,6 @@ router.get("/", async (req, res, next) => {
             include: [Technician, Contact, Customer]
         });
 
-        // Handle if there are no tickets to fetch
-        if (tickets.length < 1) {
-            return res.json({ status: 500, message: "There are no tickets to fetch." })
-        }
 
         return res.json({ status: 200, message: "Successfully fetched", tickets });
 
@@ -72,10 +68,6 @@ router.get("/tasks", async (req, res, next) => {
         });
 
 
-        // Handle if there are no technicians to fetch
-        if (tasks?.length < 1) {
-            return res.json({ status: "500", message: "There are no tasks to fetch." })
-        }
 
         return res.json({ status: 200, message: "Successfully fetched", tasks });
 

@@ -65,15 +65,16 @@ const OpenTasksTable = () => {
       {!isPending && !hasError &&
 
         <>
-    
-        <h5 className="text-center baskerville-font mb-3">Click a row to view the associated ticket</h5>
-      
+        <hr></hr>
+        {ticketTasks?.length < 1 && <h3 className="text-center noticaText">There are no open tasks right now. Why don't you start one from a ticket in the Ticket Queue?</h3>}
+
         <LargeModal hideFormModal={closeModal} showFormModal={showModal} title={ticketTitle}>
           <TicketDisplay id={selectedTicket} closeTab={closeModal}/>
         </LargeModal>
-      
-      
-      
+
+        {ticketTasks?.length >= 1 &&
+        <>
+        <h5 className="text-center baskerville-font mb-3">Click a row to view the associated ticket</h5>
         <table className="table table-striped table-hover tabi-hover">
             <thead>
 
@@ -103,8 +104,7 @@ const OpenTasksTable = () => {
 
 
           </table>
-
-
+        </>}
 
         </>}
 

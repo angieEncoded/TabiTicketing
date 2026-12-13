@@ -14,7 +14,7 @@ import { getTicketQueueTableData } from "../../util/helperFunctions.js"
 const TicketTable = () => {
 
     const [errorMessage, setErrorMessage] = useState("");
-    const [isPending, setIsPending] = useState(false);
+    const [isPending, setIsPending] = useState(true);
     const [hasError, setHasError] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [selectedTicket, setSelectedTicket] = useState(false);
@@ -80,7 +80,7 @@ const TicketTable = () => {
                     <LargeModal hideFormModal={closeModal} showFormModal={showModal} title={`${selectedTicket.title}`}>
                         <TicketDisplay id={selectedTicket.id}></TicketDisplay>
                     </LargeModal>
-
+                    <hr></hr>
                     {ticketsForTable?.length < 1 && <h3 className="text-center noticaText">There's no Tickets! Why don't you add some? I'm sure someone needs your help!</h3>}
 
                     {ticketsForTable && ticketsForTable?.length >= 1 &&
