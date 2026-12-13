@@ -9,15 +9,14 @@ const logger = require('./util/logger');
 const app = express();
 const db = require('./util/database');
 const { runMigrations } = require('./util/migrations');
-const { UPLOADS_DIR, UPLOAD_MAX_MB } = require('./util/uploads');
+const { UPLOADS_DIR, getUploadMaxMb } = require('./util/uploads');
 const multer = require('multer');
 
 const IN_DEV = process.env.INDEV === 'true';
 
 // Models that do not require associations (only for displaying selects), added here for sequelize sync
-const EquipmentType = require('./models/EquipmentType');
-const EquipmentVendor = require('./models/EquipmentVendor');
-const LicenseVendor = require('./models/LicenseVendor');
+const PickList = require('./models/PickList');
+const AppSetting = require('./models/AppSetting');
 
 // Import models to create the associations
 const Customer = require('./models/Customer');
@@ -187,6 +186,10 @@ const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
 const vendorRoutes = require("./routes/vendors");
 const serverRoutes = require("./routes/servers");
+const pickListRoutes = require("./routes/picklists");
+const settingsRoutes = require("./routes/settings");
+const brandingRoutes = require("./routes/branding");
+const appSettings = require("./util/appSettings");
 const { requireAuth, requireEditAccess, stampAuditFields } = require('./util/auth');
 const checkUniqueEmails = require("./util/checkUniqueEmails");
 
@@ -286,6 +289,7 @@ api.get('/health', async (req, res) => {
 
 // The only routes open without logging in
 api.use('/auth', authRoutes);
+api.use('/branding', brandingRoutes);
 
 // Everything below requires a logged in user
 api.use(requireAuth);
@@ -300,10 +304,9 @@ api.use((req, res, next) => {
 
 api.use(requireEditAccess);
 
-// Settings the browser needs, e.g. so upload forms can refuse an oversized file before sending it
-api.get('/settings', (req, res) => {
-    res.json({ status: 200, message: 'ok', uploadMaxMb: UPLOAD_MAX_MB });
-});
+// also what upload forms read to refuse an oversized file before sending it
+api.use('/settings', settingsRoutes);
+api.use('/picklists', pickListRoutes);
 
 api.use('/uploads', express.static(UPLOADS_DIR));
 api.use('/customers', customerRoutes);
@@ -341,7 +344,7 @@ app.use((err, req, res, next) => {
     // Multer refused the upload (too big, more than one file, ...). Multer removes any partial file.
     if (err instanceof multer.MulterError) {
         const message = err.code === 'LIMIT_FILE_SIZE'
-            ? `That file is larger than the ${UPLOAD_MAX_MB} MB upload limit.`
+            ? `That file is larger than the ${getUploadMaxMb()} MB upload limit.`
             : `Upload refused: ${err.message}.`;
         res.json({ "status": err.code === 'LIMIT_FILE_SIZE' ? "413" : "400", "message": message })
         return;
@@ -371,6 +374,7 @@ const start = async () => {
     await checkUniqueEmails();
     await db.sync(IN_DEV ? { alter: true } : {});
     await runMigrations();
+    await appSettings.apply();
 
     const port = Number(process.env.PORT) || 8080;
     const host = process.env.HOST || undefined; // undefined listens on every network interface

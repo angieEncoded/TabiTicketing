@@ -13,6 +13,7 @@ import { toast } from 'react-toastify'
 import { authenticationActions } from '../store/AuthenticationSlice'
 import { logout } from '../util/authApi'
 import ChangePasswordModal from '../components/Authentication/ChangePasswordModal'
+import { APP_NAME, useBranding } from '../util/branding'
 import QuickTicket from '../components/Ticket/QuickTicket'
 import CanEdit from '../components/Display/CanEdit'
 
@@ -22,6 +23,7 @@ const NavBar = () => {
     const [showChangePassword, setShowChangePassword] = useState(false);
     const user = useSelector((store) => store.auth.user);
     const dispatch = useDispatch();
+    const { logoUrl, companyName } = useBranding();
 
     const logoutHandler = async () => {
         const result = await logout();
@@ -43,12 +45,12 @@ const NavBar = () => {
                         <Link className="navbar-brand" to="/">
                             <img
                                 alt=""
-                                src={placeholderLogo}
-                                width="30"
+                                src={logoUrl || placeholderLogo}
                                 height="30"
+                                style={{ maxWidth: '10rem', objectFit: 'contain' }}
                                 className="d-inline-block align-top"
                             />{' '}
-                             TabiTicketing
+                            <span className="d-inline-block align-top text-truncate" style={{ maxWidth: '14rem' }} title={companyName || APP_NAME}>{companyName || APP_NAME}</span>
                         </Link>
                         <Button variant="secondary ms-2 text-light" className={classes["bar-hide"]} onClick={handleShow}>
                             <i className="las la-table"></i> CRM Tasks

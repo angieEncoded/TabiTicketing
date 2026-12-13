@@ -12,24 +12,10 @@ import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunct
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
 import RichTextField from '../RichText/RichTextField';
-
-const salutations = [
-    "",
-    "Mr.",
-    "Ms.",
-    "Mrs.",
-    "Mx.",
-    "Dr.",
-    "Prof.",
-    "Rev.",
-    "Hon.",
-    "Capt.",
-    "Col.",
-    "Lt.",
-    "Sgt."
-]
+import usePickList from '../../hooks/usePickList';
 
 const ContactForm = ({ recordType, closeComponent }) => {
+    const salutations = usePickList('salutation');
 
     const [isPending, setIsPending] = useState(false);
     const selectedCustomer = useSelector(state => state.scust.customer);
@@ -214,9 +200,12 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">Salutation</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <select {...register('salutation', { required: false, pattern: regexPatterns.alphaNumeric })} defaultValue='NJ' className={errors.salutation && dirtyFields.salutation ? 'form-select is-invalid' : 'form-select'}>
-                                        {salutations.map(salutation => <option key={salutation} value={salutation}>{salutation}</option>)}
-                                    </select>
+                                    {salutations &&
+                                      <select {...register('salutation', { required: false })} defaultValue='' className={errors.salutation && dirtyFields.salutation ? 'form-select is-invalid' : 'form-select'}>
+                                        <option value="">None</option>
+                                        {salutations.map(name => <option key={name} value={name}>{name}</option>)}
+                                      </select>
+                                    }
                                 </div>
                             </div>
 

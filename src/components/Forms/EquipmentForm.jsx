@@ -7,32 +7,13 @@ import { useSelector, useDispatch } from 'react-redux'
 import { getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
 import RichTextField from '../RichText/RichTextField';
-
-// TODO - enter this into the database and query from there, these are just examples
-const equipmentType = [
-  {"name" : "Desktop"},
-  {"name" : "Laptop"},
-  {"name" : "Router"},
-  {"name" : "Switch"},
-  {"name" : "Printer"},
-];
-
-const equipmentVendor = [
-  { "name" :"Lenovo"}, 
-  { "name" : "Dell"},
-  { "name" : "HP"},
-  { "name" : "Sonicwall"},
-  { "name" : "Cisco"},
-  { "name" : "Watchguard"},
-  { "name" : "Other - See Notes"}
-];
-
-
-
+import usePickList from '../../hooks/usePickList';
 
 const EquipmentForm = ({recordType, closeComponent}) => {
 
     const [isPending, setIsPending] = useState(false);
+    const types = usePickList('equipment_type');
+    const makes = usePickList('equipment_vendor');
     const selectedCustomer = useSelector(state => state.scust.customer);
     const dispatch = useDispatch();
 
@@ -146,11 +127,12 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Equipment Type</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <select {...register('equipment_type', { required: true, pattern: regexPatterns.alphaNumeric })} 
-                                defaultValue='Laptop' className={errors.equipment_type && dirtyFields.equipment_type ? 'form-select is-invalid' : 'form-select'}>
-                                  {/*  NOTE TO SELF CHANGE THIS TO ID WHEN ACTUALLY PULLING FROM DB*/}
-                                   {equipmentType.map(type => <option key={type.name} value={type.name}>{type.name}</option>)}
-                                </select>
+                                {types &&
+                                  <select {...register('equipment_type', { required: true })} 
+                                  defaultValue='Laptop' className={errors.equipment_type && dirtyFields.equipment_type ? 'form-select is-invalid' : 'form-select'}>
+                                    {types.map(name => <option key={name} value={name}>{name}</option>)}
+                                  </select>
+                                }
                             </div>
                         </div>
 
@@ -160,10 +142,12 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Equipment Vendor</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <select {...register('vendor', { required: true, pattern: regexPatterns.alphaNumeric })} 
-                                defaultValue='Dell' className={errors.vendor && dirtyFields.vendor ? 'form-select is-invalid' : 'form-select'}>
-                                   {equipmentVendor.map(vendor => <option key={vendor.name} value={vendor.name}>{vendor.name}</option>)}
-                                </select>
+                                {makes &&
+                                  <select {...register('vendor', { required: true })} 
+                                  defaultValue='Dell' className={errors.vendor && dirtyFields.vendor ? 'form-select is-invalid' : 'form-select'}>
+                                    {makes.map(name => <option key={name} value={name}>{name}</option>)}
+                                  </select>
+                                }
                             </div>
                         </div>
 

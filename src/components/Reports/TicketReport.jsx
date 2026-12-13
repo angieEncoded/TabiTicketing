@@ -7,6 +7,7 @@ import RichTextDisplay from '../RichText/RichTextDisplay';
 import { toPlainText } from '../RichText/richText';
 import { getAllCustomers } from '../../util/helperFunctions';
 import urls from '../../util/apiPaths.json';
+import { useHistory } from '../History/useHistory';
 
 
 // date inputs use YYYY-MM-DD, read as the user's own days
@@ -25,9 +26,16 @@ const Report = ({ report, showNonBillable }) => {
 
   const lines = report.tickets.filter(t => showNonBillable || !t.non_billable);
   const total = report.tickets.filter(t => !t.non_billable).reduce((sum, t) => sum + t.minutes, 0);
+  const company = useHistory(urls.settingsAPI).result;
 
   return (
     <div className="report-sheet bg-body text-body rounded border p-3 p-md-4">
+      {(company?.logoUrl || company?.companyName) &&
+        <div className="d-flex align-items-center gap-3 border-bottom pb-3 mb-3">
+          {company.logoUrl && <img src={company.logoUrl} alt="" style={{ maxHeight: '4.5rem', maxWidth: '14rem' }} />}
+          {company.companyName && <div className="fs-4 fw-semibold">{company.companyName}</div>}
+        </div>
+      }
       <h3 className="noticaText mb-0">Service Report: {report.customer.customer_name}</h3>
       <p className="text-muted">{longDate(report.from)} to {longDate(report.to)}</p>
 

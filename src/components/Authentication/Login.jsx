@@ -4,7 +4,7 @@ import { ToastContainer, Flip, toast } from 'react-toastify'
 import { authenticationActions } from '../../store/AuthenticationSlice';
 import { login } from '../../util/authApi';
 import classes from './login.module.css';
-import logo from "../../assets/tabiLogo.png"
+import BrandMark from "../Display/BrandMark"
 
 // TODO - two factor (authenticator app) codes will be added here later
 
@@ -61,7 +61,7 @@ const Login = () => {
       />
       <div className="container">
         <div className="text-center">
-          <img src={logo} alt="TabiTicketing logo" />
+          <BrandMark />
         </div>
 
         <main className={classes.auth}>

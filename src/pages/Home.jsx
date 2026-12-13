@@ -1,16 +1,18 @@
 import React from 'react'
-import logo from "../assets/tabiLogo.png"
+import BrandMark from "../components/Display/BrandMark"
+import { APP_NAME, useBranding } from "../util/branding"
 
 const Home = () => {
+  const { companyName } = useBranding();
   return (
     <>
     
             <div className="container">
-                    <h2 className="text-center baskerville-font mb-3">Welcome to TabiTicketing!</h2>
-                    <h5 className="text-center baskerville-font mb-5">A Lightweight help desk ticketing solution.</h5>
+                    <h2 className="text-center baskerville-font mb-3">Welcome to {companyName || APP_NAME}!</h2>
+                    {!companyName && <h5 className="text-center baskerville-font mb-5">A Lightweight help desk ticketing solution.</h5>}
 
               <div className="text-center">
-                <img src={logo} alt="TabiCRM logo" />
+                <BrandMark />
               </div>
               </div>
     

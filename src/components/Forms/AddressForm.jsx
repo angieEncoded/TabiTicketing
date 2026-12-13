@@ -10,11 +10,13 @@ import { customersActions } from '../../store/CustomerSlice.js'
 import { selectedCustomerActions } from "../../store/SelectedCustomerSlice.js";
 import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
+import usePickList from '../../hooks/usePickList';
 
 // need the id and the type for successful post to the correct endpoint
 // can post to a contact, a customer, or a technician. 
 // Send in the name so we don't have to fetch again for display
 const AddressForm = ({ recordType, closeComponent }) => {
+    const addressTypes = usePickList('address_type');
 
     const [isPending, setIsPending] = useState(false);
 
@@ -125,11 +127,11 @@ const AddressForm = ({ recordType, closeComponent }) => {
                                 <label className="form-label">Address Type</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <select {...register('type', { required: true, pattern: regexPatterns.alphaNumeric })} defaultValue='Billing' className={errors.type && dirtyFields.type ? 'form-select is-invalid' : 'form-select'}>
-                                    <option key={'BILLING'} value={'BILLING'}>Billing</option>
-                                    <option key={'SHIPPING'} value={'SHIPPING'}>Shipping</option>
-                                    <option key={'OTHER'} value={'OTHER'}>Other</option>
-                                </select>
+                                {addressTypes &&
+                                  <select {...register('type', { required: true })} defaultValue='BILLING' className={errors.type && dirtyFields.type ? 'form-select is-invalid' : 'form-select'}>
+                                    {addressTypes.map(name => <option key={name} value={name.toUpperCase()}>{name}</option>)}
+                                  </select>
+                                }
                             </div>
                         </div>
 

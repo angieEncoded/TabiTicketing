@@ -9,7 +9,7 @@ export const offcanvasLinks = [
     { "title": "KB Articles", "href": "/knowledge-base", "icon": "la-4x las la-question" },
     { "title": "History", "href": "/history", "icon": "la-4x las la-history" },
     { "title": "Backup", "href": "/backup", "icon": "la-4x las la-save" },
-    { "title": "Settings", "href": "/settings", "icon": "la-4x las la-cog" },
+    { "title": "Settings", "href": "/settings", "edits": true, "icon": "la-4x las la-cog" },
 ]
 
 export const sidebarLinks = [
@@ -19,7 +19,7 @@ export const sidebarLinks = [
     { "title": "KB Articles", "href": "/knowledge-base", "icon": "la-2x las la-question" },
     { "title": "History", "href": "/history", "icon": "la-2x las la-history" },
     { "title": "Backup", "href": "/backup", "icon": "la-2x las la-save" },
-    { "title": "Settings", "href": "/settings", "icon": "la-2x las la-cog" },
+    { "title": "Settings", "href": "/settings", "edits": true, "icon": "la-2x las la-cog" },
 ]
 
 

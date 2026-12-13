@@ -12,22 +12,13 @@ import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunct
 import urls from "../../util/apiPaths.json";
 import useUploadLimit, { uploadHttpErrorMessage } from "../../hooks/useUploadLimit.js";
 import RichTextField from '../RichText/RichTextField';
-
-
-const softwareVendor = [
-  { "name" :"Microsoft"}, 
-  { "name" : "Revo"},
-  { "name" : "Google"},
-  { "name" : "Microsystems"},
-  { "name" : "Municipal Software"},
-  { "name" : "Spatial Data SDL"},
-  { "name" : "Edmunds GovTech"}
-];
+import usePickList from '../../hooks/usePickList';
 
 
 const LicenseForm = ({recordType, closeComponent}) => {
 
     const [isPending, setIsPending] = useState(false);
+    const publishers = usePickList('software_vendor');
     const { maxMb, validateFileSize } = useUploadLimit();
 
     const selectedCustomer = useSelector(state => state.scust.customer);
@@ -151,13 +142,14 @@ const LicenseForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Vendor Name</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <select {...register('vendor_name', { required: true, pattern: regexPatterns.alphaNumeric })} 
-                                className={errors.vendor_name && dirtyFields.vendor_name ? 'form-select is-invalid' : 'form-select'}
-                                defaultValue={'Microsystems'}
-                                >
-                                  {/*  NOTE TO SELF CHANGE THIS TO ID WHEN ACTUALLY PULLING FROM DB*/}
-                                   {softwareVendor.map(vendor => <option key={vendor.name} value={vendor.name}>{vendor.name}</option>)}
-                                </select>
+                                {publishers &&
+                                  <select {...register('vendor_name', { required: true })} 
+                                  className={errors.vendor_name && dirtyFields.vendor_name ? 'form-select is-invalid' : 'form-select'}
+                                  defaultValue={'Microsystems'}
+                                  >
+                                    {publishers.map(name => <option key={name} value={name}>{name}</option>)}
+                                  </select>
+                                }
                             </div>
                         </div>
 

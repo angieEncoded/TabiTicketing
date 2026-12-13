@@ -469,7 +469,9 @@ Set `TRUST_PROXY=loopback` and `HOST=127.0.0.1` in `.env`, then run `sudo system
 
 For the certificate: if the server is reachable from the internet, use Let's Encrypt (`sudo apt install certbot python3-certbot-nginx`, then `sudo certbot --nginx`). On a private network, use a certificate from your own certificate authority or from your router or NAS.
 
-**Upload size:** the app refuses files bigger than `UPLOAD_MAX_MB` (25 MB unless you change it). The upload forms show the limit and catch an oversized file before sending it. A reverse proxy has a limit of its own, which must be at least as large. With nginx, it's the `client_max_body_size` line. If you raise `UPLOAD_MAX_MB` and big uploads then fail with a message about the reverse proxy, the proxy's limit is the one to raise.
+**Settings page:** managers and sysadmins can brand the site as their own and set the largest upload allowed. The company name takes the place of "TabiTicketing" and heads the billable hours report, and the logo replaces TabiTicketing's own in the header, on the sign in page and in the browser tab (or give the tab its own icon). Because the sign in page shows them, the name, logo and tab icon can be seen without logging in. Anyone who can edit records can change what the drop-down lists offer (equipment types and makes, software vendors, address types and salutations).
+
+**Upload size:** the app refuses files bigger than `UPLOAD_MAX_MB` (25 MB unless you change it), or than the limit saved on the Settings page, which takes its place. The upload forms show the limit and catch an oversized file before sending it. A reverse proxy has a limit of its own, which must be at least as large. With nginx, it's the `client_max_body_size` line. If you raise `UPLOAD_MAX_MB` and big uploads then fail with a message about the reverse proxy, the proxy's limit is the one to raise.
 
 #### Can people inside your network reach the name?
 
@@ -576,7 +578,7 @@ The backend applies any new database migrations when it starts. Take a [backup](
 Three things need backing up:
 
 1. **The database:** everything except files.
-2. **`backend/uploads`:** pictures and license files.
+2. **`backend/uploads`:** pictures, license files and the company logo.
 3. **`backend/.env`:** keep a copy somewhere safe and private, such as a password manager. Without `DBPASS` you can't reach your data, and a new `SESSION_SECRET` only logs everyone out.
 
 A simple nightly backup script that keeps 14 days of copies:
@@ -665,7 +667,7 @@ The browser didn't keep the login cookie, because the app thinks the connection 
 The service log also prints a warning for each login that arrives without HTTPS.
 
 **"That file is larger than the 25 MB upload limit"**
-The file is over `UPLOAD_MAX_MB`. Either shrink the file, or raise `UPLOAD_MAX_MB` in `.env` and restart the backend. On a live server, also raise the reverse proxy's limit.
+The file is over the limit. Either shrink the file, or raise the limit on the Settings page (or `UPLOAD_MAX_MB` in `.env`, then restart the backend). On a live server, also raise the reverse proxy's limit.
 
 **"Too many login attempts"**
 After 10 failed logins in 15 minutes, from one address or for one email, logins are paused for 15 minutes. Wait, or restart the backend to clear the pause. If someone has forgotten their password, use `set-password.js`.

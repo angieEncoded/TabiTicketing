@@ -20,10 +20,19 @@ const parseUploadMaxMb = (value) => {
     }
     return mb;
 };
+// used unless a limit has been set under Settings in the app
 const UPLOAD_MAX_MB = parseUploadMaxMb(process.env.UPLOAD_MAX_MB);
+let maxMb = UPLOAD_MAX_MB;
 
 // Passed to multer: one file per request, no bigger than the limit
+// multer reads this object on each upload, so changing it takes effect at once
 const uploadLimits = { fileSize: Math.floor(UPLOAD_MAX_MB * 1024 * 1024), files: 1 };
+const setUploadMaxMb = value => {
+    maxMb = Number(value) > 0 ? Number(value) : UPLOAD_MAX_MB;
+    uploadLimits.fileSize = Math.floor(maxMb * 1024 * 1024);
+};
+const getUploadMaxMb = () => maxMb;
+const getDefaultUploadMaxMb = () => UPLOAD_MAX_MB;
 
 class UploadPathError extends Error {
     constructor(message) {
@@ -75,4 +84,4 @@ const customerUploadStorage = (subfolder) => multer.diskStorage({
     },
 });
 
-module.exports = { UPLOADS_DIR, UPLOAD_MAX_MB, uploadLimits, safeUploadPath, cleanFilename, customerUploadStorage };
+module.exports = { UPLOADS_DIR, uploadLimits, setUploadMaxMb, getUploadMaxMb, getDefaultUploadMaxMb, safeUploadPath, cleanFilename, customerUploadStorage };

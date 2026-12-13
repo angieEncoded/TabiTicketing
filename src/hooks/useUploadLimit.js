@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import urls from "../util/apiPaths.json";
 
-// The server's upload size limit (UPLOAD_MAX_MB in backend/.env), fetched once and shared by
+// The server's upload size limit (set under Settings, or in backend/.env), fetched once and shared by
 // every upload form. Until it arrives the default is assumed; the server checks again anyway.
 const DEFAULT_MAX_MB = 25;
 let cachedRequest = null;
@@ -18,6 +18,9 @@ const fetchUploadMaxMb = () => {
     }
     return cachedRequest;
 };
+
+// after it has been changed under Settings
+export const resetUploadLimit = () => { cachedRequest = null; };
 
 const useUploadLimit = () => {
     const [maxMb, setMaxMb] = useState(DEFAULT_MAX_MB);
