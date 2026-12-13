@@ -17,20 +17,20 @@ import AddUser from './pages/AddUser';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import Backup from './pages/Backup';
-import Testing from './pages/Testing';
 import TicketQueue from './pages/TicketQueue';
 import TabiCalendar from './pages/TabiCalendar';
 import Error from './pages/Error';
-import AddTicket from './pages/AddTicket';
+// import AddTicket from './pages/AddTicket';
 import AddUSer from './pages/AddUser';
 import Contacts from './pages/Contacts';
-import AllTickets from './pages/AllTickets';
+// import AllTickets from './pages/AllTickets';
 import OpenTasks from './pages/OpenTasks';
 import KnowledgeBase from './pages/KnowledgeBase';
 import KnowledgeArticle from './pages/KnowledgeArticle';
 import EditKnowledgeArticle from './pages/EditKnowledgeArticle';
 import Vendors from './pages/Vendors';
 import Home from './pages/Home';
+import NotFound from './pages/NotFound';
 
 const router = createBrowserRouter([
   {
@@ -52,11 +52,11 @@ const router = createBrowserRouter([
       { path: "/history", element: <History /> },
       { path: "/backup", element: <Backup /> },
       { path: "/queue", element: <TicketQueue /> },
-      { path: "/add-ticket", element: <TicketQueue /> },
+      // { path: "/add-ticket", element: <TicketQueue /> },
       { path: "/contacts", element: <Contacts /> },
       { path: "/open-tasks", element: <OpenTasks /> },
-      { path: "/testing", element: <Testing /> },
       { path: "/vendors", element: <Vendors /> },
+      { path: "*", element: <NotFound /> }, // anything else, keep this last
     ],
   },
 ]);
