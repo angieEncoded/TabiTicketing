@@ -15,6 +15,7 @@ const OpenTicketTasks = () => {
 
   const closeTask = async (taskId) => {
 
+        setIsPending(true);
         try {
             const results = await fetch(`${urls.ticketAPI}/endTicketTask/${taskId}`, {
                 method: "PUT",
@@ -50,6 +51,8 @@ const OpenTicketTasks = () => {
             } else {
                 setIsPending(false);
                 toast.error(`${serverResponse.status} ${serverResponse.message}`);
+                // someone else got there first, so show what is really running
+                if (serverResponse.status == "409") await getSelectedTicketData(selectedTicket.id, dispatch);
                 return;
             }
         } catch (error) { // will capture if the server is down
@@ -86,6 +89,7 @@ const OpenTicketTasks = () => {
                   <td>{new Date(task.start_time).toLocaleDateString('en-US')} {new Date(task.start_time).toLocaleTimeString('en-US')}</td>
                   <td><Buttontabi buttonClass={'logo btn-sm'}
                     title={!isPending ? "Close task" : "Submitting..."}
+                    disabled={isPending}
                     onClick={() => closeTask(task.id)} /></td>
                 </tr>
               ))}

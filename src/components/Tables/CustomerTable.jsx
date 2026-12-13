@@ -18,7 +18,7 @@ import { tableDefaults } from '../../util/emptyValues';
 
 const CustomerTable = () => {
 
-    const preferredPageSize = 50
+    const preferredPageSize = 20
 
 
     const [errorMessage, setErrorMessage] = useState("");

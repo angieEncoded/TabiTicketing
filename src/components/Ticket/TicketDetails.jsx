@@ -86,6 +86,10 @@ const TicketDetails = () => {
             // Successful submit
             if (serverResponse.status == "200") {
                 toast.success(`Successfully updated the ticket.`);
+                if (serverResponse.stoppedTasks) {
+                    const tasks = serverResponse.stoppedTasks === 1 ? '1 running task' : `${serverResponse.stoppedTasks} running tasks`;
+                    toast.info(`Stopped ${tasks} and added the time to the ticket.`);
+                }
 
                 // Refresh the ticket
                 const selectedTicketResults = await getSelectedTicketData(selectedTicket.id, dispatch);

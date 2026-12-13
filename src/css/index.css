@@ -82,6 +82,9 @@ a {
 }
 
 .tabi-container {
+  /* room under the last thing on a long page; flow-root keeps its margin inside too */
+  display: flow-root;
+  padding-bottom: 1.5rem;
   margin-top: .5rem;
   margin-left: 55px;
   margin-right: 10px;
@@ -311,7 +314,7 @@ a {
 @media print {
   body { padding-top: 0; background: white; }
   .navbar, [class*="sidebar-cont"], .no-print, .Toastify { display: none !important; }
-  .tabi-container { margin: 0; }
+  .tabi-container { margin: 0; padding-bottom: 0; }
   .report-line { break-inside: avoid; }
 
   /* use the whole page, not the centred column the screen has */

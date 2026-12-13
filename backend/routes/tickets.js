@@ -34,6 +34,19 @@ const setUserFromSession = (req, res, next) => {
 // /tickets
 
 // Fetch all open tickets
+// Stops a task's clock and adds its minutes to the ticket. Only a running task can be
+// stopped, so the same time is never added twice. Says whether it stopped anything.
+const stopTask = async (task, transaction) => {
+    const end_time = new Date();
+    const [stopped] = await TicketTime.update({ end_time, status: 'CLOSED' }, { where: { id: task.id, status: 'OPEN' }, transaction });
+    if (!stopped) return false;
+
+    const minutes = Math.round((end_time - task.start_time) / 60000);
+    await Ticket.increment('ticket_time', { by: minutes, where: { id: task.ticketId }, transaction });
+    return true;
+};
+
+
 router.get("/", async (req, res, next) => {
 
     try {
@@ -281,50 +294,27 @@ router.put("/:id", validateTicketPut, async (req, res, next) => {
             }
         }
 
-        const ticket = await Ticket.update(
-            { ...data },
-            {
-                where:
-                    { id: id }
-            }
-        );
+        let stoppedTasks = 0;
+        const ticket = await db.transaction(async transaction => {
+            const updated = await Ticket.update({ ...data }, { where: { id: id }, transaction });
 
-        return res.json({ status: 200, message: "Successfully updated", ticket: ticket });
+            // a closed ticket has no clocks left running: stop them as of now
+            if (data.status === 'CLOSED') {
+                const running = await TicketTime.findAll({ where: { ticketId: id, status: 'OPEN' }, transaction });
+                for (const task of running) {
+                    if (await stopTask(task, transaction)) stoppedTasks++;
+                }
+            }
+            return updated;
+        });
+
+        return res.json({ status: 200, message: "Successfully updated", ticket: ticket, stoppedTasks });
 
     } catch (error) {
         return res.json({ status: 500, message: error.message })
     }
 
 })
-
-router.get('/testing/:id', async (req, res, next) => {
-
-    const { id } = req.params;
-
-    const ticketTime = await TicketTime.findByPk(id);
-    const startTime = new Date(ticketTime.start_time)
-    const endTime = new Date(ticketTime.end_time);
-    const difference = Math.round((endTime - startTime) / (1000 * 60)); // get the difference in minutes and round it
-
-    // get the details from the ticket
-    const ticket = await Ticket.findByPk(ticketTime.ticketId);
-    const currentMinutes = ticket.ticket_time;
-    const runningTotal = currentMinutes + difference;
-
-    // Post the new details back to the ticket
-    const timeResults = await Ticket.update(
-        {
-            ticket_time: timeResults,
-        },
-        {
-            where: { id: ticketTime.ticketId }
-        }
-    )
-
-    return res.send("done")
-
-})
-
 
 // Add a new ticket time for a ticket
 router.post("/startTicketTask/:id", setUserFromSession, validateStartTicketTask, async (req, res, next) => {
@@ -362,42 +352,18 @@ router.post("/startTicketTask/:id", setUserFromSession, validateStartTicketTask,
 router.put("/endTicketTask/:id", async (req, res, next) => {
 
     const { id } = req.params;
-    const now = new Date();
 
     try {
-        // Close out the task 
-        const ticketTime = await TicketTime.update(
-            {
-                end_time: now,
-                status: 'CLOSED',
-            },
-            {
-                where: { id: id }
-            }
-        );
+        const task = await TicketTime.findByPk(id);
+        if (!task) {
+            return res.json({ status: 404, message: "Record does not exist" });
+        }
 
-        // Re-fetch the task with the completed information
-        const getTicketTime = await TicketTime.findByPk(id);
-        const startTime = new Date(getTicketTime.start_time)
-        const endTime = new Date(getTicketTime.end_time);
-        const difference = Math.round((endTime - startTime) / (1000 * 60)); // get the difference in minutes and round it
+        if (!await db.transaction(transaction => stopTask(task, transaction))) {
+            return res.json({ status: 409, message: "That task has already been closed." });
+        }
 
-        // get the details from the ticket so we know how much time is already there
-        const ticket = await Ticket.findByPk(getTicketTime.ticketId);
-        const currentMinutes = ticket.ticket_time;
-        const runningTotal = currentMinutes + difference;
-
-        // Post the new details back to the ticket
-        const timeResults = await Ticket.update(
-            {
-                ticket_time: runningTotal,
-            },
-            {
-                where: { id: getTicketTime.ticketId }
-            }
-        )
-
-        return res.json({ status: 200, message: "Successfully closed task.", ticketTime: ticketTime });
+        return res.json({ status: 200, message: "Successfully closed task." });
 
     } catch (error) {
         return res.json({ status: 500, message: error.message })

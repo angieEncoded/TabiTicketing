@@ -1,3 +1,10 @@
+import { createElement } from 'react'
+import CopyButton from '../../Display/CopyButton'
+
+// the value with a button to copy it; clicking that doesn't open the customer
+const copyable = label => ({ getValue }) => createElement('span', { className: 'text-nowrap' },
+    getValue(), createElement(CopyButton, { value: getValue(), label }));
+
 const COLUMNS = [
     {
         header: 'Customer Name',
@@ -7,6 +14,7 @@ const COLUMNS = [
     {
         header: 'Primary Phone',
         accessorKey: 'primary_phone',
+        cell: copyable('phone number'),
         disableFilters: true,
     },
     {
@@ -17,6 +25,7 @@ const COLUMNS = [
     {
         header: 'Email',
         accessorKey: 'email',
+        cell: copyable('email'),
         disableFilters: true,
     },
     {
