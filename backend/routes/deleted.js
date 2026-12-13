@@ -16,6 +16,7 @@ const CompanyDay = require("../models/CompanyDay");
 const Vendor = require("../models/Vendor");
 const VendorContact = require("../models/VendorContact");
 const CustomerVendor = require("../models/CustomerVendor");
+const Server = require("../models/Server");
 const { auditName } = require('../util/auth');
 const { SCHEDULERS } = require('../util/scheduling');
 
@@ -45,6 +46,10 @@ const KINDS = {
         name: 'Calendar entry', model: OnSiteVisit,
         include: [customer, { model: User, attributes: ['id', 'first_name', 'last_name'], paranoid: false }],
         label: r => [words(r.user?.first_name, r.user?.last_name), r.scheduled_date, r.reason].filter(Boolean).join(' · '),
+    },
+    server: {
+        name: 'Server', model: Server, include: [customer], label: r => r.name,
+        conflict: async r => r.hostId && !await Server.findByPk(r.hostId) && 'Its host is deleted. Restore the host first.',
     },
     vendor: { name: 'Vendor', model: Vendor, include: [], label: r => r.name },
     vendorContact: {

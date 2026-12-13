@@ -14,6 +14,7 @@
     "uploadsAPI": "/api/uploads",
     "usersAPI": "/api/users",
     "vendorAPI": "/api/vendors",
+    "serverAPI": "/api/servers",
     "projectsAPI": "/api/projects",
     "verificationsAPI": "/api/verifications",
     "reportsAPI": "/api/reports",

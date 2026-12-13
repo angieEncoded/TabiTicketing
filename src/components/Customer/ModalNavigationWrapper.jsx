@@ -14,6 +14,7 @@ import EquipmentCards from './EquipmentCards';
 import LicenseCards from './LicenseCards';
 import AddressList from './AddressList';
 import CustomerVendors from './CustomerVendors';
+import CustomerServers from './Servers';
 import FirewallDetails from '../Firewall/FirewallDetails';
 import CustomerAllTickets from '../Tables/CustomerAllTickets';
 import DeleteLink from '../Display/DeleteLink';
@@ -88,7 +89,7 @@ const ModalNavigationWrapper = ({ id }) => {
 
                     <Tab eventKey="home" title="Home">
                         <CustomerButtons openNewTab={openNewTab} recordType={"customer"} onViewTickets={() => setKey("tickets")} />
-                        <CustomerDisplay active={key === "home"} handleRowClick={handleRowClick} custId={id} onShowFirewalls={() => setKey("firewall")}/>
+                        <CustomerDisplay active={key === "home"} handleRowClick={handleRowClick} custId={id} onShowFirewalls={() => setKey("firewall")} onShowServers={() => setKey("server")}/>
                     </Tab>
 
                     <Tab eventKey="tickets" title="Tickets">
@@ -105,6 +106,10 @@ const ModalNavigationWrapper = ({ id }) => {
 
                     <Tab eventKey="firewall" title="Firewalls">
                         <FirewallDetails />
+                    </Tab>
+
+                    <Tab eventKey="server" title="Servers">
+                        <CustomerServers active={key === "server"} />
                     </Tab>
 
                     <Tab eventKey="equipment" title="Equipment">

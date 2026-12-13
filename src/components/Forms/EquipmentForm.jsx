@@ -13,7 +13,6 @@ const equipmentType = [
   {"name" : "Desktop"},
   {"name" : "Laptop"},
   {"name" : "Router"},
-  {"name" : "Server"},
   {"name" : "Switch"},
   {"name" : "Printer"},
 ];

@@ -10,12 +10,13 @@ import { tagsOf } from './tags'
 // so it always starts from the record it was opened on.
 //   fields  - [{ name, label, type, required, options, hint, wide, suggestions }]
 //             suggestions are added to a comma separated field with a click
+//             showIf(values) hides a field; { heading } starts a titled part
 //   request - instead of url, when where it goes depends on the answers: values => [url, body]
 const RecordForm = ({ fields, record, url, request, method = 'POST', saved, onSaved, onCancel }) => {
 
   const id = useId();
   const { register, handleSubmit, control, watch, setValue, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: Object.fromEntries(fields.map(field => [field.name, record?.[field.name] ?? ''])),
+    defaultValues: Object.fromEntries(fields.filter(field => field.name).map(field => [field.name, record?.[field.name] ?? ''])),
   });
 
   const submit = async values => {
@@ -66,7 +67,9 @@ const RecordForm = ({ fields, record, url, request, method = 'POST', saved, onSa
       // forms can sit inside clickable areas
       onSubmit={event => { event.stopPropagation(); handleSubmit(submit)(event); }}>
       <div className="row g-2">
-        {fields.map(field =>
+        {fields.filter(field => !field.showIf || field.showIf(watch())).map(field => field.heading ?
+          <h6 key={field.heading} className="col-12 border-bottom pb-1 mt-3 mb-0">{field.heading}</h6>
+          :
           <div key={field.name} className={field.wide || field.type === 'richtext' ? 'col-12' : 'col-12 col-md-6'}>
             <label htmlFor={`${id}-${field.name}`} className="form-label mb-1">{field.label}</label>
             {input(field)}

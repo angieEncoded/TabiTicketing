@@ -298,3 +298,21 @@ module.exports.customerVendorSchema = Joi.object({
     notes: optionalText(1000),
     ...stamps,
 })
+
+const optionalDay = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('', null);
+
+module.exports.serverSchema = Joi.object({
+    name: Joi.string().trim().max(255).required(),
+    server_type: Joi.string().valid('PHYSICAL', 'VIRTUAL', 'CLOUD').required(),
+    status: Joi.string().valid('Active', 'Retired').required(),
+    hostId: Joi.number().integer().allow('', null),
+    ...Object.fromEntries(['roles', 'os', 'domain', 'internal_ip_address', 'subnet_mask', 'gateway', 'primary_dns', 'secondary_dns',
+        'external_ip_address', 'credentials_location', 'vendor', 'model', 'serial_number', 'service_tag',
+        'backup_software', 'backup_destination', 'backup_schedule'].map(name => [name, optionalText()])),
+    management_address: optionalText(500),
+    os_support_ends: optionalDay,
+    purchase_date: optionalDay,
+    warranty_expires: optionalDay,
+    notes: Joi.string().max(500000).allow('', null),
+    ...stamps,
+})

@@ -41,6 +41,7 @@ const ApiKey = require("./models/ApiKey");
 const Vendor = require("./models/Vendor");
 const VendorContact = require("./models/VendorContact");
 const CustomerVendor = require("./models/CustomerVendor");
+const Server = require("./models/Server");
 
 
 // Each on-call week is one person's
@@ -162,6 +163,11 @@ CustomerVendor.belongsTo(Vendor, {constraints: true, onDelete: 'NO ACTION'});
 Customer.hasMany(CustomerVendor);
 Vendor.hasMany(CustomerVendor);
 
+// Servers belong to a customer, and a virtual machine to the server it runs on
+Server.belongsTo(Customer, {constraints: true, onDelete: 'NO ACTION'});
+Customer.hasMany(Server);
+Server.belongsTo(Server, {as: 'host', foreignKey: 'hostId', constraints: true, onDelete: 'NO ACTION'});
+
 // routes
 //============================================================
 const customerRoutes = require('./routes/customers');
@@ -180,6 +186,7 @@ const knowledgeBaseRoutes = require("./routes/knowledgeBase");
 const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
 const vendorRoutes = require("./routes/vendors");
+const serverRoutes = require("./routes/servers");
 const { requireAuth, stampAuditFields } = require('./util/auth');
 const checkUniqueEmails = require("./util/checkUniqueEmails");
 
@@ -312,6 +319,7 @@ api.use("/reports", reportsRoutes);
 api.use("/knowledge-base", knowledgeBaseRoutes);
 api.use("/deleted", deletedRoutes);
 api.use("/vendors", vendorRoutes);
+api.use("/servers", serverRoutes);
 
 // Unknown API routes get a JSON 404 rather than falling through to the React app
 api.use((req, res) => res.status(404).json({ status: 404, message: "Not found" }));

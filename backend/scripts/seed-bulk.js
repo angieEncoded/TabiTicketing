@@ -25,7 +25,7 @@ const jobTitles = ['Owner', 'Office Manager', 'Front Desk', 'Bookkeeper', 'Opera
 const towns = [['Millbrook', 'NY', '12545'], ['Port Ellis', 'NJ', '08755'], ['Cedar Ridge', 'PA', '17011'], ['Riverside', 'PA', '17868'], ['Fairview', 'NJ', '07022'], ['Ashford', 'CT', '06278']];
 const streets = ['Main Street', 'Depot Road', 'Commerce Drive', 'Church Lane', 'Route 9', 'Elm Avenue'];
 
-const hardware = [['Desktop', 'Dell', 'OptiPlex 7010'], ['Desktop', 'HP', 'Elite Mini 800'], ['Laptop', 'Lenovo', 'ThinkPad E14'], ['Laptop', 'Dell', 'Latitude 5450'], ['Printer', 'Brother', 'HL-L2350DW'], ['Printer', 'Canon', 'imageCLASS MF455dw'], ['Server', 'Dell', 'PowerEdge T160'], ['Switch', 'Netgear', 'GS324T']];
+const hardware = [['Desktop', 'Dell', 'OptiPlex 7010'], ['Desktop', 'HP', 'Elite Mini 800'], ['Laptop', 'Lenovo', 'ThinkPad E14'], ['Laptop', 'Dell', 'Latitude 5450'], ['Printer', 'Brother', 'HL-L2350DW'], ['Printer', 'Canon', 'imageCLASS MF455dw'], ['Switch', 'Netgear', 'GS324T']];
 const firewalls = [['Watchguard Firebox', 'T45', '12.11.3'], ['Watchguard Firebox', 'M290', '12.10.4'], ['Dell Sonicwall', 'TZ270', '7.1.1'], ['Cisco', 'Firepower 1010', '7.4.1']];
 const providers = ['Comcast Business', 'Verizon Fios', 'Spectrum', 'Optimum'];
 const software = [['Microsoft', 'Microsoft 365 Business Premium'], ['Adobe', 'Acrobat Pro'], ['Intuit', 'QuickBooks Desktop'], ['ESET', 'Endpoint Security'], ['Veeam', 'Backup Essentials']];

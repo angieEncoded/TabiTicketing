@@ -6,6 +6,7 @@ import LicenseForm from '../Forms/LicenseForm';
 import PictureForm from '../Forms/PictureForm';
 import TicketForm from '../Forms/TicketForm';
 import FirewallForm from '../Forms/FirewallForm';
+import AddServer from '../Servers/AddServer';
 
 const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
 
@@ -18,6 +19,7 @@ const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
     if (type === 'Address') { setCurrentComponent('Address') }
     if (type === 'Equipment') { setCurrentComponent('Equipment') }
     if (type === 'Firewall') { setCurrentComponent('Firewall') }
+    if (type === 'Server') { setCurrentComponent('Server') }
     if (type === 'Contact') { setCurrentComponent('Contact') }
     if (type === 'License') { setCurrentComponent('License') }
     if (type === 'Picture') { setCurrentComponent('Picture') }
@@ -38,6 +40,7 @@ const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Contact')} disabled={currentComponent === 'Contact'}>Add Contact</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Equipment')} disabled={currentComponent === 'Equipment'}>Add Equipment</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Firewall')} disabled={currentComponent === 'Firewall'}>Add Firewall</button>
+        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Server')} disabled={currentComponent === 'Server'}>Add Server</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('License')} disabled={currentComponent === 'License'} >Add License</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Picture')} disabled={currentComponent === 'Picture'}>Add Picture</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Ticket')} disabled={currentComponent === 'Ticket'} >Add Ticket</button>
@@ -51,6 +54,7 @@ const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
       {currentComponent === 'Address' && <AddressForm recordType={recordType} closeComponent={closeComponent}></AddressForm>}
       {currentComponent === 'Equipment' && <EquipmentForm recordType={recordType} closeComponent={closeComponent}></EquipmentForm>}
       {currentComponent === 'Firewall' && <FirewallForm recordType={recordType} closeComponent={closeComponent}></FirewallForm>}
+      {currentComponent === 'Server' && <AddServer closeComponent={closeComponent} />}
       {currentComponent === 'Contact' && <ContactForm recordType={recordType} closeComponent={closeComponent}></ContactForm>}
       {currentComponent === 'License' && <LicenseForm recordType={recordType} closeComponent={closeComponent}></LicenseForm>}
       {currentComponent === 'Picture' && <PictureForm recordType={recordType} closeComponent={closeComponent}></PictureForm>}

@@ -7,10 +7,10 @@ import LicenseTable from '../Tables/LicenseTable.jsx'
 import PicturesCarousel from './PicturesCarousel.jsx'
 import CustomerTicketTable from '../Tables/CustomerTicketTable.jsx'
 import FirewallDisplay from './FirewallDisplay.jsx'
-import Servers from './Servers.jsx'
+import CustomerServers from './Servers.jsx'
 import CustomerVendors from './CustomerVendors.jsx'
 
-const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls, active}) => {
+const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls, onShowServers, active}) => {
 
 
   return (
@@ -20,7 +20,7 @@ const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls, active}) => {
       <CustomerAddressDisplay recordType={"customer"} custId={custId}/>
 
       <FirewallDisplay onShowDetails={onShowFirewalls} />
-      <Servers />
+      <CustomerServers summary active={active} onShowDetails={onShowServers} />
       <ContactTable/>
       <CustomerTicketTable handleRowClick={handleRowClick}/>
       <EquipmentTable/>

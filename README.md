@@ -4,7 +4,7 @@ A lightweight help desk and ticketing system designed for speed and ease of use.
 
 It started as a rewrite of my Python Django capstone project from school.
 
-**What's inside:** customers, contacts, equipment, licenses, tickets with comments and time tracking, projects, on-site visits, a knowledge base with a rich text editor, user logins, and API keys for automations.
+**What's inside:** customers, contacts, servers and virtual machines, equipment, licenses, tickets with comments and time tracking, projects, on-site visits, a knowledge base with a rich text editor, user logins, and API keys for automations.
 
 **Built with:**
 
@@ -168,7 +168,7 @@ Add everyone else in the app, under **Users** in the sidebar. System Administrat
 node scripts/seed-demo.js
 ```
 
-This adds 5 fictional customers with contacts, addresses and equipment, 12 tickets with comments and time entries, 3 knowledge base articles, 8 vendors, and 3 demo technicians. The technicians can't log in. To test paging, searching and reports with much more, use `node scripts/seed-demo.js --bulk` instead: it also adds 55 customers, 450 tickets spread over six months and 45 non-billable calls.
+This adds 5 fictional customers with contacts, addresses and equipment, 12 tickets with comments and time entries, 3 knowledge base articles, 8 vendors, servers with virtual machines, and 3 demo technicians. The technicians can't log in. To test paging, searching and reports with much more, use `node scripts/seed-demo.js --bulk` instead: it also adds 55 customers, 450 tickets spread over six months and 45 non-billable calls.
 
 When you're done exploring, remove the demo data with the command below. Your own records stay, except anything you added to a demo customer or ticket, which goes with it.
 

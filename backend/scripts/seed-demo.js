@@ -5,6 +5,7 @@
 //     node scripts/seed-demo.js            add the demo data
 //     node scripts/seed-demo.js --bulk     add it plus a few thousand more rows for testing
 //     node scripts/seed-demo.js --vendors  add only the demo vendors, if the rest is already there
+//     node scripts/seed-demo.js --servers  the same, for the demo servers
 //     node scripts/seed-demo.js --remove   remove it all again
 //
 // Removing leaves your own records alone, except ones you added to a demo customer, ticket
@@ -21,6 +22,7 @@ const db = require('../util/database');
 const { ask, close } = require('./prompt');
 const { addBulkData } = require('./seed-bulk');
 const { addVendors, hasDemoVendors } = require('./seed-vendors');
+const { addServers, hasDemoServers } = require('./seed-servers');
 
 const MARK = 'Demo data';
 const DEMO_EMAIL = '%@demo.invalid';
@@ -86,7 +88,7 @@ const customers = [
         isp: 'Cable, 300 Mbps', office_suite: 'Microsoft 365 Business Premium', hours: 'Mon-Fri 8am-5pm',
         address: ['220 Wharf Street, Suite 3', 'Port Ellis', 'NJ', '08755'],
         contacts: [['Dr. Anita', 'Shah', 'Practice Owner'], ['Kevin', 'Morales', 'Office Manager'], ['Lily', 'Chen', 'Front Desk']],
-        equipment: [['Server', 'Dell', 'PowerEdge T160'], ['Desktop', 'HP', 'Elite Mini 800'], ['Desktop', 'HP', 'Elite Mini 800'], ['Switch', 'Netgear', 'GS324T']],
+        equipment: [['Desktop', 'HP', 'Elite Mini 800'], ['Desktop', 'HP', 'Elite Mini 800'], ['Switch', 'Netgear', 'GS324T']],
     },
     {
         customer_name: 'Cedar Ridge Public Library', domain: 'cedarridgelibrary.example', phone: '555-0103',
@@ -100,7 +102,7 @@ const customers = [
         isp: 'Fiber, 1 Gbps with LTE backup', office_suite: 'Microsoft 365 Business Premium', hours: 'Mon-Fri 8am-6pm (Jan-Apr: Sat 9am-1pm)',
         address: ['800 Market Street, Floor 4', 'Riverside', 'PA', '17868'],
         contacts: [['Diane', 'Foster', 'Managing Partner'], ['Raj', 'Patel', 'Staff Accountant']],
-        equipment: [['Server', 'HP', 'ProLiant ML30'], ['Router', 'Watchguard', 'Firebox T45'], ['Laptop', 'Dell', 'Latitude 5450']],
+        equipment: [['Router', 'Watchguard', 'Firebox T45'], ['Laptop', 'Dell', 'Latitude 5450']],
     },
     {
         customer_name: 'Greenway Landscaping', domain: 'greenwaylandscaping.example', phone: '555-0105',
@@ -163,7 +165,7 @@ const articles = [
 
 // ---------------------------------------------------------------- add / remove
 
-const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures', 'on_site_visits', 'on_call_weeks', 'company_days', 'vendors', 'vendor_contacts', 'customer_vendors'];
+const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures', 'on_site_visits', 'on_call_weeks', 'company_days', 'vendors', 'vendor_contacts', 'customer_vendors', 'servers'];
 
 const checkTables = async () => {
     const existing = (await db.query('SHOW TABLES', { type: QueryTypes.SELECT })).map((row) => Object.values(row)[0].toLowerCase());
@@ -254,13 +256,14 @@ const addDemoData = async (bulk) => {
         }
 
         await addVendors({ insert, lexical, transaction, mark: MARK });
+        await addServers({ insert, lexical, transaction, mark: MARK });
 
         if (bulk) {
             extra = await addBulkData({ insert, lexical, daysAgo, transaction, techIds });
         }
     });
 
-    console.log(`Added ${customers.length} customers with contacts, addresses and equipment, ${tickets.length} tickets, ${articles.length} knowledge base articles, ${technicians.length} technicians and some vendors.`);
+    console.log(`Added ${customers.length} customers with contacts, addresses and equipment, ${tickets.length} tickets, ${articles.length} knowledge base articles, ${technicians.length} technicians some vendors and some servers.`);
     if (extra) console.log(`Also added ${extra}.`);
 };
 
@@ -281,6 +284,9 @@ const removeDemoData = async () => {
         await del('DELETE FROM company_days WHERE added_by = ?', [MARK]);
         await del(`DELETE FROM ticket_comments WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
         await del(`DELETE FROM ticket_times WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
+        // virtual machines first, as they point at their hosts
+        await del(`DELETE FROM servers WHERE hostId IS NOT NULL AND (added_by = ? OR customerId IN (${demoCustomers}))`, [MARK, MARK]);
+        await del(`DELETE FROM servers WHERE added_by = ? OR customerId IN (${demoCustomers})`, [MARK, MARK]);
         for (const table of ['equipment', 'firewalls', 'licenses', 'pictures']) {
             await del(`DELETE FROM ${table} WHERE added_by = ? OR customerId IN (${demoCustomers})`, [MARK, MARK]);
         }
@@ -312,6 +318,16 @@ const main = async () => {
             return;
         }
         const added = await db.transaction(transaction => addVendors({ insert, lexical, transaction, mark: MARK }));
+        console.log(`Added ${added}.`);
+        return;
+    }
+
+    if (process.argv.includes('--servers')) {
+        if (await hasDemoServers(MARK)) {
+            console.log('The demo servers are already here.');
+            return;
+        }
+        const added = await db.transaction(transaction => addServers({ insert, lexical, transaction, mark: MARK }));
         console.log(`Added ${added}.`);
         return;
     }
