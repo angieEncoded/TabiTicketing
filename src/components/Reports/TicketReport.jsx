@@ -27,7 +27,7 @@ const Report = ({ report, showNonBillable }) => {
   const total = report.tickets.filter(t => !t.non_billable).reduce((sum, t) => sum + t.minutes, 0);
 
   return (
-    <div className="bg-white rounded border p-3 p-md-4">
+    <div className="report-sheet bg-body text-body rounded border p-3 p-md-4">
       <h3 className="noticaText mb-0">Service Report: {report.customer.customer_name}</h3>
       <p className="text-muted">{longDate(report.from)} to {longDate(report.to)}</p>
 

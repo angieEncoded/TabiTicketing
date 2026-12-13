@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { authenticationActions } from "./store/AuthenticationSlice";
 import { fetchCurrentUser } from "./util/authApi";
+import { applyTheme } from "./util/theme";
 import Loading from "./components/LoadingScreens/Loading";
 
 import Layout from "./layout/Layout"
@@ -16,6 +17,7 @@ import History from './pages/History';
 import AddUser from './pages/AddUser';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
+import Profile from './pages/Profile';
 import Backup from './pages/Backup';
 import TicketQueue from './pages/TicketQueue';
 import TabiCalendar from './pages/TabiCalendar';
@@ -49,6 +51,7 @@ const router = createBrowserRouter([
       { path: "/knowledge-base/:id", element: <KnowledgeArticle /> },
       { path: "/knowledge-base/:id/edit", element: <EditKnowledgeArticle /> },
       { path: "/settings", element: <Settings /> },
+      { path: "/profile", element: <Profile /> },
       { path: "/history", element: <History /> },
       { path: "/backup", element: <Backup /> },
       { path: "/queue", element: <TicketQueue /> },
@@ -64,7 +67,7 @@ const router = createBrowserRouter([
 
 function App() {
 
-  const { isAuthenticated, sessionChecked } = useSelector((store) => store.auth);
+  const { isAuthenticated, sessionChecked, user } = useSelector((store) => store.auth);
   const dispatch = useDispatch();
 
   // On load, ask the server whether we still have a valid session (e.g. after a page refresh)
@@ -77,6 +80,11 @@ function App() {
       }
     });
   }, [dispatch]);
+
+  // the account's theme wins over whatever this computer showed last
+  useEffect(() => {
+    if (user?.theme) applyTheme(user.theme);
+  }, [user?.theme]);
 
   if (!sessionChecked) {
     return <Loading />;

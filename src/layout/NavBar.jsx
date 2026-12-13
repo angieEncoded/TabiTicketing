@@ -75,11 +75,8 @@ const NavBar = () => {
                                 <i className="las la-calendar-alt fs-5 align-middle"></i> Calendar
                             </NavLink>
                             <NavDropdown title={`Welcome, ${user?.first_name || ''}`} id="collasible-nav-dropdown" align="end">
-                                <Link className="dropdown-item" to="/">Profile</Link>
-                                <Link className="dropdown-item" to="/">Settings</Link>
+                                <Link className="dropdown-item" to="/profile">Profile</Link>
                                 <NavDropdown.Item as="button" onClick={() => setShowChangePassword(true)}>Change Password</NavDropdown.Item>
-                                <NavDropdown.Divider />
-                                <Link className="dropdown-item" to="/">Refresh DB</Link>
                                 <NavDropdown.Divider />
                                 <NavDropdown.Item as="button" onClick={logoutHandler}>
                                     <i className="las la-sign-out-alt"></i> Log out

@@ -18,6 +18,15 @@
   integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
   crossorigin="anonymous"
 />
+  <script>
+    // the last theme used here, before anything is drawn (see src/util/theme.js)
+    try {
+      var theme = localStorage.getItem('tabi-theme');
+      if (theme === 'DARK' || (theme === 'AUTO' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-bs-theme', 'dark');
+      }
+    } catch (error) { }
+  </script>
   <title>TabiTicketing</title>
 </head>
 

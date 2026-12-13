@@ -12,6 +12,8 @@ const publicUser = (user) => ({
     role: user.role,
     is_technician: user.is_technician,
     job_title: user.job_title,
+    theme: user.theme || 'LIGHT',
+    default_visit_type: user.default_visit_type || 'ONSITE',
 });
 
 // Name used for the added_by / updated_by audit columns

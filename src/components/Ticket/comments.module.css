@@ -9,8 +9,8 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   margin-bottom: 0.5rem;
-  background-color: var(--tabi-white);
-  border: 1px solid #dee2e6;
+  background-color: var(--tabi-surface);
+  border: 1px solid var(--bs-border-color);
   border-left: 4px solid var(--tabi-text-light);
   border-radius: 4px;
 }

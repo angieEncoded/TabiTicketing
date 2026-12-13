@@ -1,6 +1,6 @@
 .button-not-selected {
-    color: var(--tabi-logo-darker);
-    border-color: var(--tabi-logo-darker);
+    color: var(--tabi-accent);
+    border-color: var(--tabi-accent);
   }
   
   .button-not-selected:hover {

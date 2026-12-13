@@ -1,7 +1,7 @@
 /* ======================= EDITOR SHELL ======================= */
 .editorShell {
-  background-color: var(--tabi-white);
-  border: 1px solid #dee2e6;
+  background-color: var(--tabi-surface);
+  border: 1px solid var(--bs-border-color);
   border-radius: 4px;
 }
 
@@ -33,7 +33,7 @@
   position: absolute;
   top: 0.75rem;
   left: 1rem;
-  color: #9a9a9a;
+  color: var(--bs-secondary-color);
   pointer-events: none;
   user-select: none;
 }
@@ -45,7 +45,7 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--bs-border-color);
   background-color: var(--tabi-btn-light-background);
   border-radius: 4px 4px 0 0;
 }
@@ -53,7 +53,7 @@
 .toolbarButton {
   border: none;
   background: transparent;
-  color: #333;
+  color: var(--bs-body-color);
   border-radius: 4px;
   padding: 2px 8px;
   min-width: 32px;
@@ -82,7 +82,7 @@
   width: 1px;
   align-self: stretch;
   margin: 2px 4px;
-  background-color: #cfcfcf;
+  background-color: var(--bs-border-color);
 }
 
 .blockSelect {
@@ -110,7 +110,7 @@
   margin: 0 0 0.5rem;
   padding: 0.25rem 1rem;
   border-left: 4px solid var(--tabi-text-light);
-  color: #555;
+  color: var(--bs-secondary-color);
 }
 
 .ul, .ol {
@@ -127,7 +127,7 @@
 }
 
 .link {
-  color: var(--tabi-logo-darker);
+  color: var(--tabi-accent);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -136,7 +136,7 @@
   display: block;
   margin: 0 0 0.5rem;
   padding: 0.75rem 1rem;
-  background-color: #f4f2f8;
+  background-color: var(--tabi-tint);
   border-radius: 4px;
   font-family: 'Roboto Mono', Consolas, monospace;
   font-size: 0.875rem;
@@ -152,7 +152,7 @@
 
 .textCode {
   padding: 0.1rem 0.3rem;
-  background-color: #f4f2f8;
+  background-color: var(--tabi-tint);
   border-radius: 3px;
   font-family: 'Roboto Mono', Consolas, monospace;
   font-size: 0.875em;
@@ -160,6 +160,7 @@
 
 .textHighlight {
   background-color: #fff3a3;
+  color: #212529;
 }
 
 /* ======================= ARTICLE LIST ======================= */
@@ -168,7 +169,7 @@
 }
 
 .articleItem:hover {
-  background-color: #f4f2f8;
+  background-color: var(--tabi-tint);
 }
 
 .articleSummary {

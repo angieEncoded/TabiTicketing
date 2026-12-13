@@ -1,0 +1,96 @@
+/*
+  The colours that change between light and dark. Use these variables rather than fixed
+  colours, and both themes follow.
+
+  Light is the default, and is also what something marked data-bs-theme="light" inside a
+  dark page gets, such as the printable report.
+*/
+:root,
+[data-bs-theme="light"] {
+  --tabi-accent: #4a0883;          /* purple used as text; buttons keep --tabi-logo */
+  --tabi-surface: #ffffff;         /* cards and the text editor */
+  --tabi-panel: rgba(230, 229, 229, 0.548);  /* the grey behind forms and lists */
+  --tabi-tint: #f4f2f8;
+  --tabi-hover: rgb(196, 196, 196);
+  --tabi-auth-background: #dad5f3;
+
+  /* calendar */
+  --tabi-onsite-tint: rgba(90, 16, 160, 0.12);
+  --tabi-remote-tint: rgba(13, 138, 158, 0.14);
+  --tabi-off-tint: rgba(138, 143, 148, 0.18);
+  --tabi-today-tint: rgba(90, 16, 160, 0.06);
+  --tabi-holiday-tint: rgba(176, 108, 0, 0.12);
+  --tabi-holiday-text: #8a5400;
+  --tabi-oncall-tint: rgba(176, 30, 90, 0.14);
+  --tabi-oncall-text: #8c1747;
+
+  --tabi-sidebar: linear-gradient(180deg, #5d0fa2 0%, #3a0a6b 100%);
+}
+
+[data-bs-theme="dark"] {
+  --tabi-accent: #c5a3f7;
+  --tabi-surface: #2b3035;
+  --tabi-panel: rgba(255, 255, 255, 0.05);
+  --tabi-tint: #322c3f;
+  --tabi-hover: #3d4248;
+  --tabi-auth-background: #2a2440;
+
+  --tabi-onsite-tint: rgba(157, 92, 230, 0.3);
+  --tabi-remote-tint: rgba(34, 184, 207, 0.24);
+  --tabi-off-tint: rgba(173, 181, 189, 0.2);
+  --tabi-today-tint: rgba(157, 92, 230, 0.14);
+  --tabi-holiday-tint: rgba(255, 176, 46, 0.14);
+  --tabi-holiday-text: #ffc766;
+  --tabi-oncall-tint: rgba(236, 72, 153, 0.22);
+  --tabi-oncall-text: #ff9ec4;
+
+  --tabi-sidebar: linear-gradient(180deg, #2f1d4f 0%, #221a35 100%);
+
+  /* ones App.css defines for the light theme */
+  --tabi-body-color: var(--bs-body-bg);
+  --tabi-gray: #444a52;
+  --tabi-btn-light-background: #343a40;
+  --tabi-btn-light-logo: #cdb4f7;
+  --tabi-loading-spinner-quarter: #a77bf3;
+  --tabi-loading-spinner-circle: #3d4248;
+}
+
+/* The pop-up messages load their own :root colours after ours, so this has to be more specific */
+html[data-bs-theme="dark"] {
+  --toastify-color-light: #2b3035;
+  --toastify-text-color-light: #dee2e6;
+}
+
+/* Bootstrap keeps these the same in both themes, which is hard to read on dark */
+[data-bs-theme="dark"] .text-primary { color: #6ea8fe !important; }
+[data-bs-theme="dark"] .text-danger { color: #ff6b74 !important; }
+
+/* The page and the navbar are otherwise the same colour in dark */
+html[data-bs-theme="dark"] .navbar {
+  background-color: #2b3035 !important;
+  border-bottom: 1px solid #495057;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* The report goes to customers, so it prints black on white whatever the theme. Done here
+   rather than only by switching theme, which the browser may not apply in time. */
+@media print {
+  html,
+  html[data-bs-theme] {
+    color-scheme: light;
+    background: #fff;
+  }
+
+  .report-sheet {
+    --bs-body-bg: #fff;
+    --bs-body-bg-rgb: 255, 255, 255;
+    --bs-body-color: #212529;
+    --bs-body-color-rgb: 33, 37, 41;
+    --bs-emphasis-color: #000;
+    --bs-emphasis-color-rgb: 0, 0, 0;
+    --bs-secondary-color: rgba(33, 37, 41, 0.75);
+    --bs-border-color: #dee2e6;
+    --tabi-accent: #4a0883;
+    color: #212529;
+  }
+}

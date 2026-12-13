@@ -30,6 +30,7 @@ const authRequest = async (path, { method = 'GET', body } = {}) => {
 export const fetchCurrentUser = () => authRequest('/me');
 export const login = (email, password) => authRequest('/login', { method: 'POST', body: { email, password } });
 export const logout = () => authRequest('/logout', { method: 'POST' });
+export const savePreferences = (changes) => authRequest('/preferences', { method: 'PUT', body: changes });
 export const changePassword = (current_password, new_password) =>
     authRequest('/password', { method: 'PUT', body: { current_password, new_password } });
 

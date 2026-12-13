@@ -16,14 +16,11 @@ const Layout = () => {
             <SideBar />
             <div className="tabi-container">
                 <div className="container-fluid">
-                    {isTabletOrMobile &&
-                        <div className="mt-5">
-                            <Outlet />
-                        </div>
-                    }
-                    {!isTabletOrMobile &&
+                    {/* one Outlet in one place: swapping wrappers would reset the page, and printing
+                        narrows the screen enough to do that */}
+                    <div className={isTabletOrMobile ? "mt-5" : undefined}>
                         <Outlet />
-                    }
+                    </div>
                 </div>
             </div>
             <ToastContainer

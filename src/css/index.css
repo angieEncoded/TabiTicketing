@@ -55,7 +55,7 @@ body {
 
 /* Some global settings for tabi specific things */
 .tabi-main-color {
-  color: var(--tabi-logo-darker)
+  color: var(--tabi-accent)
 }
 
 .tabi-text-light {
@@ -63,12 +63,12 @@ body {
 }
 
 a {
-  color: var(--tabi-logo-darker); /* Specific Hex color */
+  color: var(--tabi-accent);
 }
 
 /* 1. Base color for all tab links */
 .nav-tabs .nav-link {
-  color: var(--tabi-logo); /* Your desired link color */
+  color: var(--tabi-accent);
 }
 
 
@@ -101,7 +101,7 @@ a {
 }
 
 .text-tabi-logo {
-  color: var(--tabi-logo);
+  color: var(--tabi-accent);
 }
 
 .background-tabi-logo {
@@ -113,7 +113,7 @@ a {
 }
 
 .tabi-pointer:hover {
-  background-color: rgb(196, 196, 196);
+  background-color: var(--tabi-hover);
 }
 
 .tabi-outline-green {
@@ -249,8 +249,7 @@ a {
 }
 
 .form-background {
-  background-color: rgba(230, 229, 229, 0.548);
-  /* background-color: rgba(19, 18, 18, 0.548); */
+  background-color: var(--tabi-panel);
   padding: 10px;
   border-radius: 4px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
@@ -260,7 +259,7 @@ a {
 /* BOOTSTRAP OVERRIDES */
 .form-control:focus,
 .form-select:focus {
-  color: black;
+  color: var(--bs-body-color);
   background-color: var(--bs-body-bg);
   border-color: rgba(255, 255, 255, 0);
   outline: none !important;
@@ -314,4 +313,10 @@ a {
   .navbar, [class*="sidebar-cont"], .no-print, .Toastify { display: none !important; }
   .tabi-container { margin: 0; }
   .report-line { break-inside: avoid; }
+
+  /* use the whole page, not the centred column the screen has */
+  .tabi-container .container,
+  .tabi-container .container-fluid { max-width: none; padding: 0; }
+  .tabi-container .mt-5 { margin-top: 0 !important; }
+  .report-sheet { border: 0 !important; padding: 0 !important; }
 }

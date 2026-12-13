@@ -9,7 +9,7 @@
 }
 
 .today {
-  background-color: rgba(90, 16, 160, 0.06) !important;
+  background-color: var(--tabi-today-tint) !important;
 }
 
 .entry {
@@ -27,17 +27,17 @@
 
 .ONSITE {
   border-color: var(--tabi-logo);
-  background-color: rgba(90, 16, 160, 0.12);
+  background-color: var(--tabi-onsite-tint);
 }
 
 .REMOTE {
   border-color: #0d8a9e;
-  background-color: rgba(13, 138, 158, 0.14);
+  background-color: var(--tabi-remote-tint);
 }
 
 .OFF {
   border-color: #8a8f94;
-  background-color: rgba(138, 143, 148, 0.18);
+  background-color: var(--tabi-off-tint);
 }
 
 .office,
@@ -56,17 +56,17 @@ button.office:hover,
 button.office:focus-visible,
 .add:hover,
 .add:focus-visible {
-  border-color: var(--tabi-logo);
-  color: var(--tabi-logo);
+  border-color: var(--tabi-accent);
+  color: var(--tabi-accent);
 }
 
 .holiday {
-  background-color: rgba(176, 108, 0, 0.12) !important;
+  background-color: var(--tabi-holiday-tint) !important;
 }
 
 .companyDay {
   display: block;
-  color: #8a5400;
+  color: var(--tabi-holiday-text);
   font-size: 0.8rem;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -85,8 +85,8 @@ button.office:focus-visible,
   border: 0;
   border-radius: 999px;
   padding: 0.05rem 0.5rem;
-  background-color: rgba(176, 30, 90, 0.14);
-  color: #8c1747;
+  background-color: var(--tabi-oncall-tint);
+  color: var(--tabi-oncall-text);
   font-weight: 600;
   text-align: center;
   overflow-wrap: anywhere;
@@ -100,7 +100,7 @@ button.office:focus-visible,
 
 button.turn:hover,
 button.turn:focus-visible {
-  outline: 1px solid #8c1747;
+  outline: 1px solid var(--tabi-oncall-text);
 }
 
 /* month view */
@@ -115,6 +115,7 @@ button.turn:focus-visible {
 
 .date,
 .more {
+  color: inherit;
   border: 0;
   background: none;
   padding: 0 0.25rem;
@@ -124,7 +125,7 @@ button.turn:focus-visible {
 
 .date:hover,
 .more:hover {
-  color: var(--tabi-logo);
+  color: var(--tabi-accent);
   text-decoration: underline;
 }
 

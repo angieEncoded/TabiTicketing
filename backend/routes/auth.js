@@ -88,6 +88,30 @@ router.get("/me", requireAuth, (req, res) => {
 })
 
 
+// Change your own preferences
+const PREFERENCES = {
+    theme: ['LIGHT', 'DARK', 'AUTO'],
+    default_visit_type: ['ONSITE', 'REMOTE'],
+};
+
+router.put("/preferences", requireAuth, async (req, res, next) => {
+
+    const changes = req.body || {};
+    const names = Object.keys(changes);
+    if (!names.length || !names.every(name => Object.hasOwn(PREFERENCES, name) && PREFERENCES[name].includes(changes[name]))) {
+        return res.status(400).json({ status: 400, message: "That is not a preference that can be set." });
+    }
+
+    try {
+        await User.update(changes, { where: { id: req.user.id } });
+        const user = await User.findByPk(req.user.id);
+        return res.json({ status: 200, message: "Preferences saved", user: publicUser(user) });
+    } catch (error) {
+        next(error);
+    }
+})
+
+
 // Change your own password
 router.put("/password", requireAuth, async (req, res, next) => {
 

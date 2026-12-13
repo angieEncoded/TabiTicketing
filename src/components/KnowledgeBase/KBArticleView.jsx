@@ -88,7 +88,7 @@ const KBArticleView = ({ articleId }) => {
       </div>
 
       <article className="form-background">
-        <div className="bg-white rounded p-3 p-md-4">
+        <div className="bg-body rounded p-3 p-md-4">
 
           <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
             <h2 className="noticaText text-tabi-logo mb-1">{article.title}</h2>

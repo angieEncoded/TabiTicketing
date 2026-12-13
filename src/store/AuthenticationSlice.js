@@ -15,6 +15,9 @@ const authenticationSlice = createSlice({
             state.user = action.payload;
             state.sessionChecked = true;
         },
+        userUpdated(state, action) {
+            state.user = action.payload;
+        },
         loginInvalid(state) {
             state.isAuthenticated = false;
             state.user = null;

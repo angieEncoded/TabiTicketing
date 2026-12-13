@@ -2,6 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './css/index.css'
+import './css/theme.css'
+import { startTheme } from "./util/theme";
 import { Provider } from "react-redux";
 import { toast } from 'react-toastify';
 import store from "./store/index.js";
@@ -22,6 +24,8 @@ window.fetch = async (...args) => {
 
   return response;
 };
+
+startTheme();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
