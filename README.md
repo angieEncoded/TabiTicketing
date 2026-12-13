@@ -166,7 +166,9 @@ It asks for an email, your name, and a password (at least 12 characters). This b
 node scripts/seed-demo.js
 ```
 
-This adds 5 fictional customers with contacts, addresses and equipment, 12 tickets with comments and time entries, 3 knowledge base articles, and 3 demo technicians. The technicians can't log in. When you're done exploring, remove the demo data, and only the demo data, with:
+This adds 5 fictional customers with contacts, addresses and equipment, 12 tickets with comments and time entries, 3 knowledge base articles, and 3 demo technicians. The technicians can't log in. To test paging, searching and reports with much more, use `node scripts/seed-demo.js --bulk` instead: it also adds 55 customers, 450 tickets spread over six months and 45 non-billable calls.
+
+When you're done exploring, remove the demo data with the command below. Your own records stay, except anything you added to a demo customer or ticket, which goes with it.
 
 ```bash
 node scripts/seed-demo.js --remove
@@ -617,7 +619,7 @@ Run these from the `backend` folder. On a live server, prefix them with `sudo -u
 |---|---|
 | `node scripts/create-admin.js` | Creates a System Administrator, or makes an existing user one and sets their password. |
 | `node scripts/set-password.js` | Sets a new password for any user and logs them out everywhere. Use it when someone is locked out. |
-| `node scripts/seed-demo.js` | Adds made-up demo customers, tickets and articles. Run with `--remove` to take them out again. |
+| `node scripts/seed-demo.js` | Adds made-up demo customers, tickets and articles. Add `--bulk` for a few thousand rows, or `--remove` to take them out again. |
 | `node scripts/api-keys.js create` | Creates an API key so another program can use the API. The key is shown **once**; save it right away. |
 | `node scripts/api-keys.js list` | Lists keys, their scopes and when each was last used. |
 | `node scripts/api-keys.js revoke <prefix>` | Turns off a key immediately. |

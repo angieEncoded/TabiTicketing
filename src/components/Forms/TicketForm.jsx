@@ -323,6 +323,11 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                             </div>
                         </div>
 
+                        <div className="form-check mb-3">
+                            <input id="new-ticket-non-billable" type="checkbox" className="form-check-input" {...register('non_billable')} />
+                            <label htmlFor="new-ticket-non-billable" className="form-check-label">Non-billable (left out of billable hours)</label>
+                        </div>
+
                         <div className={"text-end"}>
                             <div>
                                 <Buttontabi type='button' buttonClass={'warning float-start'} title={"Cancel and close"} onClick={() => cancelTask()} />

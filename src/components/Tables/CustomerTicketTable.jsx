@@ -6,6 +6,7 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import COLUMNS from './columns/TicketColumns.jsx'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
 import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
+import { tableDefaults } from '../../util/emptyValues';
 
 
 const CustomerTicketTable = ({ handleRowClick }) => {
@@ -19,6 +20,7 @@ const CustomerTicketTable = ({ handleRowClick }) => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: selectedCustomer.tickets,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

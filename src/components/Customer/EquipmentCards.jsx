@@ -4,6 +4,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import FieldValue from '../Display/FieldValue';
 
 
 const EquipmentCards = () => {
@@ -63,7 +64,7 @@ const EquipmentCards = () => {
 
                                 <hr></hr>
                                 <ListGroup variant="flush">
-                                    <ListGroup.Item><strong>Internal IP: </strong>{equipment.internal_ip_address}
+                                    <ListGroup.Item><strong>Internal IP: </strong><FieldValue value={equipment.internal_ip_address} />
                                         {equipment.internal_ip_address &&
                                             <>
                                                 {clipboard && clipboard === `internal_ip${equipment.id}` ?
@@ -79,7 +80,7 @@ const EquipmentCards = () => {
 
 
                                     </ListGroup.Item>
-                                    <ListGroup.Item><strong>External IP: </strong>{equipment.external_ip_address}
+                                    <ListGroup.Item><strong>External IP: </strong><FieldValue value={equipment.external_ip_address} />
                                         {equipment.external_ip_address &&
                                             <>
                                                 {clipboard && clipboard === `external_ip${equipment.id}` ?
@@ -93,8 +94,8 @@ const EquipmentCards = () => {
                                             </>
                                         }
                                     </ListGroup.Item>
-                                    <ListGroup.Item><strong>Gateway:</strong> {equipment.gateway}</ListGroup.Item>
-                                    <ListGroup.Item><strong>Subnet:</strong> {equipment.subnet_mask}</ListGroup.Item>
+                                    <ListGroup.Item><strong>Gateway:</strong> <FieldValue value={equipment.gateway} /></ListGroup.Item>
+                                    <ListGroup.Item><strong>Subnet:</strong> <FieldValue value={equipment.subnet_mask} /></ListGroup.Item>
                                 </ListGroup>
 
 

@@ -5,6 +5,7 @@ import { toast } from 'react-toastify'
 import Buttontabi from '../Button/Buttontabi'
 import { getSelectedTicketData, getTicketQueueTableData } from '../../util/helperFunctions'
 import urls from '../../util/apiPaths.json'
+import FieldValue from '../Display/FieldValue';
 
 
 // Picks a different contact from the ticket's customer. It only exists while editing,
@@ -103,9 +104,9 @@ const TicketContactInfo = () => {
           {selectedTicket.contact ? `${selectedTicket.contact.first_name} ${selectedTicket.contact.last_name}` : 'No contact'}
           <i className="las la-edit icon-hover ms-2" title="Change contact" onClick={edit}></i>
         </div>
-        <div className="col">{selectedTicket.contact?.work_phone}</div>
-        <div className="col">{selectedTicket.contact?.cell_phone}</div>
-        <div className="col">{selectedTicket.contact?.email}</div>
+        <div className="col"><FieldValue value={selectedTicket.contact?.work_phone} /></div>
+        <div className="col"><FieldValue value={selectedTicket.contact?.cell_phone} /></div>
+        <div className="col"><FieldValue value={selectedTicket.contact?.email} /></div>
       </div>
 
       {contacts &&

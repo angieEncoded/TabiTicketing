@@ -5,6 +5,7 @@ const Servers = () => {
     <>
         <hr></hr>
         <h5 className="text-center baskerville-font mb-3">Servers</h5>
+        <p className="text-center">No Servers recorded for this customer.</p>
     </>
   )
 }

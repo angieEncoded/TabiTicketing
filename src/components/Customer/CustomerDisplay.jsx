@@ -9,7 +9,7 @@ import CustomerTicketTable from '../Tables/CustomerTicketTable.jsx'
 import FirewallDisplay from './FirewallDisplay.jsx'
 import Servers from './Servers.jsx'
 
-const CustomerDisplay = ({handleRowClick, custId}) => {
+const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls}) => {
 
 
   return (
@@ -18,7 +18,7 @@ const CustomerDisplay = ({handleRowClick, custId}) => {
 
       <CustomerAddressDisplay recordType={"customer"} custId={custId}/>
 
-      <FirewallDisplay />
+      <FirewallDisplay onShowDetails={onShowFirewalls} />
       <Servers />
       <ContactTable/>
       <CustomerTicketTable handleRowClick={handleRowClick}/>

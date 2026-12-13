@@ -11,6 +11,7 @@ import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
 import RichTextField from '../RichText/RichTextField';
 import RichTextDisplay from '../RichText/RichTextDisplay';
+import FieldValue from '../Display/FieldValue';
 
 
 const CustomerBasic = ({ id }) => {
@@ -179,7 +180,7 @@ const CustomerBasic = ({ id }) => {
                         <div className="row mb-2">
                             <div className="col-2">Notes:</div>
                             <div className="col-8">
-                                <div><RichTextDisplay value={selectedCustomer.notes} /></div>
+                                <div><RichTextDisplay value={selectedCustomer.notes} emptyText="Not entered" /></div>
                             </div>
                             <div className="col-2 ">
                                 <i className="las la-edit icon-hover" onClick={() => swapToEditField("notes")}></i>
@@ -235,7 +236,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Customer Name: </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.customer_name}</div>
+                                        <div><FieldValue value={selectedCustomer.customer_name} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("customer_name")}></i>
@@ -270,10 +271,10 @@ const CustomerBasic = ({ id }) => {
 
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Primary Phone:
-                                        {clipboard && clipboard === 'Phone' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Phone", selectedCustomer.primary_phone)}></i></span>}
+                                        {selectedCustomer.primary_phone && (clipboard && clipboard === 'Phone' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Phone", selectedCustomer.primary_phone)}></i></span>)}
                                     </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.primary_phone}</div>
+                                        <div><FieldValue value={selectedCustomer.primary_phone} /></div>
                                     </div>
                                     <div className="col-lg-1"><i className="las la-edit icon-hover" onClick={() => swapToEditField("primary_phone")}></i></div>
                                 </div>
@@ -304,10 +305,10 @@ const CustomerBasic = ({ id }) => {
                                 :
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Second Phone:
-                                        {clipboard && clipboard === 'Phone2' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Phone2", selectedCustomer.secondary_phone)}></i></span>}
+                                        {selectedCustomer.secondary_phone && (clipboard && clipboard === 'Phone2' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Phone2", selectedCustomer.secondary_phone)}></i></span>)}
                                     </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.secondary_phone}</div>
+                                        <div><FieldValue value={selectedCustomer.secondary_phone} /></div>
                                     </div>
                                     <div className="col-lg-1"><i className="las la-edit icon-hover" onClick={() => swapToEditField("secondary_phone")}></i></div>
                                 </div>
@@ -346,7 +347,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Email Domain: </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.email_domain}</div>
+                                        <div><FieldValue value={selectedCustomer.email_domain} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("email_domain")}></i>
@@ -383,7 +384,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Email Hosting Provider </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.email_host}</div>
+                                        <div><FieldValue value={selectedCustomer.email_host} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("email_host")}></i>
@@ -422,7 +423,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">ISP </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.isp}</div>
+                                        <div><FieldValue value={selectedCustomer.isp} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("isp")}></i>
@@ -460,7 +461,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Data Backup</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.data_backup}</div>
+                                        <div><FieldValue value={selectedCustomer.data_backup} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("data_backup")}></i>
@@ -499,7 +500,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Fax:</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.fax}</div>
+                                        <div><FieldValue value={selectedCustomer.fax} /></div>
                                     </div>
                                     <div className="col-lg-1"><i className="las la-edit icon-hover" onClick={() => swapToEditField("fax")}></i></div>
                                 </div>
@@ -532,10 +533,10 @@ const CustomerBasic = ({ id }) => {
 
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">VPN Endpoint:
-                                        {clipboard && clipboard === 'vpn_endpoint' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("vpn_endpoint", selectedCustomer.vpn_endpoint)}></i></span>}
+                                        {selectedCustomer.vpn_endpoint && (clipboard && clipboard === 'vpn_endpoint' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("vpn_endpoint", selectedCustomer.vpn_endpoint)}></i></span>)}
                                     </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.vpn_endpoint}</div>
+                                        <div><FieldValue value={selectedCustomer.vpn_endpoint} /></div>
                                     </div>
                                     <div className="col-lg-1"><i className="las la-edit icon-hover" onClick={() => swapToEditField("vpn_endpoint")}></i></div>
                                 </div>
@@ -572,10 +573,10 @@ const CustomerBasic = ({ id }) => {
 
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Website:
-                                        {clipboard && clipboard === 'Website' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Website", selectedCustomer.website)}></i></span>}
+                                        {selectedCustomer.website && (clipboard && clipboard === 'Website' ? <span className="text-success"> <i className="las la-check mx-2"></i></span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Website", selectedCustomer.website)}></i></span>)}
                                     </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.website}</div>
+                                        <div><FieldValue value={selectedCustomer.website} /></div>
                                     </div>
                                     <div className="col-lg-1"><i className="las la-edit icon-hover" onClick={() => swapToEditField("website")}></i></div>
                                 </div>
@@ -613,10 +614,10 @@ const CustomerBasic = ({ id }) => {
                                 :
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Email:
-                                        {clipboard && clipboard === 'Email' ? <span className="text-success"> <i className="las la-check mx-2"></i>  </span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Email", selectedCustomer.email)}></i></span>}
+                                        {selectedCustomer.email && (clipboard && clipboard === 'Email' ? <span className="text-success"> <i className="las la-check mx-2"></i>  </span> : <span className={"text-primary"}><i className="lar la-copy tabi-hover mx-2" onClick={() => copyToClipboard("Email", selectedCustomer.email)}></i></span>)}
                                     </div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.email}</div>
+                                        <div><FieldValue value={selectedCustomer.email} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("email")}></i>
@@ -657,7 +658,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">DNS Provider</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.dns}</div>
+                                        <div><FieldValue value={selectedCustomer.dns} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("dns")}></i>
@@ -694,7 +695,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Office Suite</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.office_suite}</div>
+                                        <div><FieldValue value={selectedCustomer.office_suite} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("office_suite")}></i>
@@ -731,7 +732,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Server Domain</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.server_domain}</div>
+                                        <div><FieldValue value={selectedCustomer.server_domain} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("server_domain")}></i>
@@ -770,7 +771,7 @@ const CustomerBasic = ({ id }) => {
                                 <div className="row mb-2">
                                     <div className="col-lg-4 d-none d-lg-block">Phone System</div>
                                     <div className="col-lg-7">
-                                        <div>{selectedCustomer.phone_system}</div>
+                                        <div><FieldValue value={selectedCustomer.phone_system} /></div>
                                     </div>
                                     <div className="col-lg-1">
                                         <i className="las la-edit icon-hover" onClick={() => swapToEditField("phone_system")}></i>

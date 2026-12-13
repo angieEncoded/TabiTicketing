@@ -5,6 +5,7 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import COLUMNS from './columns/ContactColumns.js'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
 import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
+import { tableDefaults } from '../../util/emptyValues';
 
 
 const ContactTable = ({ recordType, id }) => {
@@ -21,6 +22,7 @@ const ContactTable = ({ recordType, id }) => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: selectedCustomer.contacts,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

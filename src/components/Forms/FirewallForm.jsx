@@ -7,31 +7,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
 import RichTextField from '../RichText/RichTextField';
-
-// TODO - enter this into the database and query from there, these are just examples
-const purpose = [
-    { "name": "Primary - Perimeter" },
-    { "name": "Secondary - Internal" },
-    { "name": "Failover - Perimeter" },
-    { "name": "Failover - Internal" },
-    { "name": "Other - see notes" },
-];
-
-const vendor = [
-    { "name": "Watchguard Firebox" },
-    { "name": "Watchguard Cloud" },
-    { "name": "Dell Sonicwall" },
-    { "name": "Cisco" },
-    { "name": "Other - See Notes" }
-];
-
-const iptype = [
-{"name" : "ISP DHCP Reservation"},
-{"name" : "Static IP"},
-{"name" : "DHCP - Dynamic Addressing"},
-{"name" : "Other - See Notes"},
-]
-
+import { purposes as purpose, vendors as vendor, ipTypes as iptype } from '../Firewall/firewallFields';
 
 const FirewallForm = ({recordType, closeComponent}) => {
 

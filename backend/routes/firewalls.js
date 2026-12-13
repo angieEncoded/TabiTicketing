@@ -4,7 +4,7 @@ const Firewall = require("../models/Firewall")
 const { Op } = require('sequelize');
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
-const { validateNewFirewall } = require("../util/validationHelpers")
+const { validateNewFirewall, validateFirewallPut } = require("../util/validationHelpers")
 
 // /equipment/*
 
@@ -66,6 +66,34 @@ router.post('/:recordType/:id', validateNewFirewall, async (req, res, next) => {
 })
 
 
+
+
+// Change one or more details of a firewall. The schema allows only its own fields,
+// so it can't be moved to another customer this way.
+router.put('/:id', validateFirewallPut, async (req, res, next) => {
+
+    const data = req.body;
+    const { id } = req.params;
+
+    // a cleared date box arrives as an empty string
+    for (const field of ['sold_date', 'purchase_date', 'warranty_expires', 'end_of_life', 'install_date']) {
+        if (data[field] === '') { data[field] = null }
+    }
+
+    try {
+        const firewall = await Firewall.findByPk(id);
+        if (!firewall) {
+            return res.json({ status: 404, message: "Record does not exist" });
+        }
+
+        await firewall.update(data);
+        return res.json({ status: 200, message: "Successfully updated", firewall });
+
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+})
 
 
 module.exports = router;

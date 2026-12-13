@@ -11,7 +11,7 @@ const COLUMNS = [
     },
     {
         header: 'County',
-        accessorFn: row => `${row.addresses.length > 0 ? row.addresses[0].county : ''}`,
+        accessorFn: row => row.addresses[0]?.county ?? '',
         sortingFn: 'text',
     },
     {
@@ -21,22 +21,22 @@ const COLUMNS = [
     },
     {
         header: 'Billing Address',
-        accessorFn: row => `${row.addresses.length > 0 ? row.addresses[0].street1 : ''}`,
+        accessorFn: row => row.addresses[0]?.street1 ?? '',
         disableFilters: true,
     },
     {
         header: 'City ',
-        accessorFn: row => `${row.addresses.length > 0 ? row.addresses[0].city : ''}`,
+        accessorFn: row => row.addresses[0]?.city ?? '',
         disableFilters: true,
     },
     {
         header: 'State ',
-        accessorFn: row => `${row.addresses.length > 0 ? row.addresses[0].state : ''}`,
+        accessorFn: row => row.addresses[0]?.state ?? '',
         disableFilters: true,
     },
     {
         header: 'Zip ',
-        accessorFn: row => `${row.addresses.length > 0 ? row.addresses[0].zip : ''}`,
+        accessorFn: row => row.addresses[0]?.zip ?? '',
         disableFilters: true,
     }
 ];

@@ -14,6 +14,7 @@ import{ getAllCustomers } from "../../util/helperFunctions.js";
 import {getSelectedCustomerData} from "../../util/helperFunctions.js"
 import CustomerDisplay from '../../pages/CustomerDisplay.jsx';
 import ModalNavigationWrapper from '../Customer/ModalNavigationWrapper.jsx';
+import { tableDefaults } from '../../util/emptyValues';
 
 const CustomerTable = () => {
 
@@ -35,6 +36,7 @@ const CustomerTable = () => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: customersForTable,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

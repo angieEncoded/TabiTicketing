@@ -105,6 +105,27 @@ router.get("/nonbillable", async (req, res, next) => {
 })
 
 
+// Every ticket a customer has had, open or closed, without the long text fields
+router.get("/customer/:customerId", async (req, res, next) => {
+
+    try {
+
+        const tickets = await Ticket.findAll({
+            where: { customerId: req.params.customerId },
+            attributes: ['id', 'title', 'status', 'priority', 'ticket_time', 'createdAt', 'updatedAt'],
+            include: [{ model: User, attributes: ['id', 'first_name', 'last_name'] }],
+            order: [['updatedAt', 'DESC']],
+        });
+
+        return res.json({ status: 200, message: "Successfully fetched", tickets });
+
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+})
+
+
 // Fetch single ticket
 router.get("/:id", async (req, res, next) => {
     const { id } = req.params;

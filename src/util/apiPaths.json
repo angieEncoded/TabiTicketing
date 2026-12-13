@@ -7,6 +7,7 @@
     "contactAPI": "/api/contacts",
     "licenseAPI": "/api/licenses",
     "pictureAPI": "/api/pictures",
+    "reportsAPI": "/api/reports",
     "ticketAPI": "/api/tickets",
     "uploadsAPI": "/api/uploads",
     "usersAPI": "/api/users",

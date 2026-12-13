@@ -309,3 +309,9 @@ a {
 }
 
 /* =========================================== BUTTONS CSS ===================================================*/
+@media print {
+  body { padding-top: 0; background: white; }
+  .navbar, [class*="sidebar-cont"], .no-print, .Toastify { display: none !important; }
+  .tabi-container { margin: 0; }
+  .report-line { break-inside: avoid; }
+}

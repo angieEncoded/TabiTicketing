@@ -10,6 +10,7 @@ import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
 import urls from "../../util/apiPaths.json";
 import TicketDisplay from '../Ticket/TicketDisplay.jsx'
 import { getTicketQueueTableData } from "../../util/helperFunctions.js"
+import { tableDefaults } from '../../util/emptyValues';
 
 const TicketTable = () => {
 
@@ -29,6 +30,7 @@ const TicketTable = () => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: ticketsForTable,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

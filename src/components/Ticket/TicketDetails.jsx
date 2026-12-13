@@ -8,6 +8,7 @@ import regexPatterns from '../../util/regexPatterns';
 import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData } from "../../util/helperFunctions";
 import RichTextField from '../RichText/RichTextField';
 import RichTextDisplay from '../RichText/RichTextDisplay';
+import FieldValue from '../Display/FieldValue';
 
 const TicketDetails = () => {
 
@@ -129,6 +130,21 @@ const TicketDetails = () => {
                 <div className={"col-9"}>{Math.floor(selectedTicket.ticket_time / 60)} Hours {selectedTicket.ticket_time % 60} Minutes</div>
             </div>
 
+            {/* a call with no customer is never billed, so there is nothing to choose */}
+            {selectedTicket.customer &&
+                <div className="row mb-3">
+                    <div className="col-2"><strong>Billing:</strong></div>
+                    <div className="col-9">
+                        <div className="form-check">
+                            <input id="ticket-non-billable" type="checkbox" className="form-check-input"
+                                checked={Boolean(selectedTicket.non_billable)} disabled={isPending}
+                                onChange={e => onSubmit({ non_billable: e.target.checked })} />
+                            <label htmlFor="ticket-non-billable" className="form-check-label">Non-billable (left out of billable hours)</label>
+                        </div>
+                    </div>
+                </div>
+            }
+
             <div className="row mb-2">
                 {/* ================= COLUMN 1 =================== */}
                 <div className="col-12 col-lg-6">
@@ -166,7 +182,7 @@ const TicketDetails = () => {
                         :
                         <div className="row mb-3">
                             <div className={"col-2"}><strong>Title:</strong></div>
-                            <div className={"col-9"}>{selectedTicket.title}</div>
+                            <div className={"col-9"}><FieldValue value={selectedTicket.title} /></div>
                             <div className={"col-1"}><i className="las la-edit icon-hover" onClick={() => swapToEditField("title", selectedTicket.title)}></i></div>
                         </div>
                     }
@@ -290,7 +306,7 @@ const TicketDetails = () => {
                         :
                         <div className="row mb-3">
                             <div className={"col-2"}><strong>Priority:</strong></div>
-                            <div className={"col-9"}>{selectedTicket.priority}</div>
+                            <div className={"col-9"}><FieldValue value={selectedTicket.priority} /></div>
                             <div className={"col-1"}><i className="las la-edit icon-hover" onClick={() => swapToEditField("priority", selectedTicket.priority)}></i></div>
                         </div>
 
@@ -331,7 +347,7 @@ const TicketDetails = () => {
 
                         <div className="row mb-3">
                             <div className={"col-2"}><strong>Type:</strong></div>
-                            <div className={"col-9"}>{selectedTicket.ticket_type}</div>
+                            <div className={"col-9"}><FieldValue value={selectedTicket.ticket_type} /></div>
                             <div className={"col-1"}><i className="las la-edit icon-hover" onClick={() => swapToEditField("ticket_type", selectedTicket.ticket_type)}></i></div>
                         </div>
 
@@ -376,7 +392,7 @@ const TicketDetails = () => {
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Agenda:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.agenda} /></div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.agenda} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("agenda", selectedTicket.agenda)}></i></div>
                 </div>
 
@@ -407,7 +423,7 @@ const TicketDetails = () => {
 
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Customer Solution:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.customer_solution} /></div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.customer_solution} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("customer_solution", selectedTicket.customer_solution)}></i></div>
                 </div>
 
@@ -440,7 +456,7 @@ const TicketDetails = () => {
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Technical Details:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.technical_details} /></div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.technical_details} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("technical_solution", selectedTicket.technical_details)}></i></div>
                 </div>
 

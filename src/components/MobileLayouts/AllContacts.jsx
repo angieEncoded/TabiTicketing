@@ -8,6 +8,8 @@ import Loading from '../LoadingScreens/Loading.jsx';
 import { getAllContactsData } from "../../util/helperFunctions";
 import COLUMNS from '../Tables/columns/ContactColumns';
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
+import FieldValue from '../Display/FieldValue';
+import { tableDefaults } from '../../util/emptyValues';
 
 const AllContacts = () => {
 
@@ -58,6 +60,7 @@ const AllContacts = () => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: contacts.contacts,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),
@@ -121,7 +124,7 @@ const AllContacts = () => {
 
                                         <hr></hr>
                                         <ListGroup variant="flush">
-                                            <ListGroup.Item>Work Phone: {row.original.work_phone}
+                                            <ListGroup.Item>Work Phone: <FieldValue value={row.original.work_phone} />
                                                 {row.original.work_phone &&
                                                     <>
                                                         {clipboard && clipboard === `work_phone_${row.original.id}` ?
@@ -138,7 +141,7 @@ const AllContacts = () => {
 
                                             </ListGroup.Item>
 
-                                            <ListGroup.Item>Cell Phone: {row.original.cell_phone}
+                                            <ListGroup.Item>Cell Phone: <FieldValue value={row.original.cell_phone} />
                                                 {row.original.cell_phone &&
                                                     <>
                                                         {clipboard && clipboard === `cell_phone_${row.original.id}` ?
@@ -153,7 +156,7 @@ const AllContacts = () => {
                                                     </>
                                                 }
                                             </ListGroup.Item>
-                                            <ListGroup.Item>Email: {row.original.email}
+                                            <ListGroup.Item>Email: <FieldValue value={row.original.email} />
                                                 {row.original.email &&
                                                     <>
                                                         {clipboard && clipboard === `email_${row.original.id}` ?

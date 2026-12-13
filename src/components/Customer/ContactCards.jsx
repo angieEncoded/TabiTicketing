@@ -4,6 +4,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import FieldValue from '../Display/FieldValue';
 
 const ContactCards = () => {
 
@@ -57,7 +58,7 @@ const ContactCards = () => {
 
                                 <hr></hr>
                                 <ListGroup variant="flush">
-                                    <ListGroup.Item>Work Phone: {contact.work_phone}
+                                    <ListGroup.Item>Work Phone: <FieldValue value={contact.work_phone} />
                                         {contact.work_phone &&
                                             <>
                                                 {clipboard && clipboard === `work_phone_${contact.id}` ?
@@ -74,7 +75,7 @@ const ContactCards = () => {
 
                                     </ListGroup.Item>
 
-                                    <ListGroup.Item>Cell Phone: {contact.cell_phone}
+                                    <ListGroup.Item>Cell Phone: <FieldValue value={contact.cell_phone} />
                                         {contact.cell_phone &&
                                             <>
                                                 {clipboard && clipboard === `cell_phone_${contact.id}` ?
@@ -89,7 +90,7 @@ const ContactCards = () => {
                                             </>
                                         }
                                     </ListGroup.Item>
-                                    <ListGroup.Item>Email: {contact.email}
+                                    <ListGroup.Item>Email: <FieldValue value={contact.email} />
                                         {contact.email &&
                                             <>
                                                 {clipboard && clipboard === `email_${contact.id}` ?

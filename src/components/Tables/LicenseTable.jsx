@@ -5,6 +5,7 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import COLUMNS from './columns/LicenseColumns.jsx'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel, createColumnHelper } from '@tanstack/react-table'
 import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
+import { tableDefaults } from '../../util/emptyValues';
 
 const LicenseTable = ({ recordType, id }) => {
 
@@ -18,6 +19,7 @@ const LicenseTable = ({ recordType, id }) => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: selectedCustomer.licenses,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

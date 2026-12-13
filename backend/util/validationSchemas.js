@@ -29,7 +29,7 @@ module.exports.firewallSchema = Joi.object({
     status: Joi.string().required(),
     vendor: Joi.string().required(),
     model: Joi.string().required(),
-    serial_number: Joi.string().required(),
+    serial_number: Joi.string().allow(''),
     firmware_version: Joi.string().allow(''),
 
     isp: Joi.string().allow(''), 
@@ -168,6 +168,7 @@ module.exports.userSchema = Joi.object({
 
 module.exports.ticketSchema = Joi.object({
     title: Joi.string().required(),
+    non_billable: Joi.boolean(),
     agenda: Joi.string().allow(''),
     status: Joi.string().required(),
     priority: Joi.string().required(),

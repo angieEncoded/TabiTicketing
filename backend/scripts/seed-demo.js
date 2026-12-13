@@ -3,7 +3,11 @@
 // so you can try the app without entering everything by hand. Run from the backend folder:
 //
 //     node scripts/seed-demo.js            add the demo data
-//     node scripts/seed-demo.js --remove   remove it again (your own data is left alone)
+//     node scripts/seed-demo.js --bulk     add it plus a few thousand more rows for testing
+//     node scripts/seed-demo.js --remove   remove it all again
+//
+// Removing leaves your own records alone, except ones you added to a demo customer or
+// ticket, which go with it.
 //
 // Start the server once before running this, so the tables exist.
 // All demo rows are marked added_by "Demo data"; the technicians use @demo.invalid emails
@@ -14,6 +18,7 @@ const { randomUUID } = require('crypto');
 const { QueryTypes } = require('sequelize');
 const db = require('../util/database');
 const { ask, close } = require('./prompt');
+const { addBulkData } = require('./seed-bulk');
 
 const MARK = 'Demo data';
 const DEMO_EMAIL = '%@demo.invalid';
@@ -156,7 +161,7 @@ const articles = [
 
 // ---------------------------------------------------------------- add / remove
 
-const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles'];
+const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures'];
 
 const checkTables = async () => {
     const existing = (await db.query('SHOW TABLES', { type: QueryTypes.SELECT })).map((row) => Object.values(row)[0].toLowerCase());
@@ -173,7 +178,8 @@ const countDemo = async () => {
     return Number(n);
 };
 
-const addDemoData = async () => {
+const addDemoData = async (bulk) => {
+    let extra = '';
     await db.transaction(async (transaction) => {
         const techIds = [];
         for (const tech of technicians) {
@@ -238,23 +244,35 @@ const addDemoData = async () => {
             const { blocks, ...fields } = article;
             await insert('knowledge_articles', { ...fields, ...lexical(blocks), userId: techIds[n % techIds.length] }, transaction, daysAgo(40 - n * 7));
         }
+
+        if (bulk) {
+            extra = await addBulkData({ insert, lexical, daysAgo, transaction, techIds });
+        }
     });
 
     console.log(`Added ${customers.length} customers with contacts, addresses and equipment, ${tickets.length} tickets, ${articles.length} knowledge base articles and ${technicians.length} technicians.`);
+    if (extra) console.log(`Also added ${extra}.`);
 };
 
 const removeDemoData = async () => {
     await db.transaction(async (transaction) => {
         const del = (sql, replacements) => db.query(sql, { replacements, transaction });
-        const demoTickets = 'SELECT id FROM tickets WHERE added_by = ?';
+        const demoCustomers = 'SELECT id FROM customers WHERE added_by = ?';
+        const demoTickets = `SELECT id FROM tickets WHERE added_by = ? OR customerId IN (${demoCustomers})`;
+        const demoUsers = 'SELECT id FROM users WHERE added_by = ? AND work_email LIKE ?';
         // Children first, so the foreign keys are satisfied
-        await del(`DELETE FROM ticket_comments WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK]);
-        await del(`DELETE FROM ticket_times WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK]);
-        await del('DELETE FROM equipment WHERE added_by = ?', [MARK]);
-        await del('DELETE FROM tickets WHERE added_by = ?', [MARK]);
+        await del(`DELETE FROM ticket_comments WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
+        await del(`DELETE FROM ticket_times WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
+        for (const table of ['equipment', 'firewalls', 'licenses', 'pictures']) {
+            await del(`DELETE FROM ${table} WHERE added_by = ? OR customerId IN (${demoCustomers})`, [MARK, MARK]);
+        }
+        await del(`DELETE FROM tickets WHERE added_by = ? OR customerId IN (${demoCustomers})`, [MARK, MARK]);
+        // your own tickets that were handed to a demo technician become unassigned
+        await del(`UPDATE tickets SET userId = NULL WHERE userId IN (${demoUsers})`, [MARK, DEMO_EMAIL]);
         await del('DELETE FROM knowledge_articles WHERE added_by = ?', [MARK]);
-        await del('DELETE FROM addresses WHERE added_by = ?', [MARK]);
-        await del('DELETE FROM contacts WHERE added_by = ?', [MARK]);
+        for (const table of ['addresses', 'contacts']) {
+            await del(`DELETE FROM ${table} WHERE added_by = ? OR customerId IN (${demoCustomers})`, [MARK, MARK]);
+        }
         await del('DELETE FROM customers WHERE added_by = ?', [MARK]);
         await del('DELETE FROM users WHERE added_by = ? AND work_email LIKE ?', [MARK, DEMO_EMAIL]);
     });
@@ -283,7 +301,7 @@ const main = async () => {
         }
     }
 
-    await addDemoData();
+    await addDemoData(process.argv.includes('--bulk'));
     console.log('Log in and open Customers or Tickets to look around. Remove it later with: node scripts/seed-demo.js --remove');
 };
 

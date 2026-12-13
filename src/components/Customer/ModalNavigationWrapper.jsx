@@ -12,6 +12,9 @@ import Buttontabi from '../Button/Buttontabi';
 import ContactCards from './ContactCards';
 import EquipmentCards from './EquipmentCards';
 import LicenseCards from './LicenseCards';
+import AddressList from './AddressList';
+import FirewallDetails from '../Firewall/FirewallDetails';
+import CustomerAllTickets from '../Tables/CustomerAllTickets';
 import {getSelectedCustomerData} from "../../util/helperFunctions.js"
 import { toast } from 'react-toastify'
 import { useSelector, useDispatch } from 'react-redux'
@@ -73,12 +76,24 @@ const ModalNavigationWrapper = ({ id }) => {
                 >
 
                     <Tab eventKey="home" title="Home">
-                        <CustomerButtons openNewTab={openNewTab} recordType={"customer"} />
-                        <CustomerDisplay handleRowClick={handleRowClick} custId={id}/>
+                        <CustomerButtons openNewTab={openNewTab} recordType={"customer"} onViewTickets={() => setKey("tickets")} />
+                        <CustomerDisplay handleRowClick={handleRowClick} custId={id} onShowFirewalls={() => setKey("firewall")}/>
+                    </Tab>
+
+                    <Tab eventKey="tickets" title="Tickets">
+                        <CustomerAllTickets customerId={id} active={key === "tickets"} onOpenTicket={openNewTab} />
+                    </Tab>
+
+                    <Tab eventKey="address" title="Addresses">
+                        <AddressList />
                     </Tab>
 
                     <Tab eventKey="contact" title="Contacts">
                         <ContactCards />
+                    </Tab>
+
+                    <Tab eventKey="firewall" title="Firewalls">
+                        <FirewallDetails />
                     </Tab>
 
                     <Tab eventKey="equipment" title="Equipment">
@@ -87,6 +102,9 @@ const ModalNavigationWrapper = ({ id }) => {
 
                     <Tab eventKey="license" title="Licenses">
                         <LicenseCards />
+                    </Tab>
+                    <Tab eventKey="picture" title="Pictures">
+                        <PicturesCarousel />
                     </Tab>
                     {currentTicketId > 0 &&
                         <Tab
@@ -97,9 +115,6 @@ const ModalNavigationWrapper = ({ id }) => {
                             <TicketDisplay id={currentTicketId} closeTab={closeTab} calledFrom={"customer"} />
                         </Tab>
                     }
-                    <Tab eventKey="picture" title="Pictures">
-                        <PicturesCarousel />
-                    </Tab>
                 </Tabs>
 
             }

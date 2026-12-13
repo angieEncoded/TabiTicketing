@@ -5,6 +5,7 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import LargeModal from '../Modal/LargeModal.jsx'
 import TicketDisplay from '../Ticket/TicketDisplay.jsx'
 import urls from '../../util/apiPaths.json'
+import { tableDefaults } from '../../util/emptyValues';
 
 
 const COLUMNS = [
@@ -53,6 +54,7 @@ const NonBillableCallsTable = () => {
     useEffect(() => { loadCalls(); }, [loadCalls]);
 
     const table = useReactTable({
+        ...tableDefaults,
         data: calls,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

@@ -19,7 +19,8 @@ const {
     ticketPutSchema,
     customerPutSchema,
     addressPutSchema,
-    knowledgeArticlePutSchema
+    knowledgeArticlePutSchema,
+    firewallPutSchema
 } = require("../util/validationSchemaForks");
 
 const fs = require("fs");
@@ -77,6 +78,16 @@ module.exports.validateExistingCustomer = (req, res, next) => {
 module.exports.validateNewEquipment = (req, res, next) => {
     const { error } = equipmentSchema.validate(req.body);
         if (error) {
+        const message = error.details.map((element) => element.message).join(",");
+        return res.json({status: 400, message: message })
+    } else {
+        next();
+    }
+}
+
+module.exports.validateFirewallPut = (req, res, next) => {
+    const { error } = firewallPutSchema.validate(req.body);
+    if (error) {
         const message = error.details.map((element) => element.message).join(",");
         return res.json({status: 400, message: message })
     } else {

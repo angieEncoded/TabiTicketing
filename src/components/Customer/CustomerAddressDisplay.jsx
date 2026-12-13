@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import EditableAddressField from './EditableAddressField.jsx';
+import EditableField from '../Display/EditableField.jsx';
+import urls from '../../util/apiPaths.json';
 import regexPatterns from '../../util/regexPatterns';
 import usStates from '../../util/usStates.json';
 import countries from '../../util/countries.json';
@@ -49,10 +50,12 @@ const CustomerAddressDisplay = () => {
                 {fields.map(field => {
                   const fieldKey = `${address.id}_${field.name}`;
                   return (
-                    <EditableAddressField
+                    <EditableField
                       key={fieldKey}
                       {...field}
-                      address={address}
+                      record={address}
+                      url={urls.addressAPI}
+                      noun="address"
                       customerId={selectedCustomer.id}
                       isEditing={editingField === fieldKey}
                       onEdit={() => setEditingField(fieldKey)}

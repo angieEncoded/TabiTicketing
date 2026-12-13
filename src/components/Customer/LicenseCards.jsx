@@ -4,6 +4,7 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import FieldValue from '../Display/FieldValue';
 
 const LicenseCards = () => {
 
@@ -64,7 +65,7 @@ const LicenseCards = () => {
                                     <hr></hr>
                                     <ListGroup variant="flush">
 
-                                        <ListGroup.Item>License Key: {license.license_key}
+                                        <ListGroup.Item>License Key: <FieldValue value={license.license_key} />
 
                                             {license.license_key &&
                                                 <>
@@ -91,7 +92,7 @@ const LicenseCards = () => {
 
 
 
-                                        <ListGroup.Item>Email: {license.email}</ListGroup.Item>
+                                        <ListGroup.Item>Email: <FieldValue value={license.email_of_record} /></ListGroup.Item>
                                     </ListGroup>
 
 

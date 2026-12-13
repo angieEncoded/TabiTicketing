@@ -13,6 +13,7 @@ const Ticket = db.define('ticket', {
     ticket_type: {type: Sequelize.STRING, allowNull: false, defaultValue: 'REMOTE'},
     notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     tags: {type: Sequelize.TEXT, allowNull: true},
+    non_billable: {type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false},
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},

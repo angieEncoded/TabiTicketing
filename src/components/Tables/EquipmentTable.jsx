@@ -5,6 +5,7 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import COLUMNS from './columns/EquipmentColumns.js'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
 import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
+import { tableDefaults } from '../../util/emptyValues';
 
 const EquipmentTable = ({ recordType, id }) => {
 
@@ -18,6 +19,7 @@ const EquipmentTable = ({ recordType, id }) => {
 
     // !!! TODO - add default sorting 
     const table = useReactTable({
+        ...tableDefaults,
         data: selectedCustomer.equipment,
         columns: COLUMNS,
         getCoreRowModel: getCoreRowModel(),

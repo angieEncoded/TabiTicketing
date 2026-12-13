@@ -7,7 +7,7 @@ import PictureForm from '../Forms/PictureForm';
 import TicketForm from '../Forms/TicketForm';
 import FirewallForm from '../Forms/FirewallForm';
 
-const CustomerButtons = ({ recordType, openNewTab }) => {
+const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
 
 
   // set which component is being shown
@@ -37,12 +37,12 @@ const CustomerButtons = ({ recordType, openNewTab }) => {
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Address')} disabled={currentComponent === 'Address'}>Add Address</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Contact')} disabled={currentComponent === 'Contact'}>Add Contact</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Equipment')} disabled={currentComponent === 'Equipment'}>Add Equipment</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Firewall')} disabled={currentComponent === 'Router'}>Add Firewall</button>
+        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Firewall')} disabled={currentComponent === 'Firewall'}>Add Firewall</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('License')} disabled={currentComponent === 'License'} >Add License</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Picture')} disabled={currentComponent === 'Picture'}>Add Picture</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Ticket')} disabled={currentComponent === 'Ticket'} >Add Ticket</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled >Add Project</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled>View all Tickets</button>
+        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={onViewTickets} disabled={!onViewTickets}>View all Tickets</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled>View all Projects</button>
       </div>
 

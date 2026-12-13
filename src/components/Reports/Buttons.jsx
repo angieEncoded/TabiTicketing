@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 
 
-import MonthlyTicketReport from './MonthlyTicketReport';
+import TicketReport from './TicketReport';
 import CompletedProjectsReport from './CompletedProjectsReport';
 
 import { useSelector, useDispatch } from 'react-redux'
@@ -27,17 +27,14 @@ const Buttons = ({ recordType, openNewTab }) => {
   return (
     <div className="container">
 
-      <div className="ms-start d-grid gap-2 d-md-block mb-3">
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Monthly')} disabled={currentComponent === 'Monthly'}>Monthly Ticket Report</button>
+      <div className="ms-start d-grid gap-2 d-md-block mb-3 no-print">
+        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Monthly')} disabled={currentComponent === 'Monthly'}>Billable Hours Report</button>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Projects')} disabled={currentComponent === 'Projects'}>Completed Projects</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled >ETC</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled>SOMETHING</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled>WHATEVER</button>
       </div>
 
 
       {currentComponent === 'Empty' && <></>}
-      {currentComponent === 'Monthly' && <MonthlyTicketReport closeComponent={closeComponent}></MonthlyTicketReport>}
+      {currentComponent === 'Monthly' && <TicketReport closeComponent={closeComponent} />}
       {currentComponent === 'Projects' && <CompletedProjectsReport closeComponent={closeComponent}></CompletedProjectsReport>}
 
 

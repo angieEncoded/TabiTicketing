@@ -1,0 +1,132 @@
+import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'react-toastify'
+import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
+import Loading from '../LoadingScreens/Loading.jsx'
+import urls from '../../util/apiPaths.json'
+import { tableDefaults } from '../../util/emptyValues';
+
+const statusNames = {
+    OPEN: 'Open', INPROGRESS: 'In Progress', WAITINGONCUST: 'Waiting on Customer', CLOSED: 'Closed', NONBILLABLE: 'Non-billable Call',
+};
+const priorityClass = { LOW: 'text-primary', MEDIUM: 'text-warning', HIGH: 'text-danger', CRITICAL: 'text-danger' };
+const day = value => new Date(value).toLocaleDateString('en-US');
+
+const COLUMNS = [
+    { header: 'Ticket#', accessorKey: 'id' },
+    { header: 'Title', accessorKey: 'title' },
+    { header: 'Status', accessorFn: row => statusNames[row.status] ?? row.status },
+    { header: 'Priority', accessorKey: 'priority' },
+    { header: 'Opened', accessorFn: row => day(row.createdAt) },
+    { header: 'Last Touched', accessorFn: row => day(row.updatedAt) },
+    { header: 'Time', accessorFn: row => `${Math.floor(row.ticket_time / 60)}h ${row.ticket_time % 60}m` },
+    { header: 'Technician', accessorFn: row => row.user ? `${row.user.first_name} ${row.user.last_name}` : 'UNASSIGNED' },
+];
+
+const filters = [
+    { key: 'all', label: 'All', keep: () => true },
+    { key: 'open', label: 'Open', keep: ticket => ticket.status !== 'CLOSED' },
+    { key: 'closed', label: 'Closed', keep: ticket => ticket.status === 'CLOSED' },
+];
+
+// The Tickets tab: every ticket this customer has ever had. It reloads each time the tab
+// is opened, and keeps the filter, search and page while you look at a ticket.
+const CustomerAllTickets = ({ customerId, active, onOpenTicket }) => {
+
+    const [tickets, setTickets] = useState(null);
+    const [filter, setFilter] = useState('all');
+
+    useEffect(() => {
+        if (!active || !customerId) return;
+        let stale = false;
+        const load = async () => {
+            try {
+                const response = await fetch(`${urls.ticketAPI}/customer/${customerId}`);
+                const result = await response.json();
+                if (stale) return;
+                if (result.status !== 200) {
+                    toast.error(`${result.status} ${result.message}`);
+                    setTickets([]);
+                    return;
+                }
+                setTickets(result.tickets);
+            } catch (error) {
+                if (stale) return;
+                toast.error(`${error.message} - is the server down?`);
+                setTickets([]);
+            }
+        };
+        load();
+        return () => { stale = true; };
+    }, [active, customerId]);
+
+    const shown = useMemo(() => (tickets ?? []).filter(filters.find(f => f.key === filter).keep), [tickets, filter]);
+
+    const table = useReactTable({
+        ...tableDefaults,
+        data: shown,
+        columns: COLUMNS,
+        getCoreRowModel: getCoreRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        globalFilterFn: 'includesString',
+        autoResetPageIndex: false,
+        initialState: { pagination: { pageSize: 15 } },
+    });
+
+    if (tickets === null) return <Loading />;
+
+    if (tickets.length < 1) return <p className="text-center">No tickets recorded for this customer.</p>;
+
+    const pages = table.getPageCount();
+    const page = table.getState().pagination.pageIndex;
+
+    return (
+        <>
+            <div className="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <div className="btn-group" role="group" aria-label="Which tickets">
+                    {filters.map(f =>
+                        <button type="button" key={f.key}
+                            className={`btn btn-sm ${filter === f.key ? 'btn-tabi-logo active' : 'btn-outline-secondary'}`}
+                            onClick={() => { setFilter(f.key); table.setPageIndex(0); }}>
+                            {f.label} ({tickets.filter(f.keep).length})
+                        </button>)}
+                </div>
+                <input className="form-control w-auto" placeholder="Search..." aria-label="Search tickets"
+                    onChange={e => { table.setGlobalFilter(e.target.value); table.setPageIndex(0); }} />
+            </div>
+
+            <div className="table-responsive">
+                <table className="table table-striped table-hover tabi-hover">
+                    <thead>
+                        {table.getHeaderGroups().map(group => (
+                            <tr key={group.id}>
+                                {group.headers.map(header =>
+                                    <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>)}
+                            </tr>
+                        ))}
+                    </thead>
+                    <tbody>
+                        {table.getRowModel().rows.map(row => (
+                            <tr key={row.original.id} onClick={() => onOpenTicket(row.original.id)}>
+                                {row.getVisibleCells().map(cell =>
+                                    <td key={cell.id} className={priorityClass[row.original.priority] ?? ''}>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {pages > 1 &&
+                <div className="d-flex justify-content-center align-items-center gap-2">
+                    <button type="button" className="btn btn-sm btn-tabi-logo" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>{'<'}</button>
+                    <span>Page {page + 1} of {pages}</span>
+                    <button type="button" className="btn btn-sm btn-tabi-logo" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>{'>'}</button>
+                </div>
+            }
+        </>
+    )
+}
+
+export default CustomerAllTickets

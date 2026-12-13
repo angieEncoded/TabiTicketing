@@ -2,29 +2,36 @@ import { useForm } from "react-hook-form"
 import { useDispatch } from 'react-redux'
 import { toast } from 'react-toastify';
 import Buttontabi from '../Button/Buttontabi';
+import FieldValue from './FieldValue';
+import CopyButton from './CopyButton';
+import RichTextField from '../RichText/RichTextField';
+import RichTextDisplay from '../RichText/RichTextDisplay';
 import { getSelectedCustomerData, getAllCustomers } from "../../util/helperFunctions";
-import urls from "../../util/apiPaths.json";
+
+const optionValue = option => option.abbreviation ?? option.name;
 
 
-// The edit form for one field of one address. It only exists while that field is being
-// edited and has its own useForm, so no values carry over to another field or address.
-const AddressFieldForm = ({ address, customerId, name, label, rules, options, onClose }) => {
+// The edit form for one field of one record. It only exists while that field is being
+// edited and has its own useForm, so no values carry over to another field or record.
+const FieldForm = ({ record, url, noun, customerId, name, label, rules, options, type = 'text', onClose }) => {
 
   const dispatch = useDispatch();
+  const current = record[name] ?? '';
 
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     mode: 'onChange',
-    defaultValues: { [name]: address[name] ?? '' },
+    defaultValues: { [name]: current },
   })
 
   const onSubmit = async (formData) => {
 
     try {
-      const results = await fetch(`${urls.addressAPI}/${address.id}`, {
+      const results = await fetch(`${url}/${record.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": 'application/json'
@@ -46,7 +53,7 @@ const AddressFieldForm = ({ address, customerId, name, label, rules, options, on
         return;
       }
 
-      toast.success(`Successfully updated the address.`);
+      toast.success(`Successfully updated the ${noun}.`);
 
       // refresh the background customer
       const custResults = await getSelectedCustomerData(customerId, dispatch);
@@ -64,6 +71,22 @@ const AddressFieldForm = ({ address, customerId, name, label, rules, options, on
 
   const invalid = errors[name] ? ' is-invalid' : '';
 
+  // a saved value that isn't in the list stays selectable, so saving can't silently change it
+  const unlisted = options && current && !options.some(option => optionValue(option) === current);
+
+  let input;
+  if (options) {
+    input = <select {...register(name, rules)} className={`form-select${invalid}`} aria-label={label} autoFocus={true}>
+      {unlisted && <option value={current}>{current}</option>}
+      {options.map(option => <option key={option.name} value={optionValue(option)}>{option.name}</option>)}
+    </select>
+  } else if (type === 'richtext') {
+    input = <RichTextField name={name} control={control} label={label} placeholder={`${label}...`} defaultValue={current} />
+  } else {
+    input = <input type={type} {...register(name, rules)} className={`form-control${invalid}`} aria-label={label} autoFocus={true}
+      placeholder={`${label} (${rules?.required ? 'Required' : 'Optional'})`} />
+  }
+
   return (
     <div className="row mb-3">
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -72,14 +95,7 @@ const AddressFieldForm = ({ address, customerId, name, label, rules, options, on
             <label className="col-form-label">{label}</label>
           </div>
           <div className="col-12 col-md-9">
-            {options ?
-              <select {...register(name, rules)} className={`form-select${invalid}`} autoFocus={true}>
-                {options.map(option => <option key={option.name} value={option.abbreviation}>{option.name}</option>)}
-              </select>
-              :
-              <input {...register(name, rules)} className={`form-control${invalid}`} autoFocus={true}
-                placeholder={`${label} (${rules.required ? 'Required' : 'Optional'})`} />
-            }
+            {input}
           </div>
         </div>
 
@@ -93,26 +109,32 @@ const AddressFieldForm = ({ address, customerId, name, label, rules, options, on
 }
 
 
-// Shows one address field, and swaps to its edit form when the pencil is clicked
-const EditableAddressField = ({ isEditing, onEdit, ...formProps }) => {
+// Shows one field, and swaps to its edit form when the pencil is clicked
+const EditableField = ({ isEditing, onEdit, copyable, ...formProps }) => {
 
   if (isEditing) {
-    return <AddressFieldForm {...formProps} />
+    return <FieldForm {...formProps} />
   }
 
-  const { address, name, label } = formProps;
+  const { record, name, label, type } = formProps;
 
   return (
     <div className="row mb-2">
       <div className="col-lg-4 d-none d-lg-block">{label}</div>
       <div className="col-lg-7">
-        <div>{address[name]}</div>
+        {type === 'richtext' ?
+          <RichTextDisplay value={record[name]} emptyText="Not entered" /> :
+          <div>
+            <FieldValue value={record[name]} />
+            {copyable && <CopyButton value={record[name]} label={label} />}
+          </div>
+        }
       </div>
       <div className="col-lg-1">
-        <i className="las la-edit icon-hover" onClick={onEdit}></i>
+        <i className="las la-edit icon-hover" title={`Edit ${label}`} onClick={onEdit}></i>
       </div>
     </div>
   )
 }
 
-export default EditableAddressField
+export default EditableField
