@@ -7,8 +7,9 @@ import Carousel from 'react-bootstrap/Carousel';
 import CarouselImage from './CarouselImage.jsx';
 import urls from "../../util/apiPaths.json";
 import RichTextDisplay from '../RichText/RichTextDisplay';
+import DeleteLink from '../Display/DeleteLink';
 
-const PicturesCarousel = ({recordType, id}) => {
+const PicturesCarousel = ({recordType, id, canDelete}) => {
 
     // Encode the folder and file names so customers with characters like # or ? in their name still work
     const pictureUrl = (picture) =>
@@ -46,7 +47,7 @@ const PicturesCarousel = ({recordType, id}) => {
                   {selectedCustomer?.pictures?.length >= 1 &&
                   <>
 
-                    <Carousel interval={null}  data-bs-theme="dark">
+                    <Carousel key={selectedCustomer.pictures.map(p => p.id).join()} interval={null}  data-bs-theme="dark">
                             {selectedCustomer.pictures.map(picture => (
                               <Carousel.Item key={picture.id}>
                                 <div onClick={() => openPicture(pictureUrl(picture))}>
@@ -56,6 +57,11 @@ const PicturesCarousel = ({recordType, id}) => {
                                       <RichTextDisplay value={picture.notes} />
                                     </Carousel.Caption>
                                 </div>
+                                {canDelete &&
+                                    <div className="text-center mt-2">
+                                        <DeleteLink url={`${urls.pictureAPI}/${picture.id}`} what={picture.title ? `the picture "${picture.title}"` : 'this picture'} customerId={selectedCustomer.id} />
+                                    </div>
+                                }
                               </Carousel.Item>
                             ))}
                     </Carousel>

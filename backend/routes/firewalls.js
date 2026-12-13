@@ -96,4 +96,7 @@ router.put('/:id', validateFirewallPut, async (req, res, next) => {
 })
 
 
+// Marked as deleted, not removed
+router.delete('/:id', require('../util/softDelete')(Firewall));
+
 module.exports = router;

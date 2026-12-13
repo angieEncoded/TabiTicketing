@@ -65,4 +65,7 @@ router.post('/:recordType/:id', validateNewContact, async (req,res,next)=> {
 
 
 
+// Marked as deleted, not removed
+router.delete('/:id', require('../util/softDelete')(Contact));
+
 module.exports = router;

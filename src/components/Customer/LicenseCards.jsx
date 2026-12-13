@@ -4,6 +4,8 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import DeleteLink from '../Display/DeleteLink';
+import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
 const LicenseCards = () => {
@@ -96,7 +98,11 @@ const LicenseCards = () => {
                                     </ListGroup>
 
 
-                                </Card.Body>
+                                <div className="text-end mt-2">
+                                    <DeleteLink url={`${urls.licenseAPI}/${license.id}`} what={license.product_name} customerId={selectedCustomer.id} />
+                                </div>
+
+                            </Card.Body>
                             </Card>
                         </div>
                     ))}

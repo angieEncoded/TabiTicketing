@@ -99,4 +99,7 @@ router.post('/:recordType/:id', upload.single('license_file'), stampAuditFields,
 
 
 
+// Marked as deleted, not removed
+router.delete('/:id', require('../util/softDelete')(License));
+
 module.exports = router;

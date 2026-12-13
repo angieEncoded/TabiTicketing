@@ -88,4 +88,7 @@ router.put("/:id", validateAddressPut, async (req, res, next) => {
 
 
 
+// Marked as deleted, not removed
+router.delete('/:id', require('../util/softDelete')(Address));
+
 module.exports = router;

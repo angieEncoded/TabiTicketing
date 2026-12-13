@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
-import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
+import Badge from 'react-bootstrap/Badge'
+import ListGroup from 'react-bootstrap/ListGroup'
+import { useReactTable, getCoreRowModel, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
 import Loading from '../LoadingScreens/Loading.jsx'
 import urls from '../../util/apiPaths.json'
 import { tableDefaults } from '../../util/emptyValues';
@@ -8,7 +10,9 @@ import { tableDefaults } from '../../util/emptyValues';
 const statusNames = {
     OPEN: 'Open', INPROGRESS: 'In Progress', WAITINGONCUST: 'Waiting on Customer', CLOSED: 'Closed', NONBILLABLE: 'Non-billable Call',
 };
-const priorityClass = { LOW: 'text-primary', MEDIUM: 'text-warning', HIGH: 'text-danger', CRITICAL: 'text-danger' };
+const statusColor = { OPEN: 'primary', INPROGRESS: 'info', WAITINGONCUST: 'warning', CLOSED: 'secondary' };
+// only the priorities that should catch the eye
+const urgent = { HIGH: 'High', CRITICAL: 'Critical' };
 const day = value => new Date(value).toLocaleDateString('en-US');
 
 const COLUMNS = [
@@ -95,28 +99,24 @@ const CustomerAllTickets = ({ customerId, active, onOpenTicket }) => {
                     onChange={e => { table.setGlobalFilter(e.target.value); table.setPageIndex(0); }} />
             </div>
 
-            <div className="table-responsive">
-                <table className="table table-striped table-hover tabi-hover">
-                    <thead>
-                        {table.getHeaderGroups().map(group => (
-                            <tr key={group.id}>
-                                {group.headers.map(header =>
-                                    <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>)}
-                            </tr>
-                        ))}
-                    </thead>
-                    <tbody>
-                        {table.getRowModel().rows.map(row => (
-                            <tr key={row.original.id} onClick={() => onOpenTicket(row.original.id)}>
-                                {row.getVisibleCells().map(cell =>
-                                    <td key={cell.id} className={priorityClass[row.original.priority] ?? ''}>
-                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                    </td>)}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+            <ListGroup className="mb-3">
+                {table.getRowModel().rows.map(row => {
+                    const ticket = row.original;
+                    return (
+                        <ListGroup.Item action as="button" type="button" key={ticket.id} onClick={() => onOpenTicket(ticket.id)}>
+                            <div className="d-flex flex-wrap align-items-center gap-2">
+                                <strong>{ticket.title}</strong>
+                                <Badge bg={statusColor[ticket.status] ?? 'secondary'}>{row.getValue('Status')}</Badge>
+                                {urgent[ticket.priority] && <Badge bg="danger">{urgent[ticket.priority]}</Badge>}
+                            </div>
+                            <div className="small text-muted">
+                                #{ticket.id} · opened {row.getValue('Opened')} · {row.getValue('Technician')} · {row.getValue('Time')}
+                            </div>
+                        </ListGroup.Item>
+                    );
+                })}
+            </ListGroup>
+            {table.getRowModel().rows.length < 1 && <p className="text-center">No tickets match.</p>}
 
             {pages > 1 &&
                 <div className="d-flex justify-content-center align-items-center gap-2">

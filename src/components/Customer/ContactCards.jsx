@@ -4,6 +4,8 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import DeleteLink from '../Display/DeleteLink';
+import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
 const ContactCards = () => {
@@ -107,6 +109,10 @@ const ContactCards = () => {
 
                                 </ListGroup>
 
+
+                                <div className="text-end mt-2">
+                                    <DeleteLink url={`${urls.contactAPI}/${contact.id}`} what={`${contact.first_name} ${contact.last_name}`} customerId={selectedCustomer.id} />
+                                </div>
 
                             </Card.Body>
                         </Card>

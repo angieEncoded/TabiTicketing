@@ -4,6 +4,8 @@ import Card from 'react-bootstrap/Card';
 import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import DeleteLink from '../Display/DeleteLink';
+import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
 
@@ -98,6 +100,10 @@ const EquipmentCards = () => {
                                     <ListGroup.Item><strong>Subnet:</strong> <FieldValue value={equipment.subnet_mask} /></ListGroup.Item>
                                 </ListGroup>
 
+
+                                <div className="text-end mt-2">
+                                    <DeleteLink url={`${urls.equipmentAPI}/${equipment.id}`} what={`${equipment.vendor} ${equipment.model}`} customerId={selectedCustomer.id} />
+                                </div>
 
                             </Card.Body>
                         </Card>

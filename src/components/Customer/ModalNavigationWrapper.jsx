@@ -15,7 +15,9 @@ import LicenseCards from './LicenseCards';
 import AddressList from './AddressList';
 import FirewallDetails from '../Firewall/FirewallDetails';
 import CustomerAllTickets from '../Tables/CustomerAllTickets';
-import {getSelectedCustomerData} from "../../util/helperFunctions.js"
+import DeleteLink from '../Display/DeleteLink';
+import urls from '../../util/apiPaths.json';
+import {getSelectedCustomerData, getTicketQueueTableData} from "../../util/helperFunctions.js"
 import { toast } from 'react-toastify'
 import { useSelector, useDispatch } from 'react-redux'
 import { useEffect, useState} from 'react'
@@ -64,6 +66,12 @@ const ModalNavigationWrapper = ({ id }) => {
     }
 
 
+    const ticketDeleted = () => {
+        setCurrentTicketId(0);
+        setKey("tickets");
+        getTicketQueueTableData(dispatch);
+    }
+
     return (
         <>
 
@@ -104,7 +112,7 @@ const ModalNavigationWrapper = ({ id }) => {
                         <LicenseCards />
                     </Tab>
                     <Tab eventKey="picture" title="Pictures">
-                        <PicturesCarousel />
+                        <PicturesCarousel canDelete />
                     </Tab>
                     {currentTicketId > 0 &&
                         <Tab
@@ -112,7 +120,13 @@ const ModalNavigationWrapper = ({ id }) => {
                             title={<>Ticket# {currentTicketId} </>}
                         >
 
-                            <TicketDisplay id={currentTicketId} closeTab={closeTab} calledFrom={"customer"} />
+                            {/* keyed so that opening another ticket loads it, rather than leaving the last one up */}
+                            <TicketDisplay key={currentTicketId} id={currentTicketId} closeTab={closeTab} calledFrom={"customer"} />
+                            <div className="text-end mt-4">
+                                <DeleteLink key={`delete-${currentTicketId}`} url={`${urls.ticketAPI}/${currentTicketId}`} what={`ticket #${currentTicketId}`}
+                                    label="Delete this ticket" note="Its time will no longer count on reports."
+                                    customerId={id} onDeleted={ticketDeleted} />
+                            </div>
                         </Tab>
                     }
                 </Tabs>

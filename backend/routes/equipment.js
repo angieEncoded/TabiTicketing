@@ -68,4 +68,7 @@ router.post('/:recordType/:id', validateNewEquipment, async (req, res, next) => 
 
 
 
+// Marked as deleted, not removed
+router.delete('/:id', require('../util/softDelete')(Equipment));
+
 module.exports = router;

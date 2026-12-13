@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
+import DeleteLink from '../Display/DeleteLink';
 import EditableField from '../Display/EditableField';
 import urls from '../../util/apiPaths.json';
 import { firewallGroups } from './firewallFields';
@@ -20,7 +21,10 @@ const FirewallDetails = () => {
 
             {firewalls?.map(firewall => (
                 <section key={firewall.id} className="mb-4">
-                    <h5 className="baskerville-font mb-3">{firewall.vendor} {firewall.model} <span className="text-muted">- {firewall.purpose}</span></h5>
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h5 className="baskerville-font mb-0">{firewall.vendor} {firewall.model} <span className="text-muted">- {firewall.purpose}</span></h5>
+                        <DeleteLink url={`${urls.firewallAPI}/${firewall.id}`} what={`the ${firewall.vendor} ${firewall.model} firewall`} customerId={customer.id} />
+                    </div>
                     <div className="row">
                         {firewallGroups.map(group => (
                             <div className="col-12 col-xl-6 mb-3" key={group.title}>

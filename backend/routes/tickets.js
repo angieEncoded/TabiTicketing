@@ -400,4 +400,10 @@ router.post("/comment/:id", setUserFromSession, validateTicketComment, async (re
 
 
 
+// Marked as deleted, not removed. Its time and comments stay with it.
+router.delete('/:id', require('../util/softDelete')(Ticket, {
+    refuse: async ticket => await TicketTime.count({ where: { ticketId: ticket.id, status: 'OPEN' } }) > 0
+        && 'A task on this ticket still has its clock running. Stop it before deleting the ticket.',
+}));
+
 module.exports = router;
