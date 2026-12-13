@@ -9,7 +9,8 @@ const logger = require('./util/logger');
 const app = express();
 const db = require('./util/database');
 const { runMigrations } = require('./util/migrations');
-const { UPLOADS_DIR } = require('./util/uploads');
+const { UPLOADS_DIR, UPLOAD_MAX_MB } = require('./util/uploads');
+const multer = require('multer');
 
 const IN_DEV = process.env.INDEV === 'true';
 
@@ -262,6 +263,11 @@ api.use('/auth', authRoutes);
 api.use(requireAuth);
 api.use(stampAuditFields);
 
+// Settings the browser needs, e.g. so upload forms can refuse an oversized file before sending it
+api.get('/settings', (req, res) => {
+    res.json({ status: 200, message: 'ok', uploadMaxMb: UPLOAD_MAX_MB });
+});
+
 api.use('/uploads', express.static(UPLOADS_DIR));
 api.use('/customers', customerRoutes);
 api.use('/addresses', addressRoutes);
@@ -288,6 +294,15 @@ app.use((err, req, res, next) => {
     // Coming from the Multer middleware
     if(err.message && err.message.includes("Invalid file type.")){
         res.json({ "status": "415", "message": err.message })
+        return;
+    }
+
+    // Multer refused the upload (too big, more than one file, ...). Multer removes any partial file.
+    if (err instanceof multer.MulterError) {
+        const message = err.code === 'LIMIT_FILE_SIZE'
+            ? `That file is larger than the ${UPLOAD_MAX_MB} MB upload limit.`
+            : `Upload refused: ${err.message}.`;
+        res.json({ "status": err.code === 'LIMIT_FILE_SIZE' ? "413" : "400", "message": message })
         return;
     }
 

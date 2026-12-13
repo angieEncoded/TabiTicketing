@@ -6,7 +6,7 @@ const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewLicense } = require("../util/validationHelpers")
 const { stampAuditFields } = require('../util/auth');
-const { customerUploadStorage } = require('../util/uploads');
+const { customerUploadStorage, uploadLimits } = require('../util/uploads');
 const multer = require('multer')
 const fs = require('fs');
 const path = require("path");
@@ -15,7 +15,7 @@ const path = require("path");
 const storage = customerUploadStorage('license_files');
 
 const upload = multer({
-  storage: storage, fileFilter: (req, file, cb) => {
+  storage: storage, limits: uploadLimits, fileFilter: (req, file, cb) => {
 
     const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'text/plain', 'application/pdf'];
     if (allowedMimes.includes(file.mimetype)) {

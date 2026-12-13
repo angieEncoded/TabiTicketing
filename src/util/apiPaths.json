@@ -13,5 +13,6 @@
     "projectsAPI": "/api/projects",
     "verificationsAPI": "/api/verifications",
     "reportsAPI": "/api/reports",
-    "knowledgeBaseAPI": "/api/knowledge-base"
+    "knowledgeBaseAPI": "/api/knowledge-base",
+    "settingsAPI": "/api/settings"
 }

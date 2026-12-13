@@ -8,6 +8,23 @@ const Customer = require('../models/Customer');
 // (e.g. a separate disk on the server); defaults to backend/uploads.
 const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || path.join(__dirname, '..', 'uploads'));
 
+// Largest file a user may upload, in megabytes. Set UPLOAD_MAX_MB in .env to change it
+// (e.g. for high resolution photos of sites and equipment). Defaults to 25.
+const DEFAULT_UPLOAD_MAX_MB = 25;
+const parseUploadMaxMb = (value) => {
+    if (value === undefined || String(value).trim() === '') return DEFAULT_UPLOAD_MAX_MB;
+    const mb = Number(value);
+    if (!Number.isFinite(mb) || mb <= 0) {
+        console.warn(`UPLOAD_MAX_MB="${value}" is not a positive number; using ${DEFAULT_UPLOAD_MAX_MB}.`);
+        return DEFAULT_UPLOAD_MAX_MB;
+    }
+    return mb;
+};
+const UPLOAD_MAX_MB = parseUploadMaxMb(process.env.UPLOAD_MAX_MB);
+
+// Passed to multer: one file per request, no bigger than the limit
+const uploadLimits = { fileSize: Math.floor(UPLOAD_MAX_MB * 1024 * 1024), files: 1 };
+
 class UploadPathError extends Error {
     constructor(message) {
         super(message);
@@ -58,4 +75,4 @@ const customerUploadStorage = (subfolder) => multer.diskStorage({
     },
 });
 
-module.exports = { UPLOADS_DIR, safeUploadPath, cleanFilename, customerUploadStorage };
+module.exports = { UPLOADS_DIR, UPLOAD_MAX_MB, uploadLimits, safeUploadPath, cleanFilename, customerUploadStorage };

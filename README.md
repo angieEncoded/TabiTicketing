@@ -159,6 +159,18 @@ node scripts/create-admin.js
 
 It asks for an email, your name, and a password (at least 12 characters). This becomes the System Administrator account.
 
+**Optional: add demo data.** A new install has no customers or tickets. To fill it with made-up ones you can click around in, run:
+
+```bash
+node scripts/seed-demo.js
+```
+
+This adds 5 fictional customers with contacts, addresses and equipment, 12 tickets with comments and time entries, 3 knowledge base articles, and 3 demo technicians. The technicians can't log in. When you're done exploring, remove the demo data, and only the demo data, with:
+
+```bash
+node scripts/seed-demo.js --remove
+```
+
 ### 8. Start the frontend
 
 In the second terminal, go back to the project folder and start Vite:
@@ -169,8 +181,6 @@ npm run dev
 ```
 
 Open <http://localhost:3000> and log in with the account from step 7.
-
-A new install starts with no customers or tickets. Add some through the app.
 
 ### Day to day
 
@@ -288,6 +298,7 @@ Fill it in for production:
 | `HOST` | leave blank |
 | `TRUST_PROXY` | the reverse proxy's address, for example `192.168.1.10`. If nginx runs on this same server, use `loopback`. |
 | `UPLOADS_DIR` | leave blank. Uploaded files go to `backend/uploads`. |
+| `UPLOAD_MAX_MB` | the largest file users can upload, in megabytes. Leave blank for 25. Raise it if your team takes high resolution photos of sites and equipment, and raise the reverse proxy's limit to match (step 10). |
 
 In `nano`, save with `Ctrl+O`, `Enter`, then exit with `Ctrl+X`.
 
@@ -396,7 +407,7 @@ server {
     ssl_certificate     /etc/ssl/certs/tabiticketing.crt;
     ssl_certificate_key /etc/ssl/private/tabiticketing.key;
 
-    client_max_body_size 25m;   # largest upload allowed
+    client_max_body_size 26m;   # a little above UPLOAD_MAX_MB, to leave room for the form fields
 
     location / {
         proxy_pass http://127.0.0.1:8080;
@@ -422,7 +433,7 @@ Set `TRUST_PROXY=loopback` and `HOST=127.0.0.1` in `.env`, then run `sudo system
 
 For the certificate: if the server is reachable from the internet, use Let's Encrypt (`sudo apt install certbot python3-certbot-nginx`, then `sudo certbot --nginx`). On a private network, use a certificate from your own certificate authority or from your router or NAS.
 
-**Upload size:** the app doesn't limit upload size itself, so the proxy sets the limit. With nginx, it's the `client_max_body_size` line. If uploads fail with error 413, raise it.
+**Upload size:** the app refuses files bigger than `UPLOAD_MAX_MB` (25 MB unless you change it). The upload forms show the limit and catch an oversized file before sending it. A reverse proxy has a limit of its own, which must be at least as large. With nginx, it's the `client_max_body_size` line. If you raise `UPLOAD_MAX_MB` and big uploads then fail with a message about the reverse proxy, the proxy's limit is the one to raise.
 
 #### Can people inside your network reach the name?
 
@@ -516,6 +527,7 @@ Run these from the `backend` folder. On a live server, prefix them with `sudo -u
 |---|---|
 | `node scripts/create-admin.js` | Creates a System Administrator, or makes an existing user one and sets their password. |
 | `node scripts/set-password.js` | Sets a new password for any user and logs them out everywhere. Use it when someone is locked out. |
+| `node scripts/seed-demo.js` | Adds made-up demo customers, tickets and articles. Run with `--remove` to take them out again. |
 | `node scripts/api-keys.js create` | Creates an API key so another program can use the API. The key is shown **once**; save it right away. |
 | `node scripts/api-keys.js list` | Lists keys, their scopes and when each was last used. |
 | `node scripts/api-keys.js revoke <prefix>` | Turns off a key immediately. |
@@ -546,6 +558,9 @@ The browser didn't keep the login cookie, because the app thinks the connection 
 - After changing `.env`, run `sudo systemctl restart tabiticketing`.
 
 The service log also prints a warning for each login that arrives without HTTPS.
+
+**"That file is larger than the 25 MB upload limit"**
+The file is over `UPLOAD_MAX_MB`. Either shrink the file, or raise `UPLOAD_MAX_MB` in `.env` and restart the backend. On a live server, also raise the reverse proxy's limit.
 
 **"Too many login attempts"**
 After 10 failed logins in 15 minutes, from one address or for one email, logins are paused for 15 minutes. Wait, or restart the backend to clear the pause. If someone has forgotten their password, use `set-password.js`.

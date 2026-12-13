@@ -10,10 +10,12 @@ import { customersActions } from '../../store/CustomerSlice.js'
 import { selectedCustomerActions } from "../../store/SelectedCustomerSlice.js";
 import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
+import useUploadLimit, { uploadHttpErrorMessage } from "../../hooks/useUploadLimit.js";
 
 const PictureForm = ({ recordType, closeComponent }) => {
 
     const [isPending, setIsPending] = useState(false);
+    const { maxMb, validateFileSize } = useUploadLimit();
     const selectedCustomer = useSelector(state => state.scust.customer);
     const dispatch = useDispatch();
 
@@ -64,7 +66,7 @@ const PictureForm = ({ recordType, closeComponent }) => {
                 // !!! TODO - logging here
                 setIsPending(false);
                 setError("root.serverError", { type: "500" }) // prevent the form from clearing
-                toast.error(`${results.status}:${results.statusText}`);
+                toast.error(uploadHttpErrorMessage(results, maxMb));
                 return;
             }
 
@@ -141,7 +143,10 @@ const PictureForm = ({ recordType, closeComponent }) => {
                             <label className="form-label">File:</label>
                         </div>
                         <div className="col-12 col-md-9">
-                            <input type='file' {...register('picture_file', { required: true })} className={errors.license_file && dirtyFields.license_file ? 'form-control is-invalid' : 'form-control'} />
+                            <input type='file' accept="image/jpeg,image/png,image/gif" {...register('picture_file', { required: true, validate: validateFileSize })} className={errors.picture_file ? 'form-control is-invalid' : 'form-control'} />
+                            {errors.picture_file?.message
+                                ? <div className="invalid-feedback d-block">{errors.picture_file.message}</div>
+                                : <div className="form-text">JPEG, PNG or GIF, up to {maxMb} MB.</div>}
                         </div>
                     </div>
 

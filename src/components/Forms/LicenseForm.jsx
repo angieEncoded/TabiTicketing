@@ -10,6 +10,7 @@ import { customersActions } from '../../store/CustomerSlice.js'
 import { selectedCustomerActions } from "../../store/SelectedCustomerSlice.js";
 import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
+import useUploadLimit, { uploadHttpErrorMessage } from "../../hooks/useUploadLimit.js";
 
 
 const softwareVendor = [
@@ -26,6 +27,7 @@ const softwareVendor = [
 const LicenseForm = ({recordType, closeComponent}) => {
 
     const [isPending, setIsPending] = useState(false);
+    const { maxMb, validateFileSize } = useUploadLimit();
 
     const selectedCustomer = useSelector(state => state.scust.customer);
     const dispatch = useDispatch();
@@ -84,7 +86,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
                 // !!! TODO - logging here
                 setIsPending(false);
                 setError("root.serverError", { type: "500" }) // prevent the form from clearing
-                toast.error(`${results.status}:${results.statusText}`);
+                toast.error(uploadHttpErrorMessage(results, maxMb));
                 return;
             }
             
@@ -203,7 +205,10 @@ const LicenseForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">License File</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input type='file' {...register('license_file', { required: false })} className={errors.license_file && dirtyFields.license_file ? 'form-control is-invalid' : 'form-control'} placeholder={"License Key: (Optional)"} />
+                                <input type='file' accept="image/jpeg,image/png,image/gif,text/plain,application/pdf" {...register('license_file', { required: false, validate: validateFileSize })} className={errors.license_file ? 'form-control is-invalid' : 'form-control'} />
+                                {errors.license_file?.message
+                                    ? <div className="invalid-feedback d-block">{errors.license_file.message}</div>
+                                    : <div className="form-text">Optional. PDF, text, JPEG, PNG or GIF, up to {maxMb} MB.</div>}
                             </div>
                         </div> 
 
