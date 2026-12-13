@@ -2,7 +2,11 @@ import 'react-toastify/dist/ReactToastify.css';
 import "./css/App.css"
 
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { authenticationActions } from "./store/AuthenticationSlice";
+import { fetchCurrentUser } from "./util/authApi";
+import Loading from "./components/LoadingScreens/Loading";
 
 import Layout from "./layout/Layout"
 import CustomerTable from "./pages/CustomerTable";
@@ -23,6 +27,8 @@ import Contacts from './pages/Contacts';
 import AllTickets from './pages/AllTickets';
 import OpenTasks from './pages/OpenTasks';
 import KnowledgeBase from './pages/KnowledgeBase';
+import KnowledgeArticle from './pages/KnowledgeArticle';
+import EditKnowledgeArticle from './pages/EditKnowledgeArticle';
 import Vendors from './pages/Vendors';
 import Home from './pages/Home';
 
@@ -39,6 +45,9 @@ const router = createBrowserRouter([
       { path: "/calendar", element: <TabiCalendar /> },
       { path: "/reports", element: <Reports /> },
       { path: "/knowledge-base", element: <KnowledgeBase /> },
+      { path: "/knowledge-base/new", element: <EditKnowledgeArticle /> },
+      { path: "/knowledge-base/:id", element: <KnowledgeArticle /> },
+      { path: "/knowledge-base/:id/edit", element: <EditKnowledgeArticle /> },
       { path: "/settings", element: <Settings /> },
       { path: "/history", element: <History /> },
       { path: "/backup", element: <Backup /> },
@@ -55,7 +64,23 @@ const router = createBrowserRouter([
 
 function App() {
 
-  const isAuthenticated = useSelector((store) => store.auth.isAuthenticated);
+  const { isAuthenticated, sessionChecked } = useSelector((store) => store.auth);
+  const dispatch = useDispatch();
+
+  // On load, ask the server whether we still have a valid session (e.g. after a page refresh)
+  useEffect(() => {
+    fetchCurrentUser().then((result) => {
+      if (result.ok) {
+        dispatch(authenticationActions.loginValid(result.data.user));
+      } else {
+        dispatch(authenticationActions.loginInvalid());
+      }
+    });
+  }, [dispatch]);
+
+  if (!sessionChecked) {
+    return <Loading />;
+  }
 
   return (
     <>
@@ -63,7 +88,7 @@ function App() {
       {!isAuthenticated && <Login />}
       {isAuthenticated && <RouterProvider router={router} />}
     </>
-   
+
   )
 }
 

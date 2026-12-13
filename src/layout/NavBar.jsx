@@ -8,11 +8,27 @@ import Navigation from 'react-bootstrap/Navbar'
 import OffCanvas from './OffCanvas'
 import classes from "./navbar.module.css"
 import placeholderLogo from "../assets/icons/logo.png"
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-toastify'
+import { authenticationActions } from '../store/AuthenticationSlice'
+import { logout } from '../util/authApi'
+import ChangePasswordModal from '../components/Authentication/ChangePasswordModal'
 
 const NavBar = () => {
 
     const [show, setShow] = useState(false);
-    const loggedInUser = "Angie";
+    const [showChangePassword, setShowChangePassword] = useState(false);
+    const user = useSelector((store) => store.auth.user);
+    const dispatch = useDispatch();
+
+    const logoutHandler = async () => {
+        const result = await logout();
+        if (!result.ok) {
+            toast.error(result.message);
+            return;
+        }
+        dispatch(authenticationActions.logout());
+    };
 
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
@@ -55,18 +71,23 @@ const NavBar = () => {
                         {/* User Login Controls */}
                         <Nav>
                             <Link className="nav-link" to="/calendar"><i className="las la-calendar-alt"></i></Link>
-                            <NavDropdown title={`Welcome, ${loggedInUser}`} id="collasible-nav-dropdown">
+                            <NavDropdown title={`Welcome, ${user?.first_name || ''}`} id="collasible-nav-dropdown" align="end">
                                 <Link className="dropdown-item" to="/">Profile</Link>
                                 <Link className="dropdown-item" to="/">Settings</Link>
-                                <Link className="dropdown-item" to="/">Change Password</Link>
+                                <NavDropdown.Item as="button" onClick={() => setShowChangePassword(true)}>Change Password</NavDropdown.Item>
                                 <NavDropdown.Divider />
                                 <Link className="dropdown-item" to="/">Refresh DB</Link>
+                                <NavDropdown.Divider />
+                                <NavDropdown.Item as="button" onClick={logoutHandler}>
+                                    <i className="las la-sign-out-alt"></i> Log out
+                                </NavDropdown.Item>
                             </NavDropdown>
                         </Nav>
                     </Navigation.Collapse>
                 </Container>
             </Navigation>
             <OffCanvas show={show} handleClose={handleClose} />
+            <ChangePasswordModal show={showChangePassword} onHide={() => setShowChangePassword(false)} />
         </>
     )
 }

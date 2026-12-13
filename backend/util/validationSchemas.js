@@ -189,6 +189,18 @@ module.exports.startTicketTaskSchema = Joi.object({
     updated_by: Joi.string().required(),
 })
 
+module.exports.knowledgeArticleSchema = Joi.object({
+    title: Joi.string().max(255).required(),
+    category: Joi.string().max(255).allow('').allow(null),
+    tags: Joi.string().max(255).allow('').allow(null),
+    summary: Joi.string().allow('').allow(null),
+    content: Joi.string().allow('').allow(null),
+    content_text: Joi.string().allow('').allow(null),
+    userId: Joi.number().allow(null),
+    added_by: Joi.string().required(),
+    updated_by: Joi.string().required(),
+})
+
 module.exports.ticketCommentSchema = Joi.object({
     comment: Joi.string().required(),
     userId: Joi.number().required(),

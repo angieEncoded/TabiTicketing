@@ -8,15 +8,17 @@ const { customerSchema,
     firewallSchema,
     userSchema, 
     ticketSchema, 
-    startTicketTaskSchema, 
-    ticketCommentSchema
+    startTicketTaskSchema,
+    ticketCommentSchema,
+    knowledgeArticleSchema
 } = require("./validationSchemas");
 
 
-const { 
-    ticketPutSchema, 
-    customerPutSchema, 
-    addressPutSchema
+const {
+    ticketPutSchema,
+    customerPutSchema,
+    addressPutSchema,
+    knowledgeArticlePutSchema
 } = require("../util/validationSchemaForks");
 
 const fs = require("fs");
@@ -192,6 +194,26 @@ module.exports.validateStartTicketTask = (req, res, next) => {
 
 module.exports.validateTicketComment = (req, res, next) => {
     const { error } = ticketCommentSchema.validate(req.body);
+        if (error) {
+        const message = error.details.map((element) => element.message).join(",");
+        return res.json({status: 400, message: message })
+    } else {
+        next();
+    }
+}
+
+module.exports.validateNewKnowledgeArticle = (req, res, next) => {
+    const { error } = knowledgeArticleSchema.validate(req.body);
+        if (error) {
+        const message = error.details.map((element) => element.message).join(",");
+        return res.json({status: 400, message: message })
+    } else {
+        next();
+    }
+}
+
+module.exports.validateKnowledgeArticlePut = (req, res, next) => {
+    const { error } = knowledgeArticlePutSchema.validate(req.body, { stripUnknown: true });
         if (error) {
         const message = error.details.map((element) => element.message).join(",");
         return res.json({status: 400, message: message })

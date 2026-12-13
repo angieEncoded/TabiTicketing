@@ -17,9 +17,23 @@ const User = db.define('user', {
     role:  {type: Sequelize.STRING, allowNull: false},
     is_technician:  {type: Sequelize.STRING, allowNull: false},
     notes: {type: Sequelize.TEXT, allowNull: true},
+    password_hash: {type: Sequelize.STRING(255), allowNull: true},
+    last_login: {type: Sequelize.DATE, allowNull: true},
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},
-}, {paranoid: true})
+}, {
+    paranoid: true,
+    // Never send password hashes anywhere by default, including when users are
+    // included in other queries (tickets, comments, etc).
+    // Use User.scope('withPassword') only where a login is being checked.
+    defaultScope: {
+        attributes: { exclude: ['password_hash'] },
+    },
+    scopes: {
+        // Selecting this scope replaces the default one, which brings password_hash back
+        withPassword: {},
+    },
+})
 
 module.exports = User;

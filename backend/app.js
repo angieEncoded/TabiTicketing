@@ -1,6 +1,7 @@
 require('dotenv').config()
 const express = require('express');
-const cors = require('cors');
+const session = require('express-session');
+const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const logger = require('./util/logger');
 const app = express();
 const db = require('./util/database');
@@ -26,6 +27,7 @@ const Address = require('./models/Address');
 const Picture = require('./models/Picture');
 const Project = require('./models/Project');
 const OnSiteVisit = require("./models/OnSiteVisit");
+const KnowledgeArticle = require("./models/KnowledgeArticle");
 
 
 // A contact belongs to a customer
@@ -127,6 +129,10 @@ Customer.hasMany(OnSiteVisit);
 Contact.hasMany(OnSiteVisit);
 User.hasMany(OnSiteVisit);
 
+// A knowledge base article is written by a user
+KnowledgeArticle.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
+User.hasMany(KnowledgeArticle);
+
 // routes
 //============================================================
 const customerRoutes = require('./routes/customers');
@@ -140,32 +146,78 @@ const ticketRoutes = require('./routes/tickets');
 const userRoutes = require('./routes/users');
 const projectsRoutes = require("./routes/projects");
 const reportsRoutes = require("./routes/reports");
+const knowledgeBaseRoutes = require("./routes/knowledgeBase");
+const authRoutes = require("./routes/auth");
+const { requireAuth, stampAuditFields } = require('./util/auth');
 
-app.use(cors({
-    origin: "http://localhost:3000"
-}))
+// sessions
+//============================================================
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+    console.error("SESSION_SECRET must be set in .env to a random string of at least 32 characters.");
+    process.exit(1);
+}
 
+// Behind a reverse proxy (nginx, Caddy, etc) in production, so req.ip and secure cookies work
+if (process.env.TRUST_PROXY) {
+    app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
+}
+
+// Sessions are stored in MariaDB, so logins survive a server restart and can be ended server side
+const sessionStore = new SequelizeStore({
+    db,
+    tableName: 'sessions',
+    checkExpirationInterval: 15 * 60 * 1000, // clean out expired sessions every 15 minutes
+});
+
+app.use(session({
+    name: 'tabi.sid',
+    secret: process.env.SESSION_SECRET,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true, // each request pushes the expiry back, so it logs out after a period of inactivity
+    cookie: {
+        httpOnly: true, // not readable by JavaScript in the browser
+        sameSite: 'lax',
+        secure: process.env.INDEV !== 'true', // HTTPS only outside of dev
+        maxAge: 12 * 60 * 60 * 1000, // 12 hours of inactivity
+    },
+}));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '50mb' }));
 // Set up the folder where react will live
 app.use(express.static('client'));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-//Routes
-app.use('/customers', customerRoutes);
-app.use('/addresses', addressRoutes);
-app.use('/contacts', contactRoutes);
-app.use('/equipment', equipmentRoutes);
-app.use('/firewalls', firewallRoutes);
-app.use('/licenses', licenseRoutes);
-app.use('/pictures', pictureRoutes);
-app.use('/tickets', ticketRoutes);
-app.use('/users', userRoutes);
-app.use("/projects", projectsRoutes);
-app.use("/reports", reportsRoutes);
-// app.use('/users', userRoutes);
-// app.use('*', catchAllRoutes)
+//Routes - everything lives under /api so it never collides with the React page URLs
+//============================================================
+const api = express.Router();
+
+// The only routes open without logging in
+api.use('/auth', authRoutes);
+
+// Everything below requires a logged in user
+api.use(requireAuth);
+api.use(stampAuditFields);
+
+api.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+api.use('/customers', customerRoutes);
+api.use('/addresses', addressRoutes);
+api.use('/contacts', contactRoutes);
+api.use('/equipment', equipmentRoutes);
+api.use('/firewalls', firewallRoutes);
+api.use('/licenses', licenseRoutes);
+api.use('/pictures', pictureRoutes);
+api.use('/tickets', ticketRoutes);
+api.use('/users', userRoutes);
+api.use("/projects", projectsRoutes);
+api.use("/reports", reportsRoutes);
+api.use("/knowledge-base", knowledgeBaseRoutes);
+
+// Unknown API routes get a JSON 404 rather than falling through to the React app
+api.use((req, res) => res.status(404).json({ status: 404, message: "Not found" }));
+
+app.use('/api', api);
 
 //The default endpoint for the webserver
 // app.get('/', (req, res) => {
@@ -179,7 +231,7 @@ app.use("/reports", reportsRoutes);
 app.use((err, req, res, next) => {
 
     // Coming from the Multer middleware
-    if(err.message.includes("Invalid file type. Only JPEG, PNG, GIF, TEXT and PDF are allowed.")){
+    if(err.message && err.message.includes("Invalid file type. Only JPEG, PNG, GIF, TEXT and PDF are allowed.")){
         res.json({ "status": "415", "message": err.message })
         return;
     }
@@ -196,8 +248,9 @@ if (process.env.INDEV === "true") {
     db
         .sync({ alter: true })
         .then(result => {
-            app.listen(8080, function () {
-                console.log(`http fired up on 8080`);
+            const port = process.env.PORT || 8080;
+            app.listen(port, function () {
+                console.log(`http fired up on ${port}`);
             });
 
         })

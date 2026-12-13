@@ -4,6 +4,7 @@ const User = require("../models/User")
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewUser } = require("../util/validationHelpers")
+const { requireRole } = require("../util/auth");
 const { Op } = require('sequelize');
 
 // /users
@@ -33,14 +34,12 @@ router.get("/technicians", async (req, res, next) => {
 })
 
 
-// Add a new user
-router.post('/', validateNewUser, async (req,res,next)=> {
+// Add a new user - System Administrators only
+router.post('/', requireRole('SYSADMIN'), validateNewUser, async (req,res,next)=> {
 
     const data = req.body; 
-    console.log(data)
-
     try {
-        user = await User.create({uuid: uuidv4(), ...data})
+        const user = await User.create({uuid: uuidv4(), ...data})
         return res.json({status: 200, message: "Successfully saved", user: user });
 
     } catch (error) {

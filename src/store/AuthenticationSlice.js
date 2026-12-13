@@ -1,18 +1,30 @@
-
 import { createSlice } from "@reduxjs/toolkit";
 
-// set our initial state SET TO TRUE FOR EASE OF DEV - REMEMBER THAT THIS LOGIC FIRES OFF THE URLS
-// WHICH ARE NEEDED FOR POPULATED STATE AND INDEXED DB, ADDED THE URLS TO THE STATE SLICE INITIAL STATE TO GET
-// AROUND NO DATA POPULATING WITH THIS FOR TESTING
-const initialAuthenticationState = { isAuthenticated: true, serverToken: undefined }
+// isAuthenticated - a user is logged in
+// user            - the logged in user's public details from the server (id, names, email, role...)
+// sessionChecked  - we have asked the server whether an existing session is still valid.
+//                   Until then the app shows a loading screen instead of the login form.
+const initialAuthenticationState = { isAuthenticated: false, user: null, sessionChecked: false }
 
 const authenticationSlice = createSlice({
     name: 'Authentication',
     initialState: initialAuthenticationState,
     reducers: {
-        loginValid(state) { state.isAuthenticated = true },
-        loginInvalid(state) { state.isAuthenticated = false },
-        logout(state) { state.isAuthenticated = false }
+        loginValid(state, action) {
+            state.isAuthenticated = true;
+            state.user = action.payload;
+            state.sessionChecked = true;
+        },
+        loginInvalid(state) {
+            state.isAuthenticated = false;
+            state.user = null;
+            state.sessionChecked = true;
+        },
+        logout(state) {
+            state.isAuthenticated = false;
+            state.user = null;
+            state.sessionChecked = true;
+        },
     }
 })
 

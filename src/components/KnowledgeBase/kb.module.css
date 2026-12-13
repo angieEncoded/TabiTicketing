@@ -1,0 +1,187 @@
+/* ======================= EDITOR SHELL ======================= */
+.editorShell {
+  background-color: var(--tabi-white);
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+}
+
+.editorShell:focus-within {
+  border-color: var(--tabi-text-light);
+  box-shadow: 0 0 0 0.2rem rgba(93, 15, 162, 0.15);
+}
+
+.editorInner {
+  position: relative;
+}
+
+.contentEditable {
+  min-height: 300px;
+  padding: 0.75rem 1rem;
+  outline: none;
+}
+
+.readOnly .contentEditable {
+  min-height: 0;
+  padding: 0;
+}
+
+.placeholder {
+  position: absolute;
+  top: 0.75rem;
+  left: 1rem;
+  color: #9a9a9a;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ======================= TOOLBAR ======================= */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid #dee2e6;
+  background-color: var(--tabi-btn-light-background);
+  border-radius: 4px 4px 0 0;
+}
+
+.toolbarButton {
+  border: none;
+  background: transparent;
+  color: #333;
+  border-radius: 4px;
+  padding: 2px 8px;
+  min-width: 32px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.toolbarButton:hover:not(:disabled) {
+  background-color: var(--tabi-gray);
+}
+
+.toolbarButton:disabled {
+  opacity: 0.35;
+}
+
+.toolbarButtonActive {
+  background-color: var(--tabi-text-light);
+  color: var(--tabi-white);
+}
+
+.toolbarButtonActive:hover:not(:disabled) {
+  background-color: var(--tabi-logo);
+}
+
+.toolbarDivider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background-color: #cfcfcf;
+}
+
+.blockSelect {
+  width: auto;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 0.9rem;
+}
+
+/* ======================= LEXICAL THEME ======================= */
+.paragraph {
+  margin: 0 0 0.5rem;
+}
+
+.h1, .h2, .h3 {
+  font-family: 'Noticia Text', serif;
+  margin: 1rem 0 0.5rem;
+}
+
+.h1 { font-size: 1.75rem; }
+.h2 { font-size: 1.45rem; }
+.h3 { font-size: 1.2rem; }
+
+.quote {
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 1rem;
+  border-left: 4px solid var(--tabi-text-light);
+  color: #555;
+}
+
+.ul, .ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.5rem;
+}
+
+.listItem {
+  margin: 0.15rem 0;
+}
+
+.nestedListItem {
+  list-style-type: none;
+}
+
+.link {
+  color: var(--tabi-logo-darker);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.code {
+  display: block;
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: #f4f2f8;
+  border-radius: 4px;
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+
+.textBold { font-weight: bold; }
+.textItalic { font-style: italic; }
+.textUnderline { text-decoration: underline; }
+.textStrikethrough { text-decoration: line-through; }
+.textUnderlineStrikethrough { text-decoration: underline line-through; }
+
+.textCode {
+  padding: 0.1rem 0.3rem;
+  background-color: #f4f2f8;
+  border-radius: 3px;
+  font-family: 'Roboto Mono', Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.textHighlight {
+  background-color: #fff3a3;
+}
+
+/* ======================= ARTICLE LIST ======================= */
+.articleItem {
+  cursor: pointer;
+}
+
+.articleItem:hover {
+  background-color: #f4f2f8;
+}
+
+.articleSummary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.categoryBadge {
+  background-color: var(--tabi-logo);
+}
+
+.tagBadge {
+  background-color: var(--tabi-btn-light-background);
+  color: var(--tabi-btn-light-logo);
+  border: 1px solid var(--tabi-text-light);
+  font-weight: normal;
+}

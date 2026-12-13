@@ -1,8 +1,9 @@
 import React from 'react'
+import KBArticleList from '../components/KnowledgeBase/KBArticleList'
 
 const KnowledgeBase = () => {
   return (
-    <div>KnowledgeBase</div>
+    <KBArticleList />
   )
 }
 

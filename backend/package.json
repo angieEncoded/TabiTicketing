@@ -9,9 +9,11 @@
   "author": "angieEncoded",
   "license": "ISC",
   "dependencies": {
+    "connect-session-sequelize": "^8.0.6",
     "cors": "^2.8.6",
     "dotenv": "^17.4.0",
     "express": "^5.2.1",
+    "express-session": "^1.19.0",
     "joi": "^18.1.2",
     "mariadb": "^3.0.2",
     "multer": "^2.1.1",
