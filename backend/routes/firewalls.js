@@ -56,7 +56,7 @@ router.post('/:recordType/:id', validateNewFirewall, async (req, res, next) => {
     try {
 
         if (recordType === 'customer') {
-            customerFirewall = await Firewall.create({ uuid: uuidv4(), customerId: id, ...data })
+            const customerFirewall = await Firewall.create({ uuid: uuidv4(), customerId: id, ...data })
             return res.json({status: 200, message: "Successfully saved", customerFirewall: customerFirewall });
         }
 

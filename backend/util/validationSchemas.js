@@ -161,6 +161,7 @@ module.exports.userSchema = Joi.object({
     role: Joi.string().required(),
     is_technician: Joi.boolean().required(),
     notes: Joi.string().allow(''),
+    password: Joi.string().min(12).max(256).required(),
     added_by: Joi.string().required(),
     updated_by: Joi.string().required(),
 })

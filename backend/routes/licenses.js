@@ -5,6 +5,7 @@ const { Op } = require('sequelize');
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewLicense } = require("../util/validationHelpers")
+const { stampAuditFields } = require('../util/auth');
 const multer = require('multer')
 const fs = require('fs');
 const path = require("path");
@@ -74,7 +75,7 @@ router.get("/:customerId", async (req, res, next) => {
 
 
 // Add a new license
-router.post('/:recordType/:id', upload.single('license_file'), validateNewLicense, async (req, res, next) => {
+router.post('/:recordType/:id', upload.single('license_file'), stampAuditFields, validateNewLicense, async (req, res, next) => {
 
   if(req.file){
     const filename = req.file.filename;
@@ -95,7 +96,7 @@ router.post('/:recordType/:id', upload.single('license_file'), validateNewLicens
   try {
 
     if (recordType === 'customer') {
-      customerLicense = await License.create({ uuid: uuidv4(), customerId: id, ...data })
+      const customerLicense = await License.create({ uuid: uuidv4(), customerId: id, ...data })
       return res.json({ status: 200, message: "Successfully saved", customerLicense: customerLicense });
     }
 

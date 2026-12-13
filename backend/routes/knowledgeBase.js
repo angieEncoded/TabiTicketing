@@ -15,7 +15,8 @@ const {
 const authorInclude = { model: User, attributes: ['id', 'first_name', 'last_name'], required: false };
 
 // Fields a client is allowed to write. Anything else in the body is ignored.
-const writableFields = ['title', 'category', 'tags', 'summary', 'content', 'content_text', 'userId', 'updated_by'];
+// userId is not here: it is always the logged in user, set below.
+const writableFields = ['title', 'category', 'tags', 'summary', 'content', 'content_text', 'updated_by'];
 
 const pickWritable = (body) => {
     const data = {};
@@ -23,9 +24,6 @@ const pickWritable = (body) => {
         if (body[field] !== undefined) {
             data[field] = body[field];
         }
-    }
-    if (data.userId === '') {
-        data.userId = null;
     }
     return data;
 }
@@ -125,6 +123,7 @@ router.post("/", validateNewKnowledgeArticle, async (req, res, next) => {
         const article = await KnowledgeArticle.create({
             ...data,
             uuid: uuidv4(),
+            userId: req.user.id,
             added_by: req.body.added_by,
         });
 
@@ -141,7 +140,8 @@ router.post("/", validateNewKnowledgeArticle, async (req, res, next) => {
 router.put("/:id", validateKnowledgeArticlePut, async (req, res, next) => {
 
     const { id } = req.params;
-    const data = pickWritable(req.body);
+    // The article's user is whoever edited it last; added_by keeps the original author
+    const data = { ...pickWritable(req.body), userId: req.user.id };
 
     try {
         const [updatedCount] = await KnowledgeArticle.update(data, { where: { id: id } });

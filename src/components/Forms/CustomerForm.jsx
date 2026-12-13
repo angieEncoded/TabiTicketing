@@ -37,11 +37,8 @@ const CustomerForm = () => {
         setIsPending(true); // invoke our spinner
         setShowModal(false) // Don't depend on the form state, it doesn't track server validation
 
-        // !!!TODO - update with logged in user
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM'
         }
 
         try {

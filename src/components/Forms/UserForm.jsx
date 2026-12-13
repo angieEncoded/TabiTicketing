@@ -7,6 +7,7 @@ import regexPatterns from "../../util/regexPatterns";
 import { toast } from "react-toastify";
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
+import { MIN_PASSWORD_LENGTH } from "../../util/authApi";
 
 const UserForm = () => {
 
@@ -42,12 +43,8 @@ const UserForm = () => {
 
     setIsPending(true); // invoke our spinner
 
-    // !!!TODO - update with logged in user
-    const formPost = {
-      ...formData,
-      added_by: 'SYSTEM',
-      updated_by: 'SYSTEM'
-    }
+    // confirm_password only exists to catch typos; the server just needs the password
+    const { confirm_password, ...formPost } = formData;
 
     try {
 
@@ -171,6 +168,44 @@ const UserForm = () => {
                   })}
                     className={errors.work_email && dirtyFields.work_email ? 'form-control is-invalid' : 'form-control'}
                     placeholder={"Work Email Address (Required)"} />
+                </div>
+              </div>
+
+              {/* ================= INITIAL PASSWORD ====================== */}
+              <div className="mb-3 row  align-items-center">
+                <div className="col-12 col-md-3">
+                  <label className="form-label" htmlFor="user-password">Initial Password</label>
+                </div>
+                <div className="col-12 col-md-9">
+                  <input id="user-password" type="password" autoComplete="new-password" {...register('password', {
+                    required: 'An initial password is required.',
+                    minLength: { value: MIN_PASSWORD_LENGTH, message: `Use at least ${MIN_PASSWORD_LENGTH} characters.` },
+                    maxLength: { value: 256, message: 'Use 256 characters or fewer.' },
+                  })}
+                    className={errors.password && dirtyFields.password ? 'form-control is-invalid' : 'form-control'}
+                    placeholder={`Initial Password (Required, at least ${MIN_PASSWORD_LENGTH} characters)`} />
+                  {errors.password && dirtyFields.password
+                    ? <div className="invalid-feedback">{errors.password.message}</div>
+                    : <div className="form-text">Give this to the user privately. They can change it from the menu after logging in.</div>
+                  }
+                </div>
+              </div>
+
+              {/* ================= CONFIRM PASSWORD ====================== */}
+              <div className="mb-3 row  align-items-center">
+                <div className="col-12 col-md-3">
+                  <label className="form-label" htmlFor="user-password-confirm">Confirm Password</label>
+                </div>
+                <div className="col-12 col-md-9">
+                  <input id="user-password-confirm" type="password" autoComplete="new-password" {...register('confirm_password', {
+                    required: 'Confirm the password.',
+                    validate: (value) => value === watch('password') || 'Passwords do not match.',
+                  })}
+                    className={errors.confirm_password && dirtyFields.confirm_password ? 'form-control is-invalid' : 'form-control'}
+                    placeholder={"Confirm Password (Required)"} />
+                  {errors.confirm_password && dirtyFields.confirm_password &&
+                    <div className="invalid-feedback">{errors.confirm_password.message}</div>
+                  }
                 </div>
               </div>
 

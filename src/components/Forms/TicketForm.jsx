@@ -18,7 +18,8 @@ import urls from "../../util/apiPaths.json";
 
 const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
 
-    const loggedInUser = 3;
+    // New tickets default to being assigned to whoever is logged in
+    const loggedInUser = useSelector(state => state.auth.user?.id);
 
     const [isPending, setIsPending] = useState(true); // make sure component doesnt render before the use effect is done...
 
@@ -95,8 +96,6 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
 
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM'
         }
 
 

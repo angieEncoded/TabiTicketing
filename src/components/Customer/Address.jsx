@@ -40,8 +40,6 @@ const Address = () => {
 
     const formPost = {
       ...cleanedData,
-      added_by: 'SYSTEM',
-      updated_by: 'SYSTEM'
     }
 
 

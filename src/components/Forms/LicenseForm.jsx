@@ -65,8 +65,6 @@ const LicenseForm = ({recordType, closeComponent}) => {
       formData.append('email_of_record', data.email_of_record);
       formData.append('end_of_life', data.end_of_life);
       formData.append('notes', data.notes);
-      formData.append('added_by', 'SYSTEM');
-      formData.append('updated_by', 'SYSTEM');
       formData.append('customer_name', selectedCustomer.customer_name)
 
       if (data.license_file && data.license_file[0]){

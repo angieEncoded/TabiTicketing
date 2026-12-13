@@ -56,7 +56,7 @@ router.post('/:recordType/:id', validateNewEquipment, async (req, res, next) => 
     try {
 
         if (recordType === 'customer') {
-            customerEquipment = await Equipment.create({ uuid: uuidv4(), customerId: id, ...data })
+            const customerEquipment = await Equipment.create({ uuid: uuidv4(), customerId: id, ...data })
             return res.json({status: 200, message: "Successfully saved", customerEquipment: customerEquipment });
         }
 

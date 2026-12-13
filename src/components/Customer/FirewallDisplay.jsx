@@ -62,8 +62,6 @@ const FirewallDisplay = () => {
 
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM'
         }
 
 

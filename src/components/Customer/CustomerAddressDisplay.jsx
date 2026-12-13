@@ -60,8 +60,6 @@ const CustomerAddressDisplay = () => {
 
     const formPost = {
       ...cleanedData,
-      added_by: 'SYSTEM',
-      updated_by: 'SYSTEM'
     }
 
 

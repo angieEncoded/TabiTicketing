@@ -28,6 +28,7 @@ const Picture = require('./models/Picture');
 const Project = require('./models/Project');
 const OnSiteVisit = require("./models/OnSiteVisit");
 const KnowledgeArticle = require("./models/KnowledgeArticle");
+const ApiKey = require("./models/ApiKey");
 
 
 // A contact belongs to a customer
@@ -132,6 +133,10 @@ User.hasMany(OnSiteVisit);
 // A knowledge base article is written by a user
 KnowledgeArticle.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
 User.hasMany(KnowledgeArticle);
+
+// An API key acts as one user
+ApiKey.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
+User.hasMany(ApiKey);
 
 // routes
 //============================================================

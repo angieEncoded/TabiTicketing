@@ -5,45 +5,12 @@
 //
 // Start the server once before running this, so the database has the password columns.
 
-require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
-const readline = require('readline');
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env'), quiet: true });
 const { v4: uuidv4 } = require('uuid');
 const db = require('../util/database');
 const User = require('../models/User');
-const { hashPassword, checkPasswordStrength } = require('../util/passwords');
-
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-const ask = (question) => new Promise((resolve) => rl.question(question, (answer) => resolve(answer.trim())));
-
-// Like ask(), but doesn't echo what is typed
-const askHidden = (question) => new Promise((resolve) => {
-    const write = rl._writeToOutput;
-    rl._writeToOutput = (text) => {
-        if (text.includes(question)) write.call(rl, text);
-    };
-    rl.question(question, (answer) => {
-        rl._writeToOutput = write;
-        rl.output.write('\n');
-        resolve(answer);
-    });
-});
-
-const askPassword = async () => {
-    while (true) {
-        const password = await askHidden('Password: ');
-        const problem = checkPasswordStrength(password);
-        if (problem) {
-            console.log(problem);
-            continue;
-        }
-        const confirm = await askHidden('Confirm password: ');
-        if (password !== confirm) {
-            console.log('Passwords did not match, try again.');
-            continue;
-        }
-        return password;
-    }
-};
+const { hashPassword } = require('../util/passwords');
+const { ask, askNewPassword, close } = require('./prompt');
 
 const main = async () => {
     const columns = await db.getQueryInterface().describeTable('users');
@@ -67,7 +34,7 @@ const main = async () => {
             console.log('Nothing changed.');
             return;
         }
-        const password = await askPassword();
+        const password = await askNewPassword();
         await User.update(
             { password_hash: await hashPassword(password), role: 'SYSADMIN', status: 'Active', updated_by: 'create-admin script' },
             { where: { id: existing.id } }
@@ -84,7 +51,7 @@ const main = async () => {
         return;
     }
     const isTechnician = (await ask('Are they a technician? (y/n): ')).toLowerCase() === 'y';
-    const password = await askPassword();
+    const password = await askNewPassword();
 
     await User.create({
         uuid: uuidv4(),
@@ -104,6 +71,6 @@ const main = async () => {
 main()
     .catch((error) => console.error(error.message))
     .finally(async () => {
-        rl.close();
+        close();
         await db.close();
     });

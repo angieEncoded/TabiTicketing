@@ -46,8 +46,6 @@ const PictureForm = ({ recordType, closeComponent }) => {
         formData.append('title', data.title);
         formData.append('location', data.location);
         formData.append('notes', data.notes);
-        formData.append('added_by', 'SYSTEM');
-        formData.append('updated_by', 'SYSTEM');
         formData.append('customer_name', selectedCustomer.customer_name)
 
         if (data.picture_file && data.picture_file[0]) {

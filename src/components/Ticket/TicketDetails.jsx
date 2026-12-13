@@ -46,8 +46,6 @@ const TicketDetails = () => {
 
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM'
         }
 
         // Guardrails before even asking the server, check on the server as well

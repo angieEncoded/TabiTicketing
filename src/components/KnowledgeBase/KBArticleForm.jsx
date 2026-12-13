@@ -52,15 +52,12 @@ const KBArticleFormBody = ({ article, categories }) => {
 
     setIsPending(true);
 
-    // !!!TODO - update with logged in user
     const formPost = {
       title: formData.title.trim(),
       category: formData.category.trim(),
       tags: splitTags(formData.tags).join(', '),
       summary: formData.summary.trim(),
       ...contentRef.current,
-      updated_by: 'SYSTEM',
-      ...(isNew && { added_by: 'SYSTEM' }),
     };
 
     const result = await kbRequest(isNew ? '' : `/${article.id}`, {

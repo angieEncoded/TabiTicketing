@@ -4,6 +4,7 @@ const Picture = require("../models/Picture")
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewCustomer, validateExistingCustomer, validateNewPicture } = require("../util/validationHelpers")
+const { stampAuditFields } = require('../util/auth');
 const multer  = require('multer')
 const fs = require('fs');
 const path = require("path");
@@ -42,7 +43,7 @@ const upload = multer({ storage:storage, fileFilter:(req, file, cb) => {
 
 
 // Add a new Picture
-router.post('/:recordType/:id', upload.single('picture_file'), validateNewPicture, async (req, res, next)=> {
+router.post('/:recordType/:id', upload.single('picture_file'), stampAuditFields, validateNewPicture, async (req, res, next)=> {
 
     const filename = req.file.filename;
     const data = req.body;
@@ -55,7 +56,7 @@ router.post('/:recordType/:id', upload.single('picture_file'), validateNewPictur
     try {
         if(recordType === 'customer'){ 
 
-            customerPicture = await Picture.create({uuid: uuidv4(), customerId: id, ...data})
+            const customerPicture = await Picture.create({uuid: uuidv4(), customerId: id, ...data})
             return res.json({status: 200, message: "Successfully saved", customerPicture: customerPicture });
         }
 

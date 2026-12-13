@@ -10,7 +10,6 @@ import { getSelectedTicketData } from "../../util/helperFunctions"
 
 const StartTicketTask = () => {
 
-    const loggedInUser = 3;
 
     const [isPending, setIsPending] = useState(false);
     const selectedTicket = useSelector(state => state.sticket.ticket);
@@ -46,14 +45,10 @@ const StartTicketTask = () => {
 
         setIsPending(true); // invoke our spinner
 
-        // !!!TODO - update with logged in user
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM',
             customerId: selectedTicket.customer.id,
-            contactId: selectedTicket.contact.id,
-            userId: loggedInUser
+            contactId: selectedTicket.contact.id, // the server records the logged in user as the technician
         }
 
         try {

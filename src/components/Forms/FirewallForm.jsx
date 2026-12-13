@@ -62,11 +62,8 @@ const FirewallForm = ({recordType, closeComponent}) => {
 
         setIsPending(true); // invoke our spinner
 
-        // !!!TODO - update with logged in user
         const formPost = {
             ...formData,
-            added_by: 'SYSTEM',
-            updated_by: 'SYSTEM'
         }
 
         try {

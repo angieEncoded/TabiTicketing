@@ -20,6 +20,15 @@ const TicketHistory = require("../models/TicketHistory");
 const User = require("../models/User");
 const Project = require("../models/Project");
 
+// The person posting a comment or starting a task is whoever is logged in,
+// never a user id sent by the browser
+const setUserFromSession = (req, res, next) => {
+    if (req.body && typeof req.body === 'object') {
+        req.body.userId = req.user.id;
+    }
+    next();
+};
+
 // /tickets
 
 // Fetch all open tickets
@@ -195,7 +204,7 @@ router.get('/testing/:id', async (req, res, next) => {
 
 
 // Add a new ticket time for a ticket
-router.post("/startTicketTask/:id", validateStartTicketTask, async (req, res, next) => {
+router.post("/startTicketTask/:id", setUserFromSession, validateStartTicketTask, async (req, res, next) => {
 
     const data = req.body;
     const { id } = req.params;
@@ -226,7 +235,8 @@ router.post("/startTicketTask/:id", validateStartTicketTask, async (req, res, ne
 })
 
 // End the ticket time for a ticket
-router.put("/endTicketTask/:id", validateStartTicketTask, async (req, res, next) => {
+// No body to validate: the task is identified by the URL
+router.put("/endTicketTask/:id", async (req, res, next) => {
 
     const { id } = req.params;
     const now = new Date();
@@ -273,7 +283,7 @@ router.put("/endTicketTask/:id", validateStartTicketTask, async (req, res, next)
 })
 
 // Post a new comment
-router.post("/comment/:id", validateTicketComment, async (req, res, next) => {
+router.post("/comment/:id", setUserFromSession, validateTicketComment, async (req, res, next) => {
 
     const data = req.body;
     const { id } = req.params;
