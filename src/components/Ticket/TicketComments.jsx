@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import AddTicketComment from './AddTicketComment.jsx';
-import RichTextDisplay from '../RichText/RichTextDisplay';
+import ClampedRichText from '../RichText/ClampedRichText';
 import { toPlainText } from '../RichText/richText';
 import classes from './comments.module.css';
 
 const FIRST_SHOWN = 3;
 const MORE_EACH_TIME = 5;
-const CLIPPED_HEIGHT = 144; // px, about six lines. Matches .clipped in the CSS
 
 
 const authorName = (comment) =>
@@ -32,20 +31,6 @@ const postedAt = (value) => {
 
 const CommentCard = ({ comment }) => {
 
-  const body = useRef(null);
-  const [isLong, setIsLong] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  // measured rather than guessed, since it depends on how wide the screen is
-  useEffect(() => {
-    const measure = () => setIsLong(body.current.scrollHeight > CLIPPED_HEIGHT);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(body.current);
-    return () => observer.disconnect();
-  }, []);
-
   const name = authorName(comment);
   const initials = comment.user ? `${comment.user.first_name?.[0] ?? ''}${comment.user.last_name?.[0] ?? ''}` : '?';
 
@@ -57,16 +42,7 @@ const CommentCard = ({ comment }) => {
           <strong>{name}</strong>
           <span className="text-muted small" title={new Date(comment.createdAt).toLocaleString('en-US')}>{postedAt(comment.createdAt)}</span>
         </div>
-        <div className={isLong && !isExpanded ? classes.clipped : undefined}>
-          <div ref={body}>
-            <RichTextDisplay value={comment.comment} />
-          </div>
-        </div>
-        {isLong &&
-          <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setIsExpanded(!isExpanded)}>
-            {isExpanded ? 'Show less' : 'Read more'}
-          </button>
-        }
+        <ClampedRichText value={comment.comment} />
       </div>
     </li>
   );

@@ -1,0 +1,6 @@
+/* keep in step with CLIPPED_HEIGHT in ClampedRichText.jsx */
+.clipped {
+  max-height: 144px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 75%, transparent);
+}

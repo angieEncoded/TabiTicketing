@@ -9,8 +9,8 @@ import { useForm } from "react-hook-form"
 import regexPatterns from '../../util/regexPatterns';
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
-import RichTextField from '../RichText/RichTextField';
-import RichTextDisplay from '../RichText/RichTextDisplay';
+import RichTextEditForm from '../RichText/RichTextEditForm';
+import ClampedRichText from '../RichText/ClampedRichText';
 import FieldValue from '../Display/FieldValue';
 
 
@@ -158,29 +158,14 @@ const CustomerBasic = ({ id }) => {
 
 
                     {editingField && editingField === "notes" ?
-                        <div className="row mb-3">
-                            <form onSubmit={handleSubmit(onSubmit)}>
-                                {/* ================= NOTES ====================== */}
-                                <div className="mb-3 row  align-items-center">
-                                    <div className="col-12 col-md-3">
-                                        <label className="form-label">Notes</label>
-                                    </div>
-                                    <div className="col-12 col-md-9">
-                                        <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." defaultValue={selectedCustomer.notes} />
-                                    </div>
-                                </div>
-                                <div className="float-end">
-                                    <Buttontabi type='button' buttonClass={'secondary btn-sm'} title={"Cancel"} onClick={swapToNormalField} />
-                                    <Buttontabi type='submit' buttonClass={'logo btn-sm'} title={!isPending ? "Save Edit" : "Submitting..."} />
-                                </div>
-                            </form>
-                        </div>
+                        <RichTextEditForm name="notes" label="Notes" placeholder="Notes..." value={selectedCustomer.notes}
+                            onSave={onSubmit} onCancel={swapToNormalField} />
                         :
 
                         <div className="row mb-2">
                             <div className="col-2">Notes:</div>
                             <div className="col-8">
-                                <div><RichTextDisplay value={selectedCustomer.notes} emptyText="Not entered" /></div>
+                                <div><ClampedRichText value={selectedCustomer.notes} emptyText="Not entered" /></div>
                             </div>
                             <div className="col-2 ">
                                 <i className="las la-edit icon-hover" onClick={() => swapToEditField("notes")}></i>

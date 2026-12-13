@@ -5,7 +5,7 @@ import Buttontabi from '../Button/Buttontabi';
 import FieldValue from './FieldValue';
 import CopyButton from './CopyButton';
 import RichTextField from '../RichText/RichTextField';
-import RichTextDisplay from '../RichText/RichTextDisplay';
+import ClampedRichText from '../RichText/ClampedRichText';
 import { getSelectedCustomerData, getAllCustomers } from "../../util/helperFunctions";
 
 const optionValue = option => option.abbreviation ?? option.name;
@@ -123,7 +123,7 @@ const EditableField = ({ isEditing, onEdit, copyable, ...formProps }) => {
       <div className="col-lg-4 d-none d-lg-block">{label}</div>
       <div className="col-lg-7">
         {type === 'richtext' ?
-          <RichTextDisplay value={record[name]} emptyText="Not entered" /> :
+          <ClampedRichText value={record[name]} emptyText="Not entered" /> :
           <div>
             <FieldValue value={record[name]} />
             {copyable && <CopyButton value={record[name]} label={label} />}

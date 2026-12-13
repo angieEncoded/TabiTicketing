@@ -6,8 +6,8 @@ import Buttontabi from '../Button/Buttontabi';
 import { useForm } from "react-hook-form"
 import regexPatterns from '../../util/regexPatterns';
 import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData } from "../../util/helperFunctions";
-import RichTextField from '../RichText/RichTextField';
-import RichTextDisplay from '../RichText/RichTextDisplay';
+import RichTextEditForm from '../RichText/RichTextEditForm';
+import ClampedRichText from '../RichText/ClampedRichText';
 import FieldValue from '../Display/FieldValue';
 
 const TicketDetails = () => {
@@ -24,7 +24,6 @@ const TicketDetails = () => {
         register,
         handleSubmit,
         reset,
-        control,
         formState,
         setError,
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
@@ -125,25 +124,32 @@ const TicketDetails = () => {
 
             <h5 className="text-center baskerville-font mb-3">Ticket Details</h5>
 
-            <div className="row mb-3">
-                <div className={"col-2"}><strong>Task time for ticket:</strong></div>
-                <div className={"col-9"}>{Math.floor(selectedTicket.ticket_time / 60)} Hours {selectedTicket.ticket_time % 60} Minutes</div>
-            </div>
-
-            {/* a call with no customer is never billed, so there is nothing to choose */}
-            {selectedTicket.customer &&
-                <div className="row mb-3">
-                    <div className="col-2"><strong>Billing:</strong></div>
-                    <div className="col-9">
-                        <div className="form-check">
-                            <input id="ticket-non-billable" type="checkbox" className="form-check-input"
-                                checked={Boolean(selectedTicket.non_billable)} disabled={isPending}
-                                onChange={e => onSubmit({ non_billable: e.target.checked })} />
-                            <label htmlFor="ticket-non-billable" className="form-check-label">Non-billable (left out of billable hours)</label>
-                        </div>
+            {/* laid out like the two columns below, so the labels and values line up */}
+            <div className="row">
+                <div className="col-12 col-lg-6">
+                    <div className="row mb-3">
+                        <div className={"col-2"}><strong>Task time:</strong></div>
+                        <div className={"col-10"}>{Math.floor(selectedTicket.ticket_time / 60)} Hours {selectedTicket.ticket_time % 60} Minutes</div>
                     </div>
                 </div>
-            }
+
+                {/* a call with no customer is never billed, so there is nothing to choose */}
+                {selectedTicket.customer &&
+                    <div className="col-12 col-lg-6">
+                        <div className="row mb-3">
+                            <div className={"col-2"}><strong>Billing:</strong></div>
+                            <div className={"col-10"}>
+                                <div className="form-check mb-0">
+                                    <input id="ticket-non-billable" type="checkbox" className="form-check-input"
+                                        checked={Boolean(selectedTicket.non_billable)} disabled={isPending}
+                                        onChange={e => onSubmit({ non_billable: e.target.checked })} />
+                                    <label htmlFor="ticket-non-billable" className="form-check-label">Non-billable (left out of billable hours)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
 
             <div className="row mb-2">
                 {/* ================= COLUMN 1 =================== */}
@@ -370,29 +376,12 @@ const TicketDetails = () => {
 
 
             {editingField && editingField === "agenda" ?
-                <div className="row mb-3">
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        {/* ================= TICKET AGENDA ====================== */}
-                        <div className="mb-3 row  align-items-center">
-                            <div className="col-12 col-md-3">
-                                <label className="form-label">Agenda:</label>
-                            </div>
-                            <div className="col-12 col-md-9">
-                                <RichTextField name="agenda" control={control} label="Agenda" placeholder="What needs to be done?" defaultValue={selectedTicket.agenda} />
-                            </div>
-                        </div>
-
-
-                        <div className="float-end">
-                            <Buttontabi type='button' buttonClass={'secondary btn-sm'} title={"Cancel"} onClick={swapToNormalField} />
-                            <Buttontabi type='submit' buttonClass={'logo btn-sm'} title={!isPending ? "Save Edit" : "Submitting..."} />
-                        </div>
-                    </form>
-                </div>
+                <RichTextEditForm name="agenda" label="Agenda" placeholder="What needs to be done?" value={selectedTicket.agenda}
+                    onSave={onSubmit} onCancel={swapToNormalField} />
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Agenda:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.agenda} emptyText="Not entered" /></div>
+                    <div className={"col-9"}><ClampedRichText value={selectedTicket.agenda} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("agenda", selectedTicket.agenda)}></i></div>
                 </div>
 
@@ -401,29 +390,13 @@ const TicketDetails = () => {
 
 
             {editingField && editingField === "customer_solution" ?
-                <div className="row mb-3">
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        {/* ================= CUSTOMER FRIENDLY SOLUTION ====================== */}
-                        <div className="mb-3 row  align-items-center">
-                            <div className="col-12 col-md-3">
-                                <label className="form-label">Customer Friendly Solution:</label>
-                            </div>
-                            <div className="col-12 col-md-9">
-                                <RichTextField name="customer_solution" control={control} label="Customer Friendly Solution" placeholder="Customer Friendly Solution" defaultValue={selectedTicket.customer_solution} />
-                            </div>
-                        </div>
-
-                        <div className="float-end">
-                            <Buttontabi type='button' buttonClass={'secondary btn-sm'} title={"Cancel"} onClick={swapToNormalField} />
-                            <Buttontabi type='submit' buttonClass={'logo btn-sm'} title={!isPending ? "Save Edit" : "Submitting..."} />
-                        </div>
-                    </form>
-                </div>
+                <RichTextEditForm name="customer_solution" label="Customer Friendly Solution" placeholder="Customer Friendly Solution" value={selectedTicket.customer_solution}
+                    onSave={onSubmit} onCancel={swapToNormalField} />
                 :
 
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Customer Solution:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.customer_solution} emptyText="Not entered" /></div>
+                    <div className={"col-9"}><ClampedRichText value={selectedTicket.customer_solution} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("customer_solution", selectedTicket.customer_solution)}></i></div>
                 </div>
 
@@ -434,29 +407,12 @@ const TicketDetails = () => {
 
 
             {editingField && editingField === "technical_solution" ?
-                <div className="row mb-3">
-                    <form onSubmit={handleSubmit(onSubmit)}>
-
-                        {/* ================= TECHNICAL DETAILS ====================== */}
-                        <div className="mb-3 row  align-items-center">
-                            <div className="col-12 col-md-3">
-                                <label className="form-label">Technical Details:</label>
-                            </div>
-                            <div className="col-12 col-md-9">
-                                <RichTextField name="technical_details" control={control} label="Technical Details" placeholder="Technical Details" defaultValue={selectedTicket.technical_details} />
-                            </div>
-                        </div>
-
-                        <div className="float-end">
-                            <Buttontabi type='button' buttonClass={'secondary btn-sm'} title={"Cancel"} onClick={swapToNormalField} />
-                            <Buttontabi type='submit' buttonClass={'logo btn-sm'} title={!isPending ? "Save Edit" : "Submitting..."} />
-                        </div>
-                    </form>
-                </div>
+                <RichTextEditForm name="technical_details" label="Technical Details" placeholder="Technical Details" value={selectedTicket.technical_details}
+                    onSave={onSubmit} onCancel={swapToNormalField} />
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Technical Details:</strong></div>
-                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.technical_details} emptyText="Not entered" /></div>
+                    <div className={"col-9"}><ClampedRichText value={selectedTicket.technical_details} emptyText="Not entered" /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("technical_solution", selectedTicket.technical_details)}></i></div>
                 </div>
 

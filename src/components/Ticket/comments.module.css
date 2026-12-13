@@ -33,10 +33,3 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-
-/* keep in step with CLIPPED_HEIGHT in TicketComments.jsx */
-.clipped {
-  max-height: 144px;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 75%, transparent);
-}
