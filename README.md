@@ -21,10 +21,11 @@ It started as a rewrite of my Python Django capstone project from school.
 1. [How the pieces fit together](#how-the-pieces-fit-together)
 2. [Run it on your own computer (development)](#run-it-on-your-own-computer-development)
 3. [Set up a live server (production)](#set-up-a-live-server-production)
-4. [Updating a live server](#updating-a-live-server)
-5. [Backups](#backups)
-6. [Admin scripts](#admin-scripts)
-7. [Troubleshooting](#troubleshooting)
+4. [Optional: manage the server with Webmin](#optional-manage-the-server-with-webmin)
+5. [Updating a live server](#updating-a-live-server)
+6. [Backups](#backups)
+7. [Admin scripts](#admin-scripts)
+8. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -255,6 +256,8 @@ FLUSH PRIVILEGES;
 EXIT;
 ```
 
+If you pick your own database or user name, change it **everywhere it appears**: the user name in both the `CREATE USER` and `GRANT` lines, and the database name in both the `CREATE DATABASE` and `GRANT` lines. Then use the same names for `DBUSER` and `DBNAME` in step 6. If a name is left over from the example, the user can log in but can't use the database (error 1044).
+
 ### 4. Create an account for the app, and get the code
 
 The app runs as its own `tabi` system user, which has no password and can't log in. If the app is ever compromised, it can only touch its own files.
@@ -359,7 +362,11 @@ Press `Ctrl+C` to stop watching.
 
 ### 8. Turn on the firewall
 
-Allow SSH, so you don't lock yourself out, and allow port 8080 **only from the reverse proxy**:
+The firewall should allow two things: SSH, so you don't lock yourself out, and port 8080 **only from the reverse proxy**.
+
+Ubuntu comes with **ufw**, a simple firewall. Many people prefer **firewalld**, which is the standard on Red Hat-style systems and has zones and "rich rules" for finer control. Either works. **Use one, not both**: they manage the same underlying rules and will fight each other.
+
+#### Option A: ufw (already installed)
 
 ```bash
 sudo ufw allow OpenSSH
@@ -369,6 +376,31 @@ sudo ufw status
 ```
 
 If nginx runs on this same server, allow ports 80 and 443 instead of 8080: `sudo ufw allow "Nginx Full"`. Port 8080 then only needs to be reachable from the server itself, and it already is.
+
+#### Option B: firewalld
+
+Turn off ufw first, then install firewalld and start it at boot:
+
+```bash
+sudo ufw disable
+sudo apt install -y firewalld
+sudo systemctl enable --now firewalld
+```
+
+firewalld starts with the `public` zone, which already allows SSH, so your session stays connected. Make sure SSH is allowed, then add a **rich rule** that lets only the proxy reach port 8080:
+
+```bash
+sudo firewall-cmd --permanent --add-service=ssh
+sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.1.10" port port="8080" protocol="tcp" accept'
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+```
+
+`--list-all` should show `ssh` under services, and your rule under rich rules.
+
+- `--permanent` saves a rule so it survives a reboot, but it only takes effect after `--reload`. Without `--permanent`, a rule works right away but is gone after the next reload or reboot.
+- If nginx runs on this same server, allow web traffic instead of the 8080 rule: `sudo firewall-cmd --permanent --add-service=http --add-service=https`, then `sudo firewall-cmd --reload`.
+- To remove a rule, run the same command with `--remove-` in place of `--add-`, then reload.
 
 ### 9. Create the first admin account
 
@@ -461,6 +493,64 @@ Then open `https://help.example.com` and log in with the account from step 9.
 
 ---
 
+## Optional: manage the server with Webmin
+
+[Webmin](https://webmin.com) is a web page for running a Linux server: services, logs, users, packages, firewall rules and more, without memorizing commands. It's handy alongside the command line, not a replacement for it.
+
+> Webmin has **full control of the server**: anyone who signs in can do anything root can. Only allow it from your own network, never from the internet, and turn on two-factor authentication (step 4).
+
+### 1. Install it
+
+Webmin's own setup script adds their package repository, so `apt upgrade` keeps Webmin updated along with everything else:
+
+```bash
+curl -o webmin-setup-repo.sh https://raw.githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh
+sudo sh webmin-setup-repo.sh
+sudo apt-get install webmin --install-recommends
+```
+
+You can open `webmin-setup-repo.sh` in a text editor and read it before running it. It's good practice with any script from the internet. If these commands ever stop working, the current ones are at <https://webmin.com/download/>.
+
+### 2. Open its port, for your network only
+
+Webmin listens on port **10000**. Allow it only from your local network; change `192.168.1.0/24` to match yours.
+
+With firewalld:
+
+```bash
+sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.1.0/24" port port="10000" protocol="tcp" accept'
+sudo firewall-cmd --reload
+```
+
+With ufw:
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 10000 proto tcp
+```
+
+### 3. Sign in
+
+Browse to `https://192.168.1.20:10000`, using your server's address. Webmin uses a self-signed certificate, so the browser warns that the connection isn't trusted the first time. That's expected on your own network: continue to the site.
+
+Sign in with your own admin account, the one you use with `sudo`. Ubuntu disables the `root` account, so there's no root password to use. Don't use `tabi` either; it can't sign in, by design.
+
+**Getting rid of the certificate warning:** Webmin has its own certificate authority, under **Webmin Configuration → SSL Encryption**. You can use it to sign a certificate for the server, then install the authority's certificate on your computers (or push it to a fleet of them), and browsers will trust Webmin without the warning.
+
+### 4. Turn on two-factor authentication
+
+1. Open the **Webmin Configuration** module and click **Two-Factor Authentication**. Choose **Google Authenticator**, which works with any authenticator app, then click **Save**.
+2. Open the **Webmin Users** module and click the **Two-Factor Authentication** button. Let Webmin generate a secret, then click **Enroll For Two-Factor Authentication**.
+3. Scan the QR code it shows with your authenticator app. From then on, signing in asks for the 6-digit code as well as your password.
+
+### Useful places for TabiTicketing
+
+- **System → Bootup and Shutdown:** find `tabiticketing.service` to start, stop or restart the app.
+- **System → System Logs:** read the app's messages (the same ones `journalctl -u tabiticketing` shows).
+- **Networking → FirewallD** (or **Linux Firewall** for ufw): view and change firewall rules.
+- **System → Software Package Updates:** install Ubuntu updates.
+
+---
+
 ## Updating a live server
 
 ```bash
@@ -541,8 +631,19 @@ Run these from the `backend` folder. On a live server, prefix them with `sudo -u
 **The backend stops with "SESSION_SECRET must be set"**
 `backend/.env` is missing, or `SESSION_SECRET` is empty or shorter than 32 characters. Generate one with the command in development step 5.
 
-**"Access denied for user 'tabi'@'localhost'"**
-`DBUSER` or `DBPASS` in `.env` doesn't match the database user you created. Check for extra spaces.
+**"Access denied for user 'tabi'@'localhost' (using password: YES)"** (error 1045)
+The login itself failed: `DBUSER` or `DBPASS` in `.env` doesn't match the database user you created. Check for typos and extra spaces.
+
+**"Access denied for user 'tabi'@'localhost' to database 'tabiticketing'"** (error 1044)
+The login worked, but that user has no permission on the database. Usually the `GRANT` line named a different user or database than the ones you created. Fix it with `sudo mariadb`:
+
+```sql
+SHOW GRANTS FOR 'tabi'@'localhost';
+GRANT ALL PRIVILEGES ON tabiticketing.* TO 'tabi'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Use your own user and database names. Then run `sudo systemctl restart tabiticketing`.
 
 **"Unknown database"**
 The `DBNAME` in `.env` doesn't match the name you used in `CREATE DATABASE`.
