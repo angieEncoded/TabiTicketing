@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import Button from 'react-bootstrap/Button'
 import Container from 'react-bootstrap/Container'
-import { Link } from "react-router-dom"
+import { Link, NavLink } from "react-router-dom"
 import Nav from 'react-bootstrap/Nav'
 import NavDropdown from 'react-bootstrap/NavDropdown'
 import Navigation from 'react-bootstrap/Navbar'
@@ -71,7 +71,9 @@ const NavBar = () => {
 
                         {/* User Login Controls */}
                         <Nav>
-                            <Link className="nav-link" to="/calendar"><i className="las la-calendar-alt"></i></Link>
+                            <NavLink className={({ isActive }) => `btn btn-sm align-self-center me-md-2 ${isActive ? 'btn-light' : 'btn-outline-light'}`} to="/calendar">
+                                <i className="las la-calendar-alt fs-5 align-middle"></i> Calendar
+                            </NavLink>
                             <NavDropdown title={`Welcome, ${user?.first_name || ''}`} id="collasible-nav-dropdown" align="end">
                                 <Link className="dropdown-item" to="/">Profile</Link>
                                 <Link className="dropdown-item" to="/">Settings</Link>

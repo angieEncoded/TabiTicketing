@@ -1,0 +1,143 @@
+/* equal day columns, so a busy day doesn't squeeze the others */
+.board {
+  table-layout: fixed;
+  min-width: 720px;
+}
+
+.name {
+  width: 9rem;
+}
+
+.today {
+  background-color: rgba(90, 16, 160, 0.06) !important;
+}
+
+.entry {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-left: 4px solid;
+  border-radius: 4px;
+  padding: 0.25rem 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.ONSITE {
+  border-color: var(--tabi-logo);
+  background-color: rgba(90, 16, 160, 0.12);
+}
+
+.REMOTE {
+  border-color: #0d8a9e;
+  background-color: rgba(13, 138, 158, 0.14);
+}
+
+.OFF {
+  border-color: #8a8f94;
+  background-color: rgba(138, 143, 148, 0.18);
+}
+
+.office,
+.add {
+  display: block;
+  width: 100%;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  background: none;
+  color: #8a8f94;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+button.office:hover,
+button.office:focus-visible,
+.add:hover,
+.add:focus-visible {
+  border-color: var(--tabi-logo);
+  color: var(--tabi-logo);
+}
+
+.holiday {
+  background-color: rgba(176, 108, 0, 0.12) !important;
+}
+
+.companyDay {
+  display: block;
+  color: #8a5400;
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* the on-call band */
+.strip > th,
+.strip > td {
+  padding: 0.15rem 0.25rem;
+  font-size: 0.8rem;
+}
+
+.turn {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  background-color: rgba(176, 30, 90, 0.14);
+  color: #8c1747;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.unset {
+  background: none;
+  color: #8a8f94;
+  font-weight: 400;
+}
+
+button.turn:hover,
+button.turn:focus-visible {
+  outline: 1px solid #8c1747;
+}
+
+/* month view */
+.month .day {
+  height: 6.5rem;
+  padding: 0.25rem;
+}
+
+.outside {
+  opacity: 0.45;
+}
+
+.date,
+.more {
+  border: 0;
+  background: none;
+  padding: 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.date:hover,
+.more:hover {
+  color: var(--tabi-logo);
+  text-decoration: underline;
+}
+
+.corner {
+  width: auto;
+  padding: 0 0.4rem;
+}
+
+.chip {
+  padding: 0.05rem 0.3rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

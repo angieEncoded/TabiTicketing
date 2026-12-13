@@ -161,7 +161,7 @@ const articles = [
 
 // ---------------------------------------------------------------- add / remove
 
-const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures'];
+const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures', 'on_site_visits', 'on_call_weeks', 'company_days'];
 
 const checkTables = async () => {
     const existing = (await db.query('SHOW TABLES', { type: QueryTypes.SELECT })).map((row) => Object.values(row)[0].toLowerCase());
@@ -261,6 +261,10 @@ const removeDemoData = async () => {
         const demoTickets = `SELECT id FROM tickets WHERE added_by = ? OR customerId IN (${demoCustomers})`;
         const demoUsers = 'SELECT id FROM users WHERE added_by = ? AND work_email LIKE ?';
         // Children first, so the foreign keys are satisfied
+        await del(`DELETE FROM on_site_visits WHERE added_by = ? OR customerId IN (${demoCustomers}) OR ticketId IN (${demoTickets}) OR userId IN (${demoUsers})`,
+            [MARK, MARK, MARK, MARK, MARK, DEMO_EMAIL]);
+        await del(`DELETE FROM on_call_weeks WHERE added_by = ? OR userId IN (${demoUsers})`, [MARK, MARK, DEMO_EMAIL]);
+        await del('DELETE FROM company_days WHERE added_by = ?', [MARK]);
         await del(`DELETE FROM ticket_comments WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
         await del(`DELETE FROM ticket_times WHERE added_by = ? OR ticketId IN (${demoTickets})`, [MARK, MARK, MARK]);
         for (const table of ['equipment', 'firewalls', 'licenses', 'pictures']) {

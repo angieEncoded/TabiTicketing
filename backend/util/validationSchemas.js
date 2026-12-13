@@ -59,6 +59,46 @@ module.exports.firewallSchema = Joi.object({
 })
 
 
+module.exports.visitSchema = Joi.object({
+    userId: Joi.number().integer().required(),
+    type: Joi.string().valid('ONSITE', 'REMOTE', 'OFF').required(),
+    scheduled_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required(),
+    end_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('', null),
+    start_time: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/).allow('', null),
+    end_time: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/).allow('', null),
+    customerId: Joi.number().integer().allow('', null),
+    contactId: Joi.number().integer().allow('', null),
+    ticketId: Joi.number().integer().allow('', null),
+    reason: Joi.string().max(255).allow('', null),
+    notes: Joi.string().max(60000).allow('', null), // formatted text, stored as JSON
+    added_by: Joi.string(),
+    updated_by: Joi.string().required(),
+})
+
+module.exports.onCallSchema = Joi.object({
+    start_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required(),
+    userId: Joi.number().integer().required().allow('', null),
+    added_by: Joi.string().required(),
+    updated_by: Joi.string().required(),
+})
+
+module.exports.rotationSchema = Joi.object({
+    start_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required(),
+    userIds: Joi.array().items(Joi.number().integer()).min(1).max(52).required(),
+    weeks: Joi.number().integer().min(1).max(104).required(),
+    added_by: Joi.string().required(),
+    updated_by: Joi.string().required(),
+})
+
+module.exports.companyDaySchema = Joi.object({
+    date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required(),
+    type: Joi.string().valid('HOLIDAY', 'EARLY_OUT').required(),
+    name: Joi.string().trim().max(255).required(),
+    leave_time: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/).allow('', null),
+    added_by: Joi.string().required(),
+    updated_by: Joi.string().required(),
+})
+
 module.exports.addressSchema = Joi.object({
     type: Joi.string().required(),
     street1: Joi.string().required(),

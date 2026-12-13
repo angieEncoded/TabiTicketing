@@ -178,7 +178,76 @@ const addBulkData = async ({ insert, lexical, daysAgo, transaction, techIds }) =
         });
     }
 
+    for (const week of demoOnCall(techIds)) {
+        await insert('on_call_weeks', week, transaction);
+    }
+    for (const day of demoCompanyDays()) {
+        await insert('company_days', day, transaction);
+    }
+
+    for (const visit of demoSchedule(techIds, accounts.map(a => a.customerId))) {
+        await insert('on_site_visits', visit, transaction);
+    }
+
     return `${CUSTOMERS} more customers, ${TICKETS} more tickets and ${NON_BILLABLE_CALLS} non-billable calls`;
 };
 
-module.exports = { addBulkData };
+// Visits, remote days and time off for this week and next, for the calendar
+function demoSchedule(techIds, customerIds) {
+    const monday = new Date();
+    monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+    const day = offset => {
+        const d = new Date(monday);
+        d.setDate(d.getDate() + offset);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    };
+    const slots = [['09:00', '12:00'], ['13:00', '15:00'], ['10:00', '11:30'], [null, null]];
+    const reasons = ['Network check', 'Printer setup', 'New workstation install', 'Server maintenance', 'Wi-Fi survey'];
+    const visits = [];
+    let n = 0;
+    for (const week of [0, 7]) {
+        for (const [person, userId] of techIds.entries()) {
+            for (let weekday = 0; weekday < 5; weekday++) {
+                n++;
+                if ((person + weekday + week) % 3 === 1) continue; // in the office
+                const [start_time, end_time] = slots[n % slots.length];
+                const type = n % 7 === 0 ? 'REMOTE' : n % 11 === 0 ? 'OFF' : 'ONSITE';
+                visits.push({
+                    userId, type, scheduled_date: day(week + weekday),
+                    start_time: type === 'OFF' ? null : start_time, end_time: type === 'OFF' ? null : end_time,
+                    customerId: type === 'ONSITE' ? customerIds[(n * 7) % customerIds.length] : null,
+                    reason: type === 'ONSITE' ? reasons[n % reasons.length] : type === 'OFF' ? 'Vacation' : 'Working from home',
+                });
+            }
+        }
+    }
+    return visits;
+}
+
+// The technicians take turns: last week and the seven after it
+function demoOnCall(techIds) {
+    const friday = new Date();
+    friday.setDate(friday.getDate() - (friday.getDay() + 2) % 7 - 7);
+    return Array.from({ length: 9 }, (_, week) => {
+        const d = new Date(friday);
+        d.setDate(d.getDate() + week * 7);
+        return { start_date: dayString(d), userId: techIds[week % techIds.length] };
+    });
+}
+
+// The holidays and early outs still to come around the new year
+function demoCompanyDays() {
+    const year = new Date().getFullYear();
+    return [
+        { date: `${year}-12-24`, type: 'EARLY_OUT', name: 'Christmas Eve', leave_time: '12:00' },
+        { date: `${year}-12-25`, type: 'HOLIDAY', name: 'Christmas Day', leave_time: null },
+        { date: `${year}-12-31`, type: 'EARLY_OUT', name: "New Year's Eve", leave_time: '15:00' },
+        { date: `${year + 1}-01-01`, type: 'HOLIDAY', name: "New Year's Day", leave_time: null },
+    ];
+}
+
+function dayString(d) {
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+
+module.exports = { addBulkData, demoSchedule, demoOnCall, demoCompanyDays };

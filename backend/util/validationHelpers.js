@@ -1,5 +1,6 @@
 const { customerSchema, 
     addressSchema,
+    visitSchema, onCallSchema, rotationSchema, companyDaySchema,
     quickTicketSchema, 
     equipmentSchema, 
     contactSchema, 
@@ -87,6 +88,16 @@ module.exports.validateNewEquipment = (req, res, next) => {
 
 module.exports.validateFirewallPut = (req, res, next) => {
     const { error } = firewallPutSchema.validate(req.body);
+    if (error) {
+        const message = error.details.map((element) => element.message).join(",");
+        return res.json({status: 400, message: message })
+    } else {
+        next();
+    }
+}
+
+module.exports.validateVisit = (req, res, next) => {
+    const { error } = visitSchema.validate(req.body);
     if (error) {
         const message = error.details.map((element) => element.message).join(",");
         return res.json({status: 400, message: message })
@@ -242,4 +253,28 @@ module.exports.validateKnowledgeArticlePut = (req, res, next) => {
     } else {
         next();
     }
+}
+
+module.exports.validateOnCall = (req, res, next) => {
+    const { error } = onCallSchema.validate(req.body);
+    if (error) {
+        return res.json({ status: 400, message: error.details.map(d => d.message).join(",") })
+    }
+    next();
+}
+
+module.exports.validateCompanyDay = (req, res, next) => {
+    const { error } = companyDaySchema.validate(req.body);
+    if (error) {
+        return res.json({ status: 400, message: error.details.map(d => d.message).join(",") })
+    }
+    next();
+}
+
+module.exports.validateRotation = (req, res, next) => {
+    const { error } = rotationSchema.validate(req.body);
+    if (error) {
+        return res.json({ status: 400, message: error.details.map(d => d.message).join(",") })
+    }
+    next();
 }

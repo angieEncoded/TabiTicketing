@@ -4,6 +4,7 @@
     "addressAPI":  "/api/addresses",
     "equipmentAPI": "/api/equipment",
     "firewallAPI": "/api/firewalls",
+    "scheduleAPI": "/api/schedule",
     "contactAPI": "/api/contacts",
     "licenseAPI": "/api/licenses",
     "pictureAPI": "/api/pictures",

@@ -12,6 +12,7 @@ import OpenTicketTasks from './OpenTicketTasks.jsx'
 import TicketHistory from './TicketHistory.jsx'
 import Buttontabi from '../Button/Buttontabi.jsx'
 import TicketContactInfo from './TicketContactInfo.jsx'
+import TicketVisits from '../Schedule/TicketVisits.jsx'
 
 const TicketDisplay = ({ id }) => {
 
@@ -62,6 +63,7 @@ const TicketDisplay = ({ id }) => {
                     <hr />
 
                     <TicketContactInfo />
+                    <TicketVisits key={selectedTicket.id} />
                     <OpenTicketTasks />
                     <TicketDetails />
                     <TicketComments />

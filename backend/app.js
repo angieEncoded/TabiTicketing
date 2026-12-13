@@ -34,9 +34,15 @@ const Address = require('./models/Address');
 const Picture = require('./models/Picture');
 const Project = require('./models/Project');
 const OnSiteVisit = require("./models/OnSiteVisit");
+const OnCallWeek = require("./models/OnCallWeek");
+require("./models/CompanyDay");
 const KnowledgeArticle = require("./models/KnowledgeArticle");
 const ApiKey = require("./models/ApiKey");
 
+
+// Each on-call week is one person's
+OnCallWeek.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
+User.hasMany(OnCallWeek);
 
 // A contact belongs to a customer
 Contact.belongsTo(Customer, { constraints: true, onDelete: 'NO ACTION' }); // A single contact belongs to a single customer
@@ -152,6 +158,7 @@ const addressRoutes = require('./routes/addresses');
 const contactRoutes = require('./routes/contacts');
 const equipmentRoutes = require('./routes/equipment');
 const firewallRoutes = require('./routes/firewalls');
+const scheduleRoutes = require('./routes/schedule');
 const licenseRoutes = require('./routes/licenses');
 const pictureRoutes = require('./routes/pictures');
 const ticketRoutes = require('./routes/tickets');
@@ -274,6 +281,7 @@ api.use('/addresses', addressRoutes);
 api.use('/contacts', contactRoutes);
 api.use('/equipment', equipmentRoutes);
 api.use('/firewalls', firewallRoutes);
+api.use('/schedule', scheduleRoutes);
 api.use('/licenses', licenseRoutes);
 api.use('/pictures', pictureRoutes);
 api.use('/tickets', ticketRoutes);

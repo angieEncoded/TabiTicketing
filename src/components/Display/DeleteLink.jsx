@@ -38,7 +38,8 @@ const DeleteLink = ({ url, what, detail, note, label = 'Delete', customerId, onD
       toast.success(`Deleted ${fullName}.`);
       onDeleted?.();
 
-      // refresh the background customer and customer table
+      // refresh the background customer and customer table, when it belongs to one
+      if (!customerId) return;
       const custResults = await getSelectedCustomerData(customerId, dispatch);
       if (custResults.status !== 200) { toast.error(`${custResults.status} - ${custResults.message}`) }
       const tableResults = await getAllCustomers(dispatch);
