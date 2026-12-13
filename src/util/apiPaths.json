@@ -13,6 +13,7 @@
     "ticketAPI": "/api/tickets",
     "uploadsAPI": "/api/uploads",
     "usersAPI": "/api/users",
+    "vendorAPI": "/api/vendors",
     "projectsAPI": "/api/projects",
     "verificationsAPI": "/api/verifications",
     "reportsAPI": "/api/reports",

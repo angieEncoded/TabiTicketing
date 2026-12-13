@@ -258,3 +258,34 @@ module.exports.ticketCommentSchema = Joi.object({
     added_by: Joi.string().required(),
     updated_by: Joi.string().required(),
 })
+
+// Vendors, the people who work there, and which customers use them
+const optionalText = (max = 255) => Joi.string().trim().max(max).allow('', null);
+const stamps = { added_by: Joi.string(), updated_by: Joi.string().required() };
+
+module.exports.vendorSchema = Joi.object({
+    name: Joi.string().trim().max(255).required(),
+    services: optionalText(),
+    support_phone: optionalText(),
+    support_email: optionalText(),
+    website: optionalText(),
+    notes: Joi.string().max(500000).allow('', null),
+    ...stamps,
+})
+
+module.exports.vendorContactSchema = Joi.object({
+    name: Joi.string().trim().max(255).required(),
+    job_title: optionalText(),
+    work_phone: optionalText(),
+    extension: optionalText(),
+    cell_phone: optionalText(),
+    email: optionalText(),
+    ...stamps,
+})
+
+module.exports.customerVendorSchema = Joi.object({
+    customerId: Joi.number().integer(),
+    account_number: optionalText(),
+    notes: optionalText(1000),
+    ...stamps,
+})

@@ -38,6 +38,9 @@ const OnCallWeek = require("./models/OnCallWeek");
 require("./models/CompanyDay");
 const KnowledgeArticle = require("./models/KnowledgeArticle");
 const ApiKey = require("./models/ApiKey");
+const Vendor = require("./models/Vendor");
+const VendorContact = require("./models/VendorContact");
+const CustomerVendor = require("./models/CustomerVendor");
 
 
 // Each on-call week is one person's
@@ -151,6 +154,14 @@ User.hasMany(KnowledgeArticle);
 ApiKey.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
 User.hasMany(ApiKey);
 
+// People work at a vendor, and customers are linked to vendors many to many
+VendorContact.belongsTo(Vendor, {constraints: true, onDelete: 'NO ACTION'});
+Vendor.hasMany(VendorContact);
+CustomerVendor.belongsTo(Customer, {constraints: true, onDelete: 'NO ACTION'});
+CustomerVendor.belongsTo(Vendor, {constraints: true, onDelete: 'NO ACTION'});
+Customer.hasMany(CustomerVendor);
+Vendor.hasMany(CustomerVendor);
+
 // routes
 //============================================================
 const customerRoutes = require('./routes/customers');
@@ -168,6 +179,7 @@ const reportsRoutes = require("./routes/reports");
 const knowledgeBaseRoutes = require("./routes/knowledgeBase");
 const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
+const vendorRoutes = require("./routes/vendors");
 const { requireAuth, stampAuditFields } = require('./util/auth');
 
 // basics
@@ -291,6 +303,7 @@ api.use("/projects", projectsRoutes);
 api.use("/reports", reportsRoutes);
 api.use("/knowledge-base", knowledgeBaseRoutes);
 api.use("/deleted", deletedRoutes);
+api.use("/vendors", vendorRoutes);
 
 // Unknown API routes get a JSON 404 rather than falling through to the React app
 api.use((req, res) => res.status(404).json({ status: 404, message: "Not found" }));

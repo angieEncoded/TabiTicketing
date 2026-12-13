@@ -13,6 +13,7 @@ import ContactCards from './ContactCards';
 import EquipmentCards from './EquipmentCards';
 import LicenseCards from './LicenseCards';
 import AddressList from './AddressList';
+import CustomerVendors from './CustomerVendors';
 import FirewallDetails from '../Firewall/FirewallDetails';
 import CustomerAllTickets from '../Tables/CustomerAllTickets';
 import DeleteLink from '../Display/DeleteLink';
@@ -87,7 +88,7 @@ const ModalNavigationWrapper = ({ id }) => {
 
                     <Tab eventKey="home" title="Home">
                         <CustomerButtons openNewTab={openNewTab} recordType={"customer"} onViewTickets={() => setKey("tickets")} />
-                        <CustomerDisplay handleRowClick={handleRowClick} custId={id} onShowFirewalls={() => setKey("firewall")}/>
+                        <CustomerDisplay active={key === "home"} handleRowClick={handleRowClick} custId={id} onShowFirewalls={() => setKey("firewall")}/>
                     </Tab>
 
                     <Tab eventKey="tickets" title="Tickets">
@@ -113,6 +114,10 @@ const ModalNavigationWrapper = ({ id }) => {
                     <Tab eventKey="license" title="Licenses">
                         <LicenseCards />
                     </Tab>
+                    <Tab eventKey="vendor" title="Vendors">
+                        <CustomerVendors active={key === "vendor"} />
+                    </Tab>
+
                     <Tab eventKey="picture" title="Pictures">
                         <PicturesCarousel canDelete />
                     </Tab>

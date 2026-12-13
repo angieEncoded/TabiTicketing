@@ -8,8 +8,9 @@ import PicturesCarousel from './PicturesCarousel.jsx'
 import CustomerTicketTable from '../Tables/CustomerTicketTable.jsx'
 import FirewallDisplay from './FirewallDisplay.jsx'
 import Servers from './Servers.jsx'
+import CustomerVendors from './CustomerVendors.jsx'
 
-const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls}) => {
+const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls, active}) => {
 
 
   return (
@@ -24,6 +25,7 @@ const CustomerDisplay = ({handleRowClick, custId, onShowFirewalls}) => {
       <CustomerTicketTable handleRowClick={handleRowClick}/>
       <EquipmentTable/>
       <LicenseTable/>
+      <CustomerVendors active={active} />
       <PicturesCarousel/>
     </>
   )

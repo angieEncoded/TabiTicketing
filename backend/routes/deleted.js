@@ -13,6 +13,9 @@ const Picture = require("../models/Picture");
 const KnowledgeArticle = require("../models/KnowledgeArticle");
 const OnSiteVisit = require("../models/OnSiteVisit");
 const CompanyDay = require("../models/CompanyDay");
+const Vendor = require("../models/Vendor");
+const VendorContact = require("../models/VendorContact");
+const CustomerVendor = require("../models/CustomerVendor");
 const { auditName } = require('../util/auth');
 const { SCHEDULERS } = require('../util/scheduling');
 
@@ -23,6 +26,9 @@ const { SCHEDULERS } = require('../util/scheduling');
 
 const customer = { model: Customer, attributes: ['id', 'customer_name'], paranoid: false };
 const words = (...parts) => parts.filter(Boolean).join(' ');
+const vendor = { model: Vendor, attributes: ['id', 'name'], paranoid: false };
+// something belonging to a deleted vendor can't come back ahead of it
+const vendorGone = async record => !await Vendor.findByPk(record.vendorId) && 'Its vendor is deleted. Restore the vendor first.';
 // whoever deleted a record is the last one who changed it
 const mayRestore = (user, record) => SCHEDULERS.includes(user.role) || record.updated_by === auditName(user);
 
@@ -39,6 +45,18 @@ const KINDS = {
         name: 'Calendar entry', model: OnSiteVisit,
         include: [customer, { model: User, attributes: ['id', 'first_name', 'last_name'], paranoid: false }],
         label: r => [words(r.user?.first_name, r.user?.last_name), r.scheduled_date, r.reason].filter(Boolean).join(' · '),
+    },
+    vendor: { name: 'Vendor', model: Vendor, include: [], label: r => r.name },
+    vendorContact: {
+        name: 'Vendor contact', model: VendorContact, include: [vendor],
+        label: r => [r.name, r.vendor?.name].filter(Boolean).join(' · '),
+        conflict: vendorGone,
+    },
+    vendorLink: {
+        name: 'Vendor link', model: CustomerVendor, include: [customer, vendor],
+        label: r => r.vendor?.name ?? 'Vendor',
+        conflict: async r => await vendorGone(r) || await CustomerVendor.findOne({ where: { vendorId: r.vendorId, customerId: r.customerId } })
+            && 'That customer has been linked to this vendor again. Remove that link first.',
     },
     companyDay: {
         name: 'Holiday or early out', model: CompanyDay, include: [],
