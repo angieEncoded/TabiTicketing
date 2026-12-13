@@ -13,6 +13,7 @@ import { toast } from 'react-toastify'
 import { authenticationActions } from '../store/AuthenticationSlice'
 import { logout } from '../util/authApi'
 import ChangePasswordModal from '../components/Authentication/ChangePasswordModal'
+import QuickTicket from '../components/Ticket/QuickTicket'
 
 const NavBar = () => {
 
@@ -64,6 +65,7 @@ const NavBar = () => {
                             <Link className="nav-link" to="/open-tasks">Open Tasks</Link>
                             <Link className="nav-link" to="/customers">Customers</Link>
                             <Link className="nav-link" to="/vendors">Vendor Info</Link>
+                            <QuickTicket />
                         </Nav>
                         
 

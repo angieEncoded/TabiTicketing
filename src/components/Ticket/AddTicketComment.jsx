@@ -1,12 +1,12 @@
 import React from 'react';
 import { useForm } from "react-hook-form";
 import Buttontabi from "../Button/Buttontabi";
-import { useState, useEffect } from 'react';
-import regexPatterns from "../../util/regexPatterns";
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import urls from "../../util/apiPaths.json";
 import { getSelectedTicketData } from "../../util/helperFunctions"
+import RichTextField from '../RichText/RichTextField';
 
 const AddTicketComment = () => {
 
@@ -23,23 +23,16 @@ const AddTicketComment = () => {
     register,
     handleSubmit,
     reset,
-    clearErrors,
-    formState,
+    control,
     formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
   } = useForm({
     mode: 'onChange',
+    defaultValues: { comment: '' },
   })
 
   const cancelTask = () => {
     reset();
   }
-
-
-  useEffect(() => {
-    if (isSubmitSuccessful) {
-      reset();
-    }
-  }, [formState, reset])
 
 
   const onSubmit = async (formData) => {
@@ -81,6 +74,7 @@ const AddTicketComment = () => {
 
       if (serverResponse.status == "200") {
         toast.success(`Successfully added your comment.`);
+        reset();
 
         // Refresh the ticket we are looking at
         const selectedTicketResults = await getSelectedTicketData(selectedTicket.id, dispatch);
@@ -107,16 +101,9 @@ const AddTicketComment = () => {
      <form onSubmit={handleSubmit(onSubmit)}>
       
             {/* ================= COMMENT ====================== */}
-            <label className="form-label">Post Comment</label>
-            <textarea {...register('comment', {
-              required: true,
-              pattern: regexPatterns.alphaNumeric,
-            })}
-              className={errors.comment && dirtyFields.comment ? 'form-control is-invalid mb-3' : 'form-control mb-3'}
-              placeholder={"Comment text"}
-              rows="5"
-            >
-            </textarea>
+            <div className="mb-3">
+              <RichTextField name="comment" control={control} rules={{ required: true }} label="Post Comment" placeholder="Comment text" />
+            </div>
             <Buttontabi type='submit' buttonClass={'logo mb-3'} title={!isPending ? "Post Comment" : "Submitting..."} disabled={!isValid} />
           </form>
     </>

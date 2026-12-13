@@ -11,6 +11,7 @@ import { selectedCustomerActions } from "../../store/SelectedCustomerSlice.js";
 import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
 import useUploadLimit, { uploadHttpErrorMessage } from "../../hooks/useUploadLimit.js";
+import RichTextField from '../RichText/RichTextField';
 
 const PictureForm = ({ recordType, closeComponent }) => {
 
@@ -23,6 +24,7 @@ const PictureForm = ({ recordType, closeComponent }) => {
     const {
         register,
         handleSubmit,
+        control,
         reset,
         clearErrors,
         formState,
@@ -133,7 +135,7 @@ const PictureForm = ({ recordType, closeComponent }) => {
                             <label className="form-label">Notes</label>
                         </div>
                         <div className="col-12 col-md-9">
-                            <textarea {...register('notes', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'} rows="3" placeholder={"Notes..."}></textarea>
+                            <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." />
                         </div>
                     </div>
 

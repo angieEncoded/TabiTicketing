@@ -22,7 +22,7 @@ const Equipment = db.define('equipment', {
     primary_dns: {type: Sequelize.STRING, allowNull: true},
     secondary_dns: {type: Sequelize.STRING, allowNull: true},
     tertiary_dns: {type: Sequelize.STRING, allowNull: true},
-    notes: {type: Sequelize.TEXT, allowNull: true},
+    notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},

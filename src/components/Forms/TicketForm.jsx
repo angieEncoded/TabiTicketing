@@ -15,6 +15,7 @@ import { getTechnicianData, getSelectedCustomerData } from "../../util/helperFun
 import Loading from '../LoadingScreens/Loading.jsx'
 import {tabActions} from "../../store/TabDisplaySlice.js";
 import urls from "../../util/apiPaths.json";
+import RichTextField from '../RichText/RichTextField';
 
 const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
 
@@ -37,6 +38,7 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
         handleSubmit,
         reset,
         clearErrors,
+        control,
         formState,
         setError,
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
@@ -192,12 +194,7 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                                 <label className="form-label">Agenda:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('agenda', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.agenda && dirtyFields.agenda ? 'form-control is-invalid' : 'form-control'}
-                                    placeholder={"What needs to be done?"}></textarea>
+                                <RichTextField name="agenda" control={control} label="Agenda" placeholder="What needs to be done?" />
                             </div>
                         </div>
 
@@ -302,12 +299,7 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                                 <label className="form-label">Technical Details:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('technical_details', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.technical_details && dirtyFields.technical_details ? 'form-control is-invalid' : 'form-control'}
-                                    placeholder={"Technical Details"}></textarea>
+                                <RichTextField name="technical_details" control={control} label="Technical Details" placeholder="Technical Details" />
                             </div>
                         </div>
 
@@ -317,12 +309,7 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                                 <label className="form-label">Customer Friendly Solution:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('customer_solution', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.customer_solution && dirtyFields.customer_solution ? 'form-control is-invalid' : 'form-control'}
-                                    placeholder={"Customer Friendly Solution"}></textarea>
+                                <RichTextField name="customer_solution" control={control} label="Customer Friendly Solution" placeholder="Customer Friendly Solution" />
                             </div>
                         </div>
 
@@ -332,13 +319,7 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                             <label className="form-label">Additional Notes</label>
                             </div>
                             <div className="col-12 col-md-9">
-                            <textarea {...register('notes', {
-                                required: false,
-                                pattern: regexPatterns.alphaNumeric
-                            })}
-                                className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'}
-                                rows="3"
-                                placeholder={"Notes..."}></textarea>
+                            <RichTextField name="notes" control={control} label="Additional Notes" placeholder="Notes..." />
                             </div>
                         </div>
 

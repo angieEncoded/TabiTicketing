@@ -9,6 +9,8 @@ import { useForm } from "react-hook-form"
 import regexPatterns from '../../util/regexPatterns';
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
+import RichTextField from '../RichText/RichTextField';
+import RichTextDisplay from '../RichText/RichTextDisplay';
 
 
 const CustomerBasic = ({ id }) => {
@@ -36,6 +38,7 @@ const CustomerBasic = ({ id }) => {
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
     } = useForm({
         mode: 'onChange',
+        shouldUnregister: true,
     })
 
     const swapToEditField = (field) => {
@@ -162,13 +165,7 @@ const CustomerBasic = ({ id }) => {
                                         <label className="form-label">Notes</label>
                                     </div>
                                     <div className="col-12 col-md-9">
-                                        <textarea {...register('notes', {
-                                            required: false,
-                                            pattern: regexPatterns.alphaNumeric
-                                        })}
-                                            className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'}
-                                            placeholder={"notes"}
-                                            defaultValue={selectedCustomer.notes}></textarea>
+                                        <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." defaultValue={selectedCustomer.notes} />
                                     </div>
                                 </div>
                                 <div className="float-end">
@@ -182,7 +179,7 @@ const CustomerBasic = ({ id }) => {
                         <div className="row mb-2">
                             <div className="col-2">Notes:</div>
                             <div className="col-8">
-                                <div>{selectedCustomer.notes}</div>
+                                <div><RichTextDisplay value={selectedCustomer.notes} /></div>
                             </div>
                             <div className="col-2 ">
                                 <i className="las la-edit icon-hover" onClick={() => swapToEditField("notes")}></i>

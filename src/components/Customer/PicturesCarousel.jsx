@@ -6,6 +6,7 @@ import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
 import Carousel from 'react-bootstrap/Carousel';
 import CarouselImage from './CarouselImage.jsx';
 import urls from "../../util/apiPaths.json";
+import RichTextDisplay from '../RichText/RichTextDisplay';
 
 const PicturesCarousel = ({recordType, id}) => {
 
@@ -52,7 +53,7 @@ const PicturesCarousel = ({recordType, id}) => {
                                     <CarouselImage url={pictureUrl(picture)}/>
                                     <Carousel.Caption>
                                       <h3>{picture.title}</h3>
-                                      <p>{picture.notes}</p>
+                                      <RichTextDisplay value={picture.notes} />
                                     </Carousel.Caption>
                                 </div>
                               </Carousel.Item>

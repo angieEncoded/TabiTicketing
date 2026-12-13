@@ -6,11 +6,10 @@ import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
 import { getSelectedTicketData } from "../../util/helperFunctions.js"
 import TicketDetails from './TicketDetails.jsx'
 import TicketTimes from './TicketTimes.jsx'
-import TicketCommentsTable from './TicketCommentsTable.jsx'
+import TicketComments from './TicketComments.jsx'
 import StartTicketTask from './StartTicketTask.jsx'
 import OpenTicketTasks from './OpenTicketTasks.jsx'
 import TicketHistory from './TicketHistory.jsx'
-import AddTicketComment from "./AddTicketComment.jsx"
 import Buttontabi from '../Button/Buttontabi.jsx'
 import TicketContactInfo from './TicketContactInfo.jsx'
 
@@ -57,7 +56,7 @@ const TicketDisplay = ({ id, closeTab, calledFrom }) => {
                 <span>
 
                     {calledFrom && calledFrom === "customer" && <span className={'float-end tabi-hover'}  onClick={() => closeTab()}>Close<i className="las la-window-close"></i></span>}
-                    <h4 className="text-center baskerville-font mb-3">{selectedTicket.customer?.customer_name} - {selectedTicket.title}</h4>
+                    <h4 className="text-center baskerville-font mb-3">{selectedTicket.customer?.customer_name || 'Non-billable call'} - {selectedTicket.title}</h4>
 
                 </span>
 
@@ -66,21 +65,12 @@ const TicketDisplay = ({ id, closeTab, calledFrom }) => {
                     <TicketContactInfo />
                     <OpenTicketTasks />
                     <TicketDetails />
-                    <TicketCommentsTable />
+                    <TicketComments />
 
                     <h5 className="text-center noticaText">Ticket Actions</h5>
                     <hr></hr>
 
-                    <div className="row">
-
-                        <div className="col-12 col-md-6">
-                            <StartTicketTask />
-                        </div>
-
-                        <div className="col-12 col-md-6">
-                            <AddTicketComment />
-                        </div>
-                    </div>
+                    <StartTicketTask />
 
                     {/* <TicketTimes /> */}
                     {/* <TicketHistory /> */}

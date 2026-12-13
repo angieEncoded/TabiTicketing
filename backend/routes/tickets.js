@@ -11,8 +11,10 @@ const { validateNewCustomer,
     validateNewTicket,
     validateStartTicketTask,
     validateTicketComment,
-    validateTicketPut
+    validateTicketPut,
+    validateQuickTicket
 } = require("../util/validationHelpers")
+const db = require("../util/database");
 const { Op, where } = require('sequelize');
 const TicketComment = require("../models/TicketComment");
 const TicketTime = require("../models/TicketTime");
@@ -81,6 +83,28 @@ router.get("/tasks", async (req, res, next) => {
 
 
 
+// Every non-billable call, open or closed. A ticket with no customer is one, so closing
+// it (which replaces the NONBILLABLE status) doesn't lose track of it.
+// This has to come before GET /:id.
+router.get("/nonbillable", async (req, res, next) => {
+
+    try {
+
+        const tickets = await Ticket.findAll({
+            where: { customerId: null },
+            include: [{ model: User, attributes: ['id', 'first_name', 'last_name'] }],
+            order: [['createdAt', 'DESC']],
+        });
+
+        return res.json({ status: 200, message: "Successfully fetched", tickets });
+
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+})
+
+
 // Fetch single ticket
 router.get("/:id", async (req, res, next) => {
     const { id } = req.params;
@@ -101,6 +125,56 @@ router.get("/:id", async (req, res, next) => {
         else {
             return res.json({ status: 400, message: "Record does not exist" })
         }
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+})
+
+
+// Open a ticket and start the clock on it in one go, for phone calls.
+// A non-billable call is from someone who isn't a customer, so no customer is attached.
+router.post("/quick", validateQuickTicket, async (req, res, next) => {
+
+    const { title, nonBillable, customerId, added_by, updated_by } = req.body;
+
+    try {
+
+        if (!nonBillable && !(await Customer.findByPk(customerId))) {
+            return res.json({ status: 400, message: "That customer does not exist" });
+        }
+
+        // both or neither: never leave a ticket behind with no running task
+        const ticket = await db.transaction(async (transaction) => {
+            const created = await Ticket.create({
+                uuid: uuidv4(),
+                title: title.trim(),
+                customerId: nonBillable ? null : customerId,
+                userId: req.user.id,
+                status: nonBillable ? 'NONBILLABLE' : 'OPEN',
+                priority: 'NORMAL',
+                ticket_type: 'REMOTE',
+                ticket_time: 0,
+                added_by,
+                updated_by,
+            }, { transaction });
+
+            await TicketTime.create({
+                uuid: uuidv4(),
+                task_name: title.trim(),
+                start_time: new Date(),
+                status: 'OPEN',
+                ticketId: created.id,
+                userId: req.user.id,
+                added_by,
+                updated_by,
+            }, { transaction });
+
+            return created;
+        });
+
+        return res.json({ status: 200, message: "Ticket opened and clock started", ticket });
+
     } catch (error) {
         return res.json({ status: 500, message: error.message })
     }

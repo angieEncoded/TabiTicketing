@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
 import { MIN_PASSWORD_LENGTH } from "../../util/authApi";
+import RichTextField from '../RichText/RichTextField';
 
 const UserForm = () => {
 
@@ -337,13 +338,7 @@ const UserForm = () => {
                   <label className="form-label">Notes</label>
                 </div>
                 <div className="col-12 col-md-9">
-                  <textarea {...register('notes', {
-                    required: false,
-                    pattern: regexPatterns.alphaNumeric
-                  })}
-                    className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'}
-                    rows="3"
-                    placeholder={"Notes..."}></textarea>
+                  <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." />
                 </div>
               </div>
 

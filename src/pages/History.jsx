@@ -1,8 +1,8 @@
-import React from 'react'
+import NonBillableCallsTable from '../components/Tables/NonBillableCallsTable.jsx'
 
 const History = () => {
   return (
-    <div>History</div>
+    <NonBillableCallsTable />
   )
 }
 

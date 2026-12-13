@@ -184,8 +184,17 @@ module.exports.ticketSchema = Joi.object({
 module.exports.startTicketTaskSchema = Joi.object({
     task_name: Joi.string().required(),
     contactId: Joi.number().allow(null),
-    customerId: Joi.number().required(),
+    customerId: Joi.number().allow(null),
     userId: Joi.number().required(),
+    added_by: Joi.string().required(),
+    updated_by: Joi.string().required(),
+})
+
+// A quick ticket belongs to a customer, unless it is a non-billable call
+module.exports.quickTicketSchema = Joi.object({
+    title: Joi.string().trim().max(255).required(),
+    nonBillable: Joi.boolean().required(),
+    customerId: Joi.when('nonBillable', { is: true, then: Joi.valid(null), otherwise: Joi.number().required() }),
     added_by: Joi.string().required(),
     updated_by: Joi.string().required(),
 })

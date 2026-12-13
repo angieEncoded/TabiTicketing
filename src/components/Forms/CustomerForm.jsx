@@ -8,6 +8,7 @@ import LargeModal from '../Modal/LargeModal';
 import urls from "../../util/apiPaths.json";
 import ModalNavigationWrapper from "../Customer/ModalNavigationWrapper.jsx";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
+import RichTextField from '../RichText/RichTextField';
 
 const CustomerForm = () => {
 
@@ -160,7 +161,7 @@ const CustomerForm = () => {
                                     <label className="form-label">Notes</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <textarea {...register('notes', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'} rows="3" placeholder={"Notes..."}></textarea>
+                                    <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." />
                                     {/* {errors.notes  <span className="text-danger">This field is required</span>} */}
                                 </div>
                             </div>

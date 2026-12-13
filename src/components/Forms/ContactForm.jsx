@@ -11,6 +11,7 @@ import { selectedCustomerActions } from "../../store/SelectedCustomerSlice.js";
 import { getAllCustomers, getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
 import PhoneInput from 'react-phone-number-input/react-hook-form-input';
+import RichTextField from '../RichText/RichTextField';
 
 const salutations = [
     "",
@@ -255,7 +256,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">Notes</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <textarea {...register('notes', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'} rows="3" placeholder={"Notes..."}></textarea>
+                                    <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." />
                                 </div>
                             </div>
                         </div>

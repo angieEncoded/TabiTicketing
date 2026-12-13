@@ -6,6 +6,8 @@ import Buttontabi from '../Button/Buttontabi';
 import { useForm } from "react-hook-form"
 import regexPatterns from '../../util/regexPatterns';
 import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData } from "../../util/helperFunctions";
+import RichTextField from '../RichText/RichTextField';
+import RichTextDisplay from '../RichText/RichTextDisplay';
 
 const TicketDetails = () => {
 
@@ -21,12 +23,13 @@ const TicketDetails = () => {
         register,
         handleSubmit,
         reset,
-        clearErrors,
+        control,
         formState,
         setError,
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
     } = useForm({
         mode: 'onChange',
+        shouldUnregister: true,
     })
 
 
@@ -50,7 +53,8 @@ const TicketDetails = () => {
 
         // Guardrails before even asking the server, check on the server as well
         if (formData.status && formData.status === "CLOSED") {
-            if (selectedTicket.customer_solution === '') {
+            // (a non-billable call has no customer to write a solution for)
+            if (selectedTicket.customer && !selectedTicket.customer_solution) {
                 setIsPending(false)
                 swapToNormalField();
                 reset();
@@ -88,8 +92,10 @@ const TicketDetails = () => {
                 if (selectedTicketResults.status !== 200) { toast.error(`${selectedTicketResults.status} - ${selectedTicketResults.message}`) }
 
                 // refresh the background customer
-                const custResults = await getSelectedCustomerData(selectedTicket.customer.id, dispatch);
-                if (custResults.status !== 200) { toast.error(`${custResults.status} - ${custResults.message}`) }
+                if (selectedTicket.customer) {
+                    const custResults = await getSelectedCustomerData(selectedTicket.customer.id, dispatch);
+                    if (custResults.status !== 200) { toast.error(`${custResults.status} - ${custResults.message}`) }
+                }
 
                 // refresh the tickets table TODO
                 const ticketQueueResults = await getTicketQueueTableData(dispatch);
@@ -196,9 +202,11 @@ const TicketDetails = () => {
                                         })}
                                             defaultValue={selectedTicket.status}
                                             className={errors.status && dirtyFields.status ? 'form-select is-invalid' : 'form-select'}>
-                                            <option value={"OPEN"}>Open</option>
-                                            <option value={"INPROGRESS"}>In Progress</option>
-                                            <option value={"WAITINGONCUST"}>Waiting on Customer</option>
+                                            {selectedTicket.customer ? <>
+                                                <option value={"OPEN"}>Open</option>
+                                                <option value={"INPROGRESS"}>In Progress</option>
+                                                <option value={"WAITINGONCUST"}>Waiting on Customer</option>
+                                            </> : <option value={"NONBILLABLE"}>Non-billable Call</option>}
                                             <option value={"CLOSED"}>Closed</option>
                                         </select>
                                     </div>
@@ -218,6 +226,7 @@ const TicketDetails = () => {
                                 {selectedTicket.status === "INPROGRESS" && "In Progress"}
                                 {selectedTicket.status === "WAITINGONCUST" && "Waiting on Customer"}
                                 {selectedTicket.status === "CLOSED" && "Closed"}
+                                {selectedTicket.status === "NONBILLABLE" && "Non-billable Call"}
 
 
                             </div>
@@ -353,13 +362,7 @@ const TicketDetails = () => {
                                 <label className="form-label">Agenda:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('agenda', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.agenda && dirtyFields.agenda ? 'form-control is-invalid' : 'form-control'}
-                                    placeholder={"What needs to be done?"}
-                                    defaultValue={selectedTicket.agenda}></textarea>
+                                <RichTextField name="agenda" control={control} label="Agenda" placeholder="What needs to be done?" defaultValue={selectedTicket.agenda} />
                             </div>
                         </div>
 
@@ -373,7 +376,7 @@ const TicketDetails = () => {
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Agenda:</strong></div>
-                    <div className={"col-9"}>{selectedTicket.agenda}</div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.agenda} /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("agenda", selectedTicket.agenda)}></i></div>
                 </div>
 
@@ -390,13 +393,7 @@ const TicketDetails = () => {
                                 <label className="form-label">Customer Friendly Solution:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('customer_solution', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.customer_solution && dirtyFields.customer_solution ? 'form-control is-invalid' : 'form-control'}
-                                    placeholder={"Customer Friendly Solution"}
-                                    defaultValue={selectedTicket.customer_solution}></textarea>
+                                <RichTextField name="customer_solution" control={control} label="Customer Friendly Solution" placeholder="Customer Friendly Solution" defaultValue={selectedTicket.customer_solution} />
                             </div>
                         </div>
 
@@ -410,7 +407,7 @@ const TicketDetails = () => {
 
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Customer Solution:</strong></div>
-                    <div className={"col-9"}>{selectedTicket.customer_solution}</div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.customer_solution} /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("customer_solution", selectedTicket.customer_solution)}></i></div>
                 </div>
 
@@ -430,13 +427,7 @@ const TicketDetails = () => {
                                 <label className="form-label">Technical Details:</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <textarea {...register('technical_details', {
-                                    required: false,
-                                    pattern: regexPatterns.alphaNumeric
-                                })}
-                                    className={errors.technical_details && dirtyFields.technical_details ? 'form-control is-invalid' : 'form-control'}
-                                    defaultValue={selectedTicket.technical_details}
-                                ></textarea>
+                                <RichTextField name="technical_details" control={control} label="Technical Details" placeholder="Technical Details" defaultValue={selectedTicket.technical_details} />
                             </div>
                         </div>
 
@@ -449,7 +440,7 @@ const TicketDetails = () => {
                 :
                 <div className="row mb-3">
                     <div className={"col-2"}><strong>Technical Details:</strong></div>
-                    <div className={"col-9"}>{selectedTicket.technical_details}</div>
+                    <div className={"col-9"}><RichTextDisplay value={selectedTicket.technical_details} /></div>
                     <div className={"col-1"}><i className="las la-edit icon-hover float-end" onClick={() => swapToEditField("technical_solution", selectedTicket.technical_details)}></i></div>
                 </div>
 

@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { useSelector, useDispatch } from 'react-redux'
 import { getSelectedCustomerData } from "../../util/helperFunctions.js";
 import urls from "../../util/apiPaths.json";
+import RichTextField from '../RichText/RichTextField';
 
 // TODO - enter this into the database and query from there, these are just examples
 const purpose = [
@@ -42,6 +43,7 @@ const FirewallForm = ({recordType, closeComponent}) => {
     const {
         register,
         handleSubmit,
+        control,
         reset,
         clearErrors,
         formState,
@@ -267,7 +269,7 @@ const FirewallForm = ({recordType, closeComponent}) => {
                                     <label className="form-label">Notes</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <textarea {...register('notes', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.notes && dirtyFields.notes ? 'form-control is-invalid' : 'form-control'} rows="3" placeholder={"Notes..."}></textarea>
+                                    <RichTextField name="notes" control={control} label="Notes" placeholder="Notes..." />
                                 </div>
                             </div>
 

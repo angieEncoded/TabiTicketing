@@ -1,5 +1,6 @@
 const { customerSchema, 
-    addressSchema, 
+    addressSchema,
+    quickTicketSchema, 
     equipmentSchema, 
     contactSchema, 
     licenseSchema, 
@@ -35,6 +36,16 @@ module.exports.validateNewCustomer = (req, res, next) => {
 
 module.exports.validateNewAddress = (req, res, next) => {
     const { error } = addressSchema.validate(req.body);
+    if (error) {
+        const message = error.details.map((element) => element.message).join(",");
+        return res.json({status: 400, message: message })
+    } else {
+        next();
+    }
+}
+
+module.exports.validateQuickTicket = (req, res, next) => {
+    const { error } = quickTicketSchema.validate(req.body);
     if (error) {
         const message = error.details.map((element) => element.message).join(",");
         return res.json({status: 400, message: message })

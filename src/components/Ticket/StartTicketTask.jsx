@@ -46,9 +46,7 @@ const StartTicketTask = () => {
         setIsPending(true); // invoke our spinner
 
         const formPost = {
-            ...formData,
-            customerId: selectedTicket.customer.id,
-            contactId: selectedTicket.contact.id, // the server records the logged in user as the technician
+            ...formData, // the server records the logged in user as the technician
         }
 
         try {

@@ -50,8 +50,9 @@ const OpenTasksTable = () => {
   }, []);
 
   const handleOpenTicket = async (row) => {
+    if (!row.ticket) return; // the ticket was closed while this task was still running
     setSelectedTicket(row.ticket.id);
-    setTicketTitle(row.ticket.customer.customer_name);
+    setTicketTitle(row.ticket.customer?.customer_name || 'Non-billable call');
     setShowModal(true);
   }
 
@@ -92,7 +93,7 @@ const OpenTasksTable = () => {
               {ticketTasks?.map(ticketTask =>
                 <tr key={ticketTask?.id} onClick={() => handleOpenTicket(ticketTask)}>
                   <td>{ticketTask?.user?.first_name} {ticketTask?.user?.last_name}</td>
-                  <td>{ticketTask?.ticket?.customer?.customer_name}</td>
+                  <td>{ticketTask?.ticket?.customer?.customer_name || (ticketTask?.ticket && 'Non-billable call')}</td>
                   <td>{ticketTask?.ticket?.contact?.first_name} {ticketTask?.ticket?.contact?.last_name}</td>
                   <td>{ticketTask?.task_name}</td>
                   <td> {new Date(ticketTask?.start_time).toLocaleDateString('en-US')} {new Date(ticketTask?.start_time).toLocaleTimeString('en-US')}</td>

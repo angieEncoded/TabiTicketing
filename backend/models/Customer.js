@@ -9,7 +9,7 @@ const Customer = db.define('customer', {
     fax: {type: Sequelize.STRING, allowNull: true},
     website: {type: Sequelize.TEXT, allowNull: true},
     email: {type: Sequelize.STRING, allowNull: true},
-    notes: {type: Sequelize.TEXT, allowNull: true},
+    notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     status: {type:Sequelize.STRING, allowNull: false},
     email_domain:  {type: Sequelize.TEXT, allowNull: true},
     email_host:  {type: Sequelize.TEXT, allowNull: true},

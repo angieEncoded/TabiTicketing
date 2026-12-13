@@ -12,7 +12,7 @@ const License = db.define('license', {
     license_file: {type: Sequelize.TEXT, allowNull: true},
     email_of_record: {type: Sequelize.TEXT, allowNull: true},
     end_of_life: {type: Sequelize.TEXT, allowNull: true},
-    notes: {type: Sequelize.TEXT, allowNull: true},
+    notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},

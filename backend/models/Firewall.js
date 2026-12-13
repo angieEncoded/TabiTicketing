@@ -25,7 +25,7 @@ const Firewall = db.define('firewall', {
     dmz: {type: Sequelize.STRING, allowNull: true},
     wifi: {type: Sequelize.STRING, allowNull: true},
 
-    notes:  {type: Sequelize.TEXT, allowNull: true},
+    notes:  {type: Sequelize.TEXT('medium'), allowNull: true},
     sold_date: {type: Sequelize.DATEONLY, allowNull: true, defaultValue: '2026-04-1'},
     purchase_date: {type: Sequelize.DATEONLY, allowNull: true, defaultValue: '2026-04-1'},
     warranty_expires: {type: Sequelize.DATEONLY, allowNull: true, defaultValue: '2026-04-1'},
