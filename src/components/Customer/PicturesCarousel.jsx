@@ -9,6 +9,10 @@ import urls from "../../util/apiPaths.json";
 
 const PicturesCarousel = ({recordType, id}) => {
 
+    // Encode the folder and file names so customers with characters like # or ? in their name still work
+    const pictureUrl = (picture) =>
+        `${urls.uploadsAPI}/pictures/${encodeURIComponent(selectedCustomer.customer_name)}/${encodeURIComponent(picture.picture_file)}`;
+
   const [errorMessage, setErrorMessage] = useState("");
     const [isPending, setIsPending] = useState(false);
     const [hasError, setHasError] = useState(false);
@@ -44,8 +48,8 @@ const PicturesCarousel = ({recordType, id}) => {
                     <Carousel interval={null}  data-bs-theme="dark">
                             {selectedCustomer.pictures.map(picture => (
                               <Carousel.Item key={picture.id}>
-                                <div onClick={() => openPicture(`${urls.uploadsAPI}/pictures/${selectedCustomer.customer_name}/${picture.picture_file}`)}>
-                                    <CarouselImage url={`${urls.uploadsAPI}/pictures/${selectedCustomer.customer_name}/${picture.picture_file}`}/>
+                                <div onClick={() => openPicture(pictureUrl(picture))}>
+                                    <CarouselImage url={pictureUrl(picture)}/>
                                     <Carousel.Caption>
                                       <h3>{picture.title}</h3>
                                       <p>{picture.notes}</p>

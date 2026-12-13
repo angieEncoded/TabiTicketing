@@ -26,3 +26,8 @@ dist-ssr
 .env
 todo.md
 
+# Built React app served by Express in production (npm run build:server)
+backend/client
+
+# Claude Code personal settings
+.claude/settings.local.json

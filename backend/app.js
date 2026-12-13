@@ -1,11 +1,17 @@
-require('dotenv').config()
+const path = require('path');
+// Read .env from the backend folder, whatever folder the server is started from
+require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true })
+const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 const logger = require('./util/logger');
 const app = express();
 const db = require('./util/database');
-const path = require('path');
+const { runMigrations } = require('./util/migrations');
+const { UPLOADS_DIR } = require('./util/uploads');
+
+const IN_DEV = process.env.INDEV === 'true';
 
 // Models that do not require associations (only for displaying selects), added here for sequelize sync
 const EquipmentType = require('./models/EquipmentType');
@@ -155,18 +161,59 @@ const knowledgeBaseRoutes = require("./routes/knowledgeBase");
 const authRoutes = require("./routes/auth");
 const { requireAuth, stampAuditFields } = require('./util/auth');
 
-// sessions
+// basics
 //============================================================
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
     console.error("SESSION_SECRET must be set in .env to a random string of at least 32 characters.");
     process.exit(1);
 }
 
-// Behind a reverse proxy (nginx, Caddy, etc) in production, so req.ip and secure cookies work
+app.disable('x-powered-by');
+
+// Behind a reverse proxy (the Synology NAS in production), so req.ip and secure cookies work.
+// Set TRUST_PROXY to the proxy's IP address (or "true" to trust one hop).
 if (process.env.TRUST_PROXY) {
     app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : process.env.TRUST_PROXY);
 }
 
+// A few cheap browser protections on every response
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    next();
+});
+
+// the React app
+//============================================================
+// In production Express serves the built React app from backend/client (npm run build:server
+// in the project root puts it there). In dev, Vite serves it instead and this folder may not exist.
+const CLIENT_DIR = path.join(__dirname, 'client');
+const CLIENT_INDEX = path.join(CLIENT_DIR, 'index.html');
+
+app.use(express.static(CLIENT_DIR, {
+    setHeaders: (res, filePath) => {
+        // Vite puts a hash in asset file names, so they can be cached forever;
+        // index.html must always be re-checked so a new deploy is picked up
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+            res.setHeader('Cache-Control', 'no-cache');
+        }
+    },
+}));
+
+// Any other page URL (e.g. /customers, /knowledge-base/2) is a React route: send the app and let it route
+app.use((req, res, next) => {
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path === '/api' || req.path.startsWith('/api/') || !fs.existsSync(CLIENT_INDEX)) {
+        return next();
+    }
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(CLIENT_INDEX);
+});
+
+// sessions
+//============================================================
 // Sessions are stored in MariaDB, so logins survive a server restart and can be ended server side
 const sessionStore = new SequelizeStore({
     db,
@@ -184,19 +231,29 @@ app.use(session({
     cookie: {
         httpOnly: true, // not readable by JavaScript in the browser
         sameSite: 'lax',
-        secure: process.env.INDEV !== 'true', // HTTPS only outside of dev
+        secure: !IN_DEV, // HTTPS only outside of dev (the NAS terminates HTTPS and says so via X-Forwarded-Proto)
         maxAge: 12 * 60 * 60 * 1000, // 12 hours of inactivity
     },
 }));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: '50mb' }));
-// Set up the folder where react will live
-app.use(express.static('client'));
 
 //Routes - everything lives under /api so it never collides with the React page URLs
 //============================================================
 const api = express.Router();
+
+// For monitoring: is the app up and can it reach the database? Open without logging in.
+api.get('/health', async (req, res) => {
+    try {
+        await db.authenticate();
+        // "https" shows whether the app knows the browser connection is HTTPS. Behind the NAS this
+        // must be true in production, or login cookies won't be set (check TRUST_PROXY).
+        res.json({ status: 200, message: 'ok', https: req.secure, mode: IN_DEV ? 'development' : 'production' });
+    } catch (error) {
+        res.status(503).json({ status: 503, message: 'database unavailable' });
+    }
+});
 
 // The only routes open without logging in
 api.use('/auth', authRoutes);
@@ -205,7 +262,7 @@ api.use('/auth', authRoutes);
 api.use(requireAuth);
 api.use(stampAuditFields);
 
-api.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+api.use('/uploads', express.static(UPLOADS_DIR));
 api.use('/customers', customerRoutes);
 api.use('/addresses', addressRoutes);
 api.use('/contacts', contactRoutes);
@@ -224,52 +281,60 @@ api.use((req, res) => res.status(404).json({ status: 404, message: "Not found" }
 
 app.use('/api', api);
 
-//The default endpoint for the webserver
-// app.get('/', (req, res) => {
-//     res.render('index.html');
-// });
-
-
-
 
 // end of the line error handler
 app.use((err, req, res, next) => {
 
     // Coming from the Multer middleware
-    if(err.message && err.message.includes("Invalid file type. Only JPEG, PNG, GIF, TEXT and PDF are allowed.")){
+    if(err.message && err.message.includes("Invalid file type.")){
         res.json({ "status": "415", "message": err.message })
         return;
     }
 
-    res.json({ "status": "500", "message": err.message })
+    // Errors we raise on purpose (e.g. a bad upload location) carry their own status
+    if (err.status && err.status < 500) {
+        res.json({ "status": String(err.status), "message": err.message })
+        return;
+    }
+
+    logger.error(`${req.method} ${req.originalUrl}: ${err.stack || err.message}`);
+
+    // Don't send internal details (SQL, file paths) to the browser outside of dev
+    res.json({ "status": "500", "message": IN_DEV ? err.message : "Something went wrong on the server. The details are in the server's error log." })
 
 });
 
 
+// start up
+//============================================================
+// Tables: new models get their tables created automatically. In dev, existing tables are also
+// altered to match the models; in production they are not, so changes to existing tables
+// need a migration in backend/migrations (see util/migrations.js).
+const start = async () => {
+    await db.authenticate();
+    await db.sync(IN_DEV ? { alter: true } : {});
+    await runMigrations();
 
+    const port = Number(process.env.PORT) || 8080;
+    const host = process.env.HOST || undefined; // undefined listens on every network interface
+    const server = app.listen(port, host, () => {
+        console.log(`http fired up on ${host || '*'}:${port} (${IN_DEV ? 'development' : 'production'})`);
+    });
 
-if (process.env.INDEV === "true") {
+    // systemd sends SIGTERM to stop or restart the service: finish open requests, then exit
+    const shutdown = (signal) => {
+        console.log(`${signal} received, shutting down`);
+        server.close(() => {
+            db.close().finally(() => process.exit(0));
+        });
+        setTimeout(() => process.exit(1), 10000).unref();
+    };
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+};
 
-    db
-        .sync({ alter: true })
-        .then(result => {
-            const port = process.env.PORT || 8080;
-            app.listen(port, function () {
-                console.log(`http fired up on ${port}`);
-            });
-
-        })
-        .catch(error => console.log(error))
-
-} else {
-    db
-        .sync()
-        .then(result => {
-            https.createServer(sslOptions, app).listen(process.env.PORT || 443, function () {
-                console.log(`https fired up on ${process.env.PORT}`);
-            });
-            console.log("Fired up https")
-
-        })
-        .catch(error => console.log(error))
-}
+start().catch((error) => {
+    console.error('Startup failed:', error.message);
+    logger.error(`Startup failed: ${error.stack || error.message}`);
+    process.exit(1);
+});

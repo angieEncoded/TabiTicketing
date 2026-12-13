@@ -40,6 +40,12 @@ router.post("/login", async (req, res, next) => {
 
         recordSuccess(ip, email);
 
+        // Session cookies are HTTPS-only outside dev. If the app doesn't see HTTPS here, the browser
+        // never gets the cookie and the user appears to be logged straight back out.
+        if (process.env.INDEV !== 'true' && !req.secure) {
+            logger.warn(`Login for user ${user.id} arrived over plain http, so the session cookie will not be set. Check TRUST_PROXY and that the proxy sends X-Forwarded-Proto: https.`);
+        }
+
         // New session id on login, so a session id set before login can't be reused
         req.session.regenerate(async (error) => {
             if (error) {
