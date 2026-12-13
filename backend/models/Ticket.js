@@ -14,6 +14,7 @@ const Ticket = db.define('ticket', {
     notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     tags: {type: Sequelize.TEXT, allowNull: true},
     non_billable: {type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false},
+    closed_at: {type: Sequelize.DATE, allowNull: true},
     added_by: {type: Sequelize.STRING, allowNull: false},
     updated_by: {type:Sequelize.STRING, allowNull: false},
     uuid: {type: Sequelize.UUID, allowNull: false},

@@ -166,6 +166,7 @@ const userRoutes = require('./routes/users');
 const projectsRoutes = require("./routes/projects");
 const reportsRoutes = require("./routes/reports");
 const knowledgeBaseRoutes = require("./routes/knowledgeBase");
+const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
 const { requireAuth, stampAuditFields } = require('./util/auth');
 
@@ -289,6 +290,7 @@ api.use('/users', userRoutes);
 api.use("/projects", projectsRoutes);
 api.use("/reports", reportsRoutes);
 api.use("/knowledge-base", knowledgeBaseRoutes);
+api.use("/deleted", deletedRoutes);
 
 // Unknown API routes get a JSON 404 rather than falling through to the React app
 api.use((req, res) => res.status(404).json({ status: 404, message: "Not found" }));

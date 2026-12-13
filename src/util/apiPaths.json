@@ -6,6 +6,7 @@
     "firewallAPI": "/api/firewalls",
     "scheduleAPI": "/api/schedule",
     "contactAPI": "/api/contacts",
+    "deletedAPI": "/api/deleted",
     "licenseAPI": "/api/licenses",
     "pictureAPI": "/api/pictures",
     "reportsAPI": "/api/reports",

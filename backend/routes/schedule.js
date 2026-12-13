@@ -11,6 +11,7 @@ const Ticket = require("../models/Ticket");
 const OnCallWeek = require("../models/OnCallWeek");
 const CompanyDay = require("../models/CompanyDay");
 const softDelete = require('../util/softDelete');
+const { SCHEDULERS, maySchedule } = require('../util/scheduling');
 const { isActive } = require('../util/auth');
 const { validateVisit, validateOnCall, validateRotation, validateCompanyDay } = require("../util/validationHelpers");
 
@@ -19,9 +20,6 @@ const { validateVisit, validateOnCall, validateRotation, validateCompanyDay } = 
 // Dates and times are stored as typed ("2026-12-14", "09:30"), with no time zone: a visit
 // at 9:30 is at 9:30 wherever it is read.
 
-// These roles may schedule anyone. Everyone else may only schedule themselves.
-const SCHEDULERS = ['MGMT', 'SYSADMIN'];
-const maySchedule = (user, userId) => SCHEDULERS.includes(user.role) || Number(userId) === user.id;
 const NOT_ALLOWED = "Only managers can change someone else's schedule.";
 const MANAGERS_ONLY = "Only managers can change the on-call rotation and company days.";
 const isScheduler = user => SCHEDULERS.includes(user.role);
@@ -194,6 +192,30 @@ router.post("/days", validateCompanyDay, async (req, res, next) => {
 router.delete("/days/:id", softDelete(CompanyDay, {
     refuse: (day, req) => !isScheduler(req.user) && MANAGERS_ONLY,
 }));
+
+
+// Past visits: where people have been, up to and including a day. Time off isn't a visit.
+router.get("/history", async (req, res, next) => {
+    const { to } = req.query;
+    if (!isDay(to)) return res.json({ status: 400, message: "Give a to date." });
+    try {
+        const entries = await OnSiteVisit.findAll({
+            where: { scheduled_date: { [Op.lte]: to }, type: { [Op.ne]: 'OFF' } },
+            include: withDetails,
+            order: [['scheduled_date', 'DESC'], ['start_time', 'DESC'], ['id', 'DESC']],
+        });
+        const schedulable = isScheduler(req.user)
+            ? (await User.findAll({ order: [['first_name', 'ASC'], ['last_name', 'ASC']] })).filter(isActive).map(nameOnly)
+            : [nameOnly(req.user)];
+
+        return res.json({
+            status: 200, message: "Successfully fetched",
+            entries, schedulable, me: req.user.id, canScheduleOthers: isScheduler(req.user),
+        });
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+})
 
 
 // The visits booked for one ticket

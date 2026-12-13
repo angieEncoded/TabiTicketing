@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const { v4: uuidv4 } = require('uuid');
 const KnowledgeArticle = require("../models/KnowledgeArticle");
 const User = require("../models/User");
+const { auditName } = require('../util/auth');
 const {
     validateNewKnowledgeArticle,
     validateKnowledgeArticlePut
@@ -166,6 +167,8 @@ router.delete("/:id", async (req, res, next) => {
     const { id } = req.params;
 
     try {
+        // who removed it, for the recently deleted list
+        await KnowledgeArticle.update({ updated_by: auditName(req.user) }, { where: { id: id } });
         const deletedCount = await KnowledgeArticle.destroy({ where: { id: id } });
 
         if (deletedCount < 1) {

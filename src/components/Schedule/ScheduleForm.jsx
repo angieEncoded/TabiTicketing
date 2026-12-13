@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
@@ -42,6 +42,19 @@ const ScheduleForm = ({ entry, schedulable, ticket, readOnly, onSaved, onCancel 
   });
   const [userId, type, day, allDay, customerId, start_time, end_time] =
     watch(['userId', 'type', 'scheduled_date', 'allDay', 'customerId', 'start_time', 'end_time']);
+
+  // Time off is usually whole days, often several, so choosing it ticks "All day" and with
+  // that offers a last day. Changing back puts the box as it was.
+  const allDayBefore = useRef(null);
+  const chooseType = event => {
+    if (event.target.value === 'OFF') {
+      allDayBefore.current = getValues('allDay');
+      setValue('allDay', true);
+    } else if (allDayBefore.current !== null) {
+      setValue('allDay', allDayBefore.current);
+      allDayBefore.current = null;
+    }
+  };
 
   // the customer list may not be loaded yet if this is the first page visited
   useEffect(() => {
@@ -149,14 +162,14 @@ const ScheduleForm = ({ entry, schedulable, ticket, readOnly, onSaved, onCancel 
 
           <div className="col-12 col-md-6">
             <label className="form-label" htmlFor="visit-type">Where</label>
-            <select id="visit-type" className="form-select" {...register('type')}>
+            <select id="visit-type" className="form-select" {...register('type', { onChange: chooseType })}>
               {Object.entries(typeNames).filter(([value]) => !ticket || value !== 'OFF')
                 .map(([value, name]) => <option key={value} value={value}>{name}</option>)}
             </select>
           </div>
 
           <div className="col-12 col-md-4">
-            <label className="form-label" htmlFor="visit-date">Date</label>
+            <label className="form-label" htmlFor="visit-date">{allDay ? 'First day' : 'Date'}</label>
             <input id="visit-date" type="date" className={`form-control${invalid('scheduled_date')}`} {...register('scheduled_date', { required: true })} />
             <div className="form-check mt-2">
               <input id="visit-all-day" type="checkbox" className="form-check-input" {...register('allDay')} />

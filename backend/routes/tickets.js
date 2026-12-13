@@ -105,6 +105,33 @@ router.get("/nonbillable", async (req, res, next) => {
 })
 
 
+// Every customer's closed tickets, without the long text fields. This has to come before
+// GET /:id. (Closed calls from non-customers are listed with the non-billable calls.)
+router.get("/closed", async (req, res, next) => {
+
+    try {
+
+        const tickets = await Ticket.findAll({
+            where: { status: 'CLOSED', customerId: { [Op.ne]: null } },
+            attributes: ['id', 'title', 'priority', 'ticket_time', 'closed_at', 'updatedAt'],
+            include: [
+                { model: Customer, attributes: ['id', 'customer_name'] },
+                { model: Contact, attributes: ['id', 'first_name', 'last_name'] },
+                { model: User, attributes: ['id', 'first_name', 'last_name'] },
+            ],
+        });
+        const closed = ticket => ticket.closed_at ?? ticket.updatedAt;
+        tickets.sort((a, b) => closed(b) - closed(a));
+
+        return res.json({ status: 200, message: "Successfully fetched", tickets });
+
+    } catch (error) {
+        return res.json({ status: 500, message: error.message })
+    }
+
+})
+
+
 // Every ticket a customer has had, open or closed, without the long text fields
 router.get("/customer/:customerId", async (req, res, next) => {
 
@@ -244,6 +271,15 @@ router.put("/:id", validateTicketPut, async (req, res, next) => {
     const { id } = req.params;
 
     try {
+
+        // remember when it was closed, and forget that if it is reopened
+        delete data.closed_at; // only ever set here
+        if (data.status) {
+            const before = await Ticket.findByPk(id, { attributes: ['status'] });
+            if (before && (before.status === 'CLOSED') !== (data.status === 'CLOSED')) {
+                data.closed_at = data.status === 'CLOSED' ? new Date() : null;
+            }
+        }
 
         const ticket = await Ticket.update(
             { ...data },
