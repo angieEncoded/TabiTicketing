@@ -13,7 +13,7 @@ import TicketHistory from './TicketHistory.jsx'
 import Buttontabi from '../Button/Buttontabi.jsx'
 import TicketContactInfo from './TicketContactInfo.jsx'
 
-const TicketDisplay = ({ id, closeTab, calledFrom }) => {
+const TicketDisplay = ({ id }) => {
 
 
     const [errorMessage, setErrorMessage] = useState("");
@@ -55,7 +55,6 @@ const TicketDisplay = ({ id, closeTab, calledFrom }) => {
                 <>
                 <span>
 
-                    {calledFrom && calledFrom === "customer" && <span className={'float-end tabi-hover'}  onClick={() => closeTab()}>Close<i className="las la-window-close"></i></span>}
                     <h4 className="text-center baskerville-font mb-3">{selectedTicket.customer?.customer_name || 'Non-billable call'} - {selectedTicket.title}</h4>
 
                 </span>

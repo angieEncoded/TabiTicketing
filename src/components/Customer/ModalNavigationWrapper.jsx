@@ -28,6 +28,8 @@ const ModalNavigationWrapper = ({ id }) => {
 
     const [key, setKey] = useState('home');
     const [currentTicketId, setCurrentTicketId] = useState(0);
+    // where to go back to when the open ticket is closed
+    const [cameFrom, setCameFrom] = useState('home');
 
     const dispatch = useDispatch();
 
@@ -49,20 +51,20 @@ const ModalNavigationWrapper = ({ id }) => {
 
 
 
-    const handleRowClick = (row) => {
-        setCurrentTicketId(row.original.id);
-        setKey("ticket");
-    }
-
     const openNewTab = (id) => {
+        if (key !== "ticket") setCameFrom(key);
         setCurrentTicketId(id);
         setKey("ticket");
     }
 
-    const closeTab = () => {
-        setCurrentTicketId(0);
-        setKey("home");
+    const handleRowClick = (row) => openNewTab(row.original.id);
 
+    // the X sits inside the tab, so the click must not also select the tab
+    const closeTab = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setCurrentTicketId(0);
+        if (key === "ticket") setKey(cameFrom);
     }
 
 
@@ -117,11 +119,18 @@ const ModalNavigationWrapper = ({ id }) => {
                     {currentTicketId > 0 &&
                         <Tab
                             eventKey="ticket"
-                            title={<>Ticket# {currentTicketId} </>}
+                            title={<>
+                                Ticket# {currentTicketId}
+                                {/* a tab is already a button, so this can't be one too */}
+                                <span role="button" tabIndex={0} className="ms-2" title="Close ticket" aria-label="Close ticket"
+                                    onClick={closeTab} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') closeTab(e); }}>
+                                    <i className="las la-times"></i>
+                                </span>
+                            </>}
                         >
 
                             {/* keyed so that opening another ticket loads it, rather than leaving the last one up */}
-                            <TicketDisplay key={currentTicketId} id={currentTicketId} closeTab={closeTab} calledFrom={"customer"} />
+                            <TicketDisplay key={currentTicketId} id={currentTicketId} />
                             <div className="text-end mt-4">
                                 <DeleteLink key={`delete-${currentTicketId}`} url={`${urls.ticketAPI}/${currentTicketId}`} what={`ticket #${currentTicketId}`}
                                     label="Delete this ticket" note="Its time will no longer count on reports."
