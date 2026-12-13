@@ -37,8 +37,8 @@ const customerName = { model: Customer, attributes: ['id', 'customer_name'] };
 
 router.get("/", handle(async () => {
     const vendors = await Vendor.findAll({
-        include: [{ model: VendorContact, attributes: ['id', 'name'] }],
-        order: [byName()],
+        include: [VendorContact, { model: CustomerVendor, include: [customerName] }],
+        order: [byName(), byName(VendorContact)],
     });
     return { status: 200, message: "Successfully fetched", vendors };
 }));

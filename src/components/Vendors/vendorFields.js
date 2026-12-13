@@ -1,6 +1,6 @@
 export const vendorFields = [
   { name: 'name', label: 'Vendor name', required: true },
-  { name: 'services', label: 'What they support', hint: 'Copiers, phones, a particular program...' },
+  { name: 'services', label: 'What they support', hint: 'Copiers, phones, a particular program. Put commas between them.' },
   { name: 'support_phone', label: 'Support phone', type: 'tel' },
   { name: 'support_email', label: 'Support email', type: 'email' },
   { name: 'website', label: 'Website or support portal', wide: true },

@@ -1,13 +1,14 @@
 // Fills the database with made-up demo data (customers, contacts, addresses, equipment,
-// tickets with comments and time entries, knowledge base articles and three technicians),
+// tickets with comments and time entries, knowledge base articles, vendors and three technicians),
 // so you can try the app without entering everything by hand. Run from the backend folder:
 //
 //     node scripts/seed-demo.js            add the demo data
 //     node scripts/seed-demo.js --bulk     add it plus a few thousand more rows for testing
+//     node scripts/seed-demo.js --vendors  add only the demo vendors, if the rest is already there
 //     node scripts/seed-demo.js --remove   remove it all again
 //
-// Removing leaves your own records alone, except ones you added to a demo customer or
-// ticket, which go with it.
+// Removing leaves your own records alone, except ones you added to a demo customer, ticket
+// or vendor, which go with it.
 //
 // Start the server once before running this, so the tables exist.
 // All demo rows are marked added_by "Demo data"; the technicians use @demo.invalid emails
@@ -19,6 +20,7 @@ const { QueryTypes } = require('sequelize');
 const db = require('../util/database');
 const { ask, close } = require('./prompt');
 const { addBulkData } = require('./seed-bulk');
+const { addVendors, hasDemoVendors } = require('./seed-vendors');
 
 const MARK = 'Demo data';
 const DEMO_EMAIL = '%@demo.invalid';
@@ -161,7 +163,7 @@ const articles = [
 
 // ---------------------------------------------------------------- add / remove
 
-const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures', 'on_site_visits', 'on_call_weeks', 'company_days'];
+const requiredTables = ['users', 'customers', 'contacts', 'addresses', 'equipment', 'tickets', 'ticket_comments', 'ticket_times', 'knowledge_articles', 'firewalls', 'licenses', 'pictures', 'on_site_visits', 'on_call_weeks', 'company_days', 'vendors', 'vendor_contacts', 'customer_vendors'];
 
 const checkTables = async () => {
     const existing = (await db.query('SHOW TABLES', { type: QueryTypes.SELECT })).map((row) => Object.values(row)[0].toLowerCase());
@@ -245,12 +247,14 @@ const addDemoData = async (bulk) => {
             await insert('knowledge_articles', { ...fields, ...lexical(blocks), userId: techIds[n % techIds.length] }, transaction, daysAgo(40 - n * 7));
         }
 
+        await addVendors({ insert, lexical, transaction, mark: MARK });
+
         if (bulk) {
             extra = await addBulkData({ insert, lexical, daysAgo, transaction, techIds });
         }
     });
 
-    console.log(`Added ${customers.length} customers with contacts, addresses and equipment, ${tickets.length} tickets, ${articles.length} knowledge base articles and ${technicians.length} technicians.`);
+    console.log(`Added ${customers.length} customers with contacts, addresses and equipment, ${tickets.length} tickets, ${articles.length} knowledge base articles, ${technicians.length} technicians and some vendors.`);
     if (extra) console.log(`Also added ${extra}.`);
 };
 
@@ -261,6 +265,10 @@ const removeDemoData = async () => {
         const demoTickets = `SELECT id FROM tickets WHERE added_by = ? OR customerId IN (${demoCustomers})`;
         const demoUsers = 'SELECT id FROM users WHERE added_by = ? AND work_email LIKE ?';
         // Children first, so the foreign keys are satisfied
+        const demoVendors = 'SELECT id FROM vendors WHERE added_by = ?';
+        await del(`DELETE FROM customer_vendors WHERE added_by = ? OR customerId IN (${demoCustomers}) OR vendorId IN (${demoVendors})`, [MARK, MARK, MARK]);
+        await del(`DELETE FROM vendor_contacts WHERE added_by = ? OR vendorId IN (${demoVendors})`, [MARK, MARK]);
+        await del('DELETE FROM vendors WHERE added_by = ?', [MARK]);
         await del(`DELETE FROM on_site_visits WHERE added_by = ? OR customerId IN (${demoCustomers}) OR ticketId IN (${demoTickets}) OR userId IN (${demoUsers})`,
             [MARK, MARK, MARK, MARK, MARK, DEMO_EMAIL]);
         await del(`DELETE FROM on_call_weeks WHERE added_by = ? OR userId IN (${demoUsers})`, [MARK, MARK, DEMO_EMAIL]);
@@ -289,6 +297,16 @@ const main = async () => {
 
     if (removing) {
         await removeDemoData();
+        return;
+    }
+
+    if (process.argv.includes('--vendors')) {
+        if (await hasDemoVendors(MARK)) {
+            console.log('The demo vendors are already here.');
+            return;
+        }
+        const added = await db.transaction(transaction => addVendors({ insert, lexical, transaction, mark: MARK }));
+        console.log(`Added ${added}.`);
         return;
     }
 

@@ -3,16 +3,18 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import Buttontabi from '../Button/Buttontabi'
 import RichTextField from '../RichText/RichTextField'
+import { tagsOf } from './tags'
 
 
 // A small add or edit form, described by a list of fields. It is only mounted while in use,
 // so it always starts from the record it was opened on.
-//   fields  - [{ name, label, type, required, options, hint, wide }]
+//   fields  - [{ name, label, type, required, options, hint, wide, suggestions }]
+//             suggestions are added to a comma separated field with a click
 //   request - instead of url, when where it goes depends on the answers: values => [url, body]
 const RecordForm = ({ fields, record, url, request, method = 'POST', saved, onSaved, onCancel }) => {
 
   const id = useId();
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, control, watch, setValue, formState: { errors, isSubmitting } } = useForm({
     defaultValues: Object.fromEntries(fields.map(field => [field.name, record?.[field.name] ?? ''])),
   });
 
@@ -30,6 +32,18 @@ const RecordForm = ({ fields, record, url, request, method = 'POST', saved, onSa
     } catch (error) {
       toast.error(`${error.message} - is the server down?`);
     }
+  };
+
+  const suggestions = ({ name, suggestions = [] }) => {
+    if (suggestions.length < 1) return null;
+    const have = tagsOf(watch(name)).map(tag => tag.toLowerCase());
+    const unused = suggestions.filter(tag => !have.includes(tag.toLowerCase()));
+    return unused.length > 0 &&
+      <div className="d-flex flex-wrap gap-1 mt-1">
+        {unused.map(tag =>
+          <button type="button" key={tag} className="btn btn-sm btn-outline-secondary py-0" aria-label={`Add ${tag}`}
+            onClick={() => setValue(name, [...tagsOf(watch(name)), tag].join(', '))}>+ {tag}</button>)}
+      </div>;
   };
 
   const input = ({ name, label, type = 'text', required, options }) => {
@@ -56,6 +70,7 @@ const RecordForm = ({ fields, record, url, request, method = 'POST', saved, onSa
           <div key={field.name} className={field.wide || field.type === 'richtext' ? 'col-12' : 'col-12 col-md-6'}>
             <label htmlFor={`${id}-${field.name}`} className="form-label mb-1">{field.label}</label>
             {input(field)}
+            {suggestions(field)}
             {errors[field.name] && <div className="invalid-feedback d-block">{errors[field.name].message}</div>}
             {field.hint && <div className="form-text">{field.hint}</div>}
           </div>)}
