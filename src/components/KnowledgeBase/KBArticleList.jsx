@@ -5,6 +5,7 @@ import LoadingSmall from '../LoadingScreens/LoadingSmall';
 import ErrorAlert from '../ErrorAlert/ErrorAlert';
 import { kbRequest, formatDate, authorName, splitTags } from './kbApi';
 import classes from './kb.module.css';
+import CanEdit from '../Display/CanEdit'
 
 const SEARCH_DELAY_MS = 300;
 
@@ -69,8 +70,10 @@ const KBArticleList = () => {
 
       <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h3 className="noticaText text-tabi-logo mb-0 me-auto">Knowledge Base</h3>
-        <Buttontabi type="button" buttonClass="logo" title={<><i className="las la-plus"></i> New Article</>}
-          onClick={() => navigate('/knowledge-base/new')} />
+        <CanEdit>
+          <Buttontabi type="button" buttonClass="logo" title={<><i className="las la-plus"></i> New Article</>}
+            onClick={() => navigate('/knowledge-base/new')} />
+        </CanEdit>
       </div>
 
       <div className="form-background mb-3">
@@ -98,8 +101,10 @@ const KBArticleList = () => {
             {isFiltered ? 'No articles match your search.' : 'There are no articles yet.'}
           </h5>
           {!isFiltered &&
-            <Buttontabi type="button" buttonClass="logo" extras="mt-2" title="Write the first one"
-              onClick={() => navigate('/knowledge-base/new')} />
+            <CanEdit>
+              <Buttontabi type="button" buttonClass="logo" extras="mt-2" title="Write the first one"
+                onClick={() => navigate('/knowledge-base/new')} />
+            </CanEdit>
           }
         </div>
       }

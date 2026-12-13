@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import urls from "../../util/apiPaths.json";
 import { getSelectedTicketData } from "../../util/helperFunctions"
+import CanEdit from '../Display/CanEdit'
 
 const OpenTicketTasks = () => {
 
@@ -87,10 +88,10 @@ const OpenTicketTasks = () => {
                   <td>{task.user.first_name} {task.user.last_name}</td>
                   <td>{task.task_name}</td>
                   <td>{new Date(task.start_time).toLocaleDateString('en-US')} {new Date(task.start_time).toLocaleTimeString('en-US')}</td>
-                  <td><Buttontabi buttonClass={'logo btn-sm'}
-                    title={!isPending ? "Close task" : "Submitting..."}
-                    disabled={isPending}
-                    onClick={() => closeTask(task.id)} /></td>
+                  <td><CanEdit><Buttontabi buttonClass={'logo btn-sm'}
+                      title={!isPending ? "Close task" : "Submitting..."}
+                      disabled={isPending}
+                      onClick={() => closeTask(task.id)} /></CanEdit></td>
                 </tr>
               ))}
             </tbody>

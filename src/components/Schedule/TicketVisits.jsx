@@ -4,6 +4,7 @@ import { toast } from 'react-toastify'
 import urls from '../../util/apiPaths.json'
 import ScheduleForm from './ScheduleForm'
 import { dayLabel, timeLabel, toDay, typeNames } from './scheduleDates'
+import CanEdit from '../Display/CanEdit'
 
 
 // On a ticket: the visits booked for it, and a way to book one while still on the phone
@@ -57,7 +58,7 @@ const TicketVisits = () => {
             </div>)}
         </div>
         {!booking && ticket.status !== 'CLOSED' &&
-          <button type="button" className="btn btn-sm btn-tabi-logo" onClick={open}>Schedule a visit</button>}
+          <CanEdit><button type="button" className="btn btn-sm btn-tabi-logo" onClick={open}>Schedule a visit</button></CanEdit>}
       </div>
 
       {booking &&

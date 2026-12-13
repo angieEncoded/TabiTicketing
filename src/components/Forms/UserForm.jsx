@@ -369,14 +369,15 @@ const UserForm = ({ user, onSaved, onCancel }) => {
               {/* ================= IS TECHNICIAN ====================== */}
               <div className="mb-3 row  align-items-center">
                 <div className="col-12 col-md-3">
-                  <label className="form-check-label me-5">Technician?</label>
+                  <label className="form-check-label me-5" htmlFor="is_technician">Technician?</label>
                 </div>
                 <div className="col-12 col-md-9">
-                  <input  type="checkbox" {...register('is_technician', {
+                  <input id="is_technician" type="checkbox" {...register('is_technician', {
                     required: false,
                   })}
                     className={errors.is_technician && dirtyFields.is_technician ? 'form-check-input is-invalid' : 'form-check-input'}
-                    placeholder={"Personal Email Address (Optional)"} />
+                    />
+                  <div className="form-text">Technicians can add and change records, and work can be assigned to them. Without this, a Customer Support or Office account can only view. Managers and System Administrators can always make changes.</div>
 
                 </div>
               </div>

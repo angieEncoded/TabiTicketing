@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const ApiKey = require('../models/ApiKey');
 const logger = require('./logger');
+const { canEdit } = require('./access');
 const { parseApiKey, apiKeyMatches, scopeAllows } = require('./apiKeys');
 
 // The user fields that are safe to hand to the frontend
@@ -15,6 +16,7 @@ const publicUser = (user) => ({
     theme: user.theme || 'LIGHT',
     default_visit_type: user.default_visit_type || 'ONSITE',
     must_change_password: Boolean(user.must_change_password),
+    can_edit: canEdit(user),
 });
 
 // Name used for the added_by / updated_by audit columns
@@ -109,6 +111,20 @@ const requireRole = (...roles) => (req, res, next) => {
     next();
 };
 
+// Accounts that can only look are refused anything that would change data. Signing in and
+// their own password and preferences are under /auth, which this doesn't cover.
+// A key for a service account (one that has no password, so can't sign in) is limited by
+// the sections its key was given instead.
+const requireEditAccess = async (req, res, next) => {
+    try {
+        if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || canEdit(req.user)) return next();
+        if (req.apiKey && !(await User.scope('withPassword').findByPk(req.user.id)).password_hash) return next();
+        return res.status(403).json({ status: 403, message: 'Your account can view records but not change them.' });
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Use after requireAuth on routes that create or change records. The server, not the
 // browser, decides who made a change: this overwrites any audit fields in the body.
 // On anything but a create, added_by is removed so an update can't rewrite the original author.
@@ -127,4 +143,4 @@ const stampAuditFields = (req, res, next) => {
     next();
 };
 
-module.exports = { requireAuth, requireRole, stampAuditFields, publicUser, auditName, isActive };
+module.exports = { requireAuth, requireEditAccess, requireRole, stampAuditFields, publicUser, auditName, isActive };

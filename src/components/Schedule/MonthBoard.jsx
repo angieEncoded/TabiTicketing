@@ -1,6 +1,7 @@
 import OnCallStrip from './OnCallStrip'
 import { clock, companyLabel, covers, dayLabel, timeLabel, whereLabel } from './scheduleDates'
 import classes from './WeekBoard.module.css'
+import CanEdit from '../Display/CanEdit'
 
 
 // How many entries a day lists before the rest are folded into "+2 more"
@@ -42,7 +43,9 @@ const MonthBoard = ({ board, weeks, month, today, person, onAdd, onOpen, onShowW
                       <button type="button" className={classes.date} title={`Show the week of ${dayLabel(day)}`} onClick={() => onShowWeek(day)}>
                         {Number(day.slice(8))}{day === today && ' (today)'}
                       </button>
-                      <button type="button" className={`${classes.add} ${classes.corner}`} aria-label={add} title={add} onClick={() => onAdd(day)}>+</button>
+                      <CanEdit>
+                        <button type="button" className={`${classes.add} ${classes.corner}`} aria-label={add} title={add} onClick={() => onAdd(day)}>+</button>
+                      </CanEdit>
                     </div>
                     {special && <span className={classes.companyDay}>{companyLabel(special)}</span>}
                     {entries.slice(0, SHOWN).map(entry =>

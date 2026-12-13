@@ -187,7 +187,7 @@ const deletedRoutes = require("./routes/deleted");
 const authRoutes = require("./routes/auth");
 const vendorRoutes = require("./routes/vendors");
 const serverRoutes = require("./routes/servers");
-const { requireAuth, stampAuditFields } = require('./util/auth');
+const { requireAuth, requireEditAccess, stampAuditFields } = require('./util/auth');
 const checkUniqueEmails = require("./util/checkUniqueEmails");
 
 // basics
@@ -297,6 +297,8 @@ api.use((req, res, next) => {
     }
     next();
 });
+
+api.use(requireEditAccess);
 
 // Settings the browser needs, e.g. so upload forms can refuse an oversized file before sending it
 api.get('/settings', (req, res) => {

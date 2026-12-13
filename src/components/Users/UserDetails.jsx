@@ -23,6 +23,10 @@ const send = async (url, method, body = {}) => {
   }
 };
 
+// the same rule the server applies, in words
+export const accessName = user => ['MGMT', 'SYSADMIN'].includes(user.role) ? 'Full'
+  : ['1', 'true'].includes(String(user.is_technician)) ? 'Can edit' : 'View only';
+
 export const roleTitle = value => roles.find(role => role.value === value)?.title ?? value;
 
 
@@ -141,6 +145,7 @@ const UserDetails = ({ id, onChanged }) => {
     <>
       <div className="mb-3">
         <div><span className="text-muted">Role:</span> {roleTitle(user.role)}{['1', 'true'].includes(String(user.is_technician)) && ' · Technician'}</div>
+        <div><span className="text-muted">Access:</span> {accessName(user)}</div>
         {user.job_title && <div><span className="text-muted">Job title:</span> {user.job_title}</div>}
         <div><span className="text-muted">Status:</span> {active ? 'Active' : 'Inactive'}</div>
         <div><span className="text-muted">Last signed in:</span> {user.last_login ? new Date(user.last_login).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : 'Never'}</div>

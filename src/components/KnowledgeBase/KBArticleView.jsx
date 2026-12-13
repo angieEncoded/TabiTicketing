@@ -8,6 +8,7 @@ import ErrorAlert from '../ErrorAlert/ErrorAlert';
 import KBEditor from './KBEditor';
 import { kbRequest, formatDate, authorName, splitTags } from './kbApi';
 import classes from './kb.module.css';
+import CanEdit from '../Display/CanEdit'
 
 const KBArticleView = ({ articleId }) => {
 
@@ -79,12 +80,14 @@ const KBArticleView = ({ articleId }) => {
       <div className="d-flex flex-wrap align-items-center gap-2 mb-3">
         <Buttontabi type="button" buttonClass="secondary" title={<><i className="las la-arrow-left"></i> Back</>}
           onClick={() => navigate('/knowledge-base')} />
-        <div className="ms-auto d-flex gap-1">
-          <Buttontabi type="button" buttonClass="logo" title={<><i className="las la-edit"></i> Edit</>}
-            onClick={() => navigate(`/knowledge-base/${article.id}/edit`)} />
-          <Buttontabi type="button" buttonClass="warning" title={<><i className="las la-trash"></i> Delete</>}
-            onClick={() => setShowDeleteModal(true)} />
-        </div>
+        <CanEdit>
+          <div className="ms-auto d-flex gap-1">
+            <Buttontabi type="button" buttonClass="logo" title={<><i className="las la-edit"></i> Edit</>}
+              onClick={() => navigate(`/knowledge-base/${article.id}/edit`)} />
+            <Buttontabi type="button" buttonClass="warning" title={<><i className="las la-trash"></i> Delete</>}
+              onClick={() => setShowDeleteModal(true)} />
+          </div>
+        </CanEdit>
       </div>
 
       <article className="form-background">

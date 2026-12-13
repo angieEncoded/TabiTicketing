@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { toast } from 'react-toastify'
 import { getSelectedCustomerData, getAllCustomers } from '../../util/helperFunctions'
+import { useCanEdit } from './CanEdit'
 
 
 // A "Delete" link that asks before it does anything. The record is only marked as
@@ -14,6 +15,7 @@ const DeleteLink = ({ url, what, detail, note, label = 'Delete', customerId, onD
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const dispatch = useDispatch();
+  const canEdit = useCanEdit();
 
   // The question is taller than the link, so near the bottom of a window its buttons
   // would open out of sight. Scroll just far enough to show them.
@@ -51,6 +53,8 @@ const DeleteLink = ({ url, what, detail, note, label = 'Delete', customerId, onD
       setConfirming(false);
     }
   };
+
+  if (!canEdit) return null;
 
   return (
     // clicks stay here, so deleting a table row doesn't also open it

@@ -7,6 +7,7 @@ import PictureForm from '../Forms/PictureForm';
 import TicketForm from '../Forms/TicketForm';
 import FirewallForm from '../Forms/FirewallForm';
 import AddServer from '../Servers/AddServer';
+import CanEdit from '../Display/CanEdit'
 
 const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
 
@@ -36,17 +37,17 @@ const CustomerButtons = ({ recordType, openNewTab, onViewTickets }) => {
     <>
 
       <div className="ms-start d-grid gap-2 d-md-block mb-3">
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Address')} disabled={currentComponent === 'Address'}>Add Address</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Contact')} disabled={currentComponent === 'Contact'}>Add Contact</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Equipment')} disabled={currentComponent === 'Equipment'}>Add Equipment</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Firewall')} disabled={currentComponent === 'Firewall'}>Add Firewall</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Server')} disabled={currentComponent === 'Server'}>Add Server</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('License')} disabled={currentComponent === 'License'} >Add License</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Picture')} disabled={currentComponent === 'Picture'}>Add Picture</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Ticket')} disabled={currentComponent === 'Ticket'} >Add Ticket</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled >Add Project</button>
+        <CanEdit>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Address')} disabled={currentComponent === 'Address'}>Add Address</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Contact')} disabled={currentComponent === 'Contact'}>Add Contact</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Equipment')} disabled={currentComponent === 'Equipment'}>Add Equipment</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Firewall')} disabled={currentComponent === 'Firewall'}>Add Firewall</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Server')} disabled={currentComponent === 'Server'}>Add Server</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('License')} disabled={currentComponent === 'License'} >Add License</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Picture')} disabled={currentComponent === 'Picture'}>Add Picture</button>
+          <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={() => handleButton('Ticket')} disabled={currentComponent === 'Ticket'} >Add Ticket</button>
+        </CanEdit>
         <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" onClick={onViewTickets} disabled={!onViewTickets}>View all Tickets</button>
-        <button className="btn btn-sm btn-tabi-logo mx-1 mb-3" disabled>View all Projects</button>
       </div>
 
 

@@ -9,6 +9,7 @@ import { Line, PersonDetails } from '../Vendors/ContactLines'
 import { linkFields, webAddress } from '../Vendors/vendorFields'
 import { useHistory } from '../History/useHistory'
 import urls from '../../util/apiPaths.json'
+import CanEdit from '../Display/CanEdit'
 
 
 // The vendors this customer uses, with what someone on the phone with them needs.
@@ -79,7 +80,9 @@ const Vendors = ({ customerId, active }) => {
                     {vendor.vendor_contacts.map(person =>
                       <div className="border-top mt-2 pt-2" key={person.id}><PersonDetails person={person} /></div>)}
                     <div className="d-flex justify-content-end gap-3 mt-2">
-                      <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${vendor.name} details for this customer`} onClick={() => setEditing(link.id)}>Edit account</button>
+                      <CanEdit>
+                        <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${vendor.name} details for this customer`} onClick={() => setEditing(link.id)}>Edit account</button>
+                      </CanEdit>
                       <DeleteLink url={`${urls.vendorAPI}/links/${link.id}`} what={`the link to ${vendor.name}`} label="Unlink" onDeleted={reload} />
                     </div>
                   </div>
@@ -103,7 +106,9 @@ const Vendors = ({ customerId, active }) => {
           ]} />
         :
         <div className="text-center">
-          <Buttontabi type="button" buttonClass="logo btn-sm" title="Link a vendor" onClick={startLinking} />
+          <CanEdit>
+            <Buttontabi type="button" buttonClass="logo btn-sm" title="Link a vendor" onClick={startLinking} />
+          </CanEdit>
         </div>
       }
     </div>

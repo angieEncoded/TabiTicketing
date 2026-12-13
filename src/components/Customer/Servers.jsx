@@ -7,6 +7,7 @@ import ServerCard from '../Servers/ServerCard'
 import ServerForm from '../Servers/ServerForm'
 import ServerTable from '../Servers/ServerTable'
 import urls from '../../util/apiPaths.json'
+import CanEdit from '../Display/CanEdit'
 
 
 // A customer's servers: a quick look on the Home tab, and everything about them, with
@@ -70,7 +71,9 @@ const Servers = ({ customer, active, summary, onShowDetails }) => {
             <ServerForm customerId={customer.id} servers={servers} onSaved={saved} onCancel={() => setEditing('')} />
             :
             <div className="text-center">
-              <Buttontabi type="button" buttonClass="logo btn-sm" title="Add a server" onClick={() => setEditing('new')} />
+              <CanEdit>
+                <Buttontabi type="button" buttonClass="logo btn-sm" title="Add a server" onClick={() => setEditing('new')} />
+              </CanEdit>
             </div>
           }
         </>

@@ -9,6 +9,7 @@ import ScheduleForm from '../components/Schedule/ScheduleForm'
 import WeekBoard from '../components/Schedule/WeekBoard'
 import { addDays, addMonths, covers, dayLabel, isWeekend, lastFriday, mondayOf, monthWeeks, startingWeek, toDay } from '../components/Schedule/scheduleDates'
 import urls from '../util/apiPaths.json'
+import CanEdit, { useCanEdit } from '../components/Display/CanEdit'
 
 
 // Who's where, by the week or by the month
@@ -24,6 +25,7 @@ const TabiCalendar = () => {
   const [alwaysWeekends, setAlwaysWeekends] = useState(false);
   const [person, setPerson] = useState(''); // month view can show one person
   const latest = useRef('');
+  const canEdit = useCanEdit();
 
   const weeks = view === 'month' ? monthWeeks(month) : [[0, 1, 2, 3, 4, 5, 6].map(n => addDays(monday, n))];
   const from = weeks[0][0];
@@ -59,7 +61,7 @@ const TabiCalendar = () => {
     // a month starting on a Saturday would otherwise open with a row of last month
     .filter(days => view === 'week' || days.some(day => day.startsWith(month)));
 
-  const mayChange = userId => board.canScheduleOthers || userId === board.me;
+  const mayChange = userId => canEdit && (board.canScheduleOthers || userId === board.me);
   const addEntry = (userId, day) => setEditing({ userId, scheduled_date: day, type: board.defaultType });
   const pickOnCall = board.canScheduleOthers ? friday => setRotationFrom(friday) : undefined;
 
@@ -135,7 +137,9 @@ const TabiCalendar = () => {
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setRotationFrom(lastFriday(from > today ? from : today))}>On-call rotation</button>
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setShowCompanyDays(true)}>Holidays &amp; early outs</button>
             </>}
-          <button type="button" className="btn btn-sm btn-tabi-logo" onClick={newEntry}>Add entry</button>
+          <CanEdit>
+            <button type="button" className="btn btn-sm btn-tabi-logo" onClick={newEntry}>Add entry</button>
+          </CanEdit>
         </div>
       </div>
 
@@ -152,13 +156,15 @@ const TabiCalendar = () => {
           <input id="board-weekends" type="checkbox" className="form-check-input" checked={alwaysWeekends} onChange={e => setAlwaysWeekends(e.target.checked)} />
           <label htmlFor="board-weekends" className="form-check-label">Show weekends</label>
         </div>
-        <label className="d-flex align-items-center gap-2 mb-0">
-          My new entries start as
-          <select className="form-select form-select-sm w-auto" value={board.defaultType} onChange={e => changeDefault(e.target.value)}>
-            <option value="ONSITE">On site</option>
-            <option value="REMOTE">Remote</option>
-          </select>
-        </label>
+          <CanEdit>
+            <label className="d-flex align-items-center gap-2 mb-0">
+              My new entries start as
+              <select className="form-select form-select-sm w-auto" value={board.defaultType} onChange={e => changeDefault(e.target.value)}>
+                <option value="ONSITE">On site</option>
+                <option value="REMOTE">Remote</option>
+              </select>
+            </label>
+          </CanEdit>
       </div>
 
       {view === 'week' ?

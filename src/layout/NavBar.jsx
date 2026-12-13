@@ -14,6 +14,7 @@ import { authenticationActions } from '../store/AuthenticationSlice'
 import { logout } from '../util/authApi'
 import ChangePasswordModal from '../components/Authentication/ChangePasswordModal'
 import QuickTicket from '../components/Ticket/QuickTicket'
+import CanEdit from '../components/Display/CanEdit'
 
 const NavBar = () => {
 
@@ -65,7 +66,9 @@ const NavBar = () => {
                             <Link className="nav-link" to="/open-tasks">Open Tasks</Link>
                             <Link className="nav-link" to="/customers">Customers</Link>
                             <Link className="nav-link" to="/vendors">Vendor Info</Link>
-                            <QuickTicket />
+                            <CanEdit>
+                              <QuickTicket />
+                            </CanEdit>
                         </Nav>
                         
 

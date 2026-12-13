@@ -6,7 +6,7 @@ import UserForm from '../components/Forms/UserForm'
 import HistoryTable from '../components/History/HistoryTable'
 import { useHistory } from '../components/History/useHistory'
 import LargeModal from '../components/Modal/LargeModal'
-import UserDetails, { roleTitle } from '../components/Users/UserDetails'
+import UserDetails, { accessName, roleTitle } from '../components/Users/UserDetails'
 import urls from '../util/apiPaths.json'
 
 
@@ -17,6 +17,7 @@ const columns = [
   { id: 'email', header: 'Work email', accessorFn: row => row.work_email },
   { id: 'role', header: 'Role', accessorFn: row => roleTitle(row.role) },
   { id: 'tech', header: 'Technician', accessorFn: row => ['1', 'true'].includes(String(row.is_technician)) ? 'Yes' : 'No' },
+  { id: 'access', header: 'Access', accessorFn: accessName },
   { id: 'status', header: 'Status', accessorFn: row => isActive(row) ? 'Active' : 'Inactive' },
   { id: 'seen', header: 'Last signed in', accessorFn: row => row.last_login ? new Date(row.last_login).toLocaleDateString('en-US', { dateStyle: 'medium' }) : 'Never' },
 ];

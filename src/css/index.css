@@ -323,3 +323,6 @@ a {
   .tabi-container .mt-5 { margin-top: 0 !important; }
   .report-sheet { border: 0 !important; padding: 0 !important; }
 }
+
+/* view only accounts: no pencils. Projects are hidden until that work is done. */
+html[data-view-only] .las.la-edit { display: none !important; }

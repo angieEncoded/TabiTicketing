@@ -4,6 +4,7 @@ import { Line } from '../Vendors/ContactLines'
 import { serverTypes, showDay, supportEnds } from './serverInfo'
 import { Address, Roles, Warnings } from './ServerParts'
 import urls from '../../util/apiPaths.json'
+import CanEdit from '../Display/CanEdit'
 
 // A titled column that only appears when something in it is filled in
 const Group = ({ title, values, children }) => values.some(Boolean) ?
@@ -63,7 +64,9 @@ const ServerCard = ({ server: s, onEdit, onDeleted }) => {
         {s.notes && <details className="mt-2"><summary>Notes</summary><RichTextDisplay value={s.notes} /></details>}
 
         <div className="d-flex justify-content-end gap-3 mt-2">
-          <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${s.name}`} onClick={onEdit}>Edit</button>
+          <CanEdit>
+            <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${s.name}`} onClick={onEdit}>Edit</button>
+          </CanEdit>
           <DeleteLink url={`${urls.serverAPI}/${s.id}`} what={s.name} onDeleted={onDeleted} />
         </div>
       </div>

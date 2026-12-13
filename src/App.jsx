@@ -33,6 +33,7 @@ import EditKnowledgeArticle from './pages/EditKnowledgeArticle';
 import Vendors from './pages/Vendors';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
+import CanEdit, { useCanEdit, ViewOnlyNotice } from './components/Display/CanEdit'
 
 const router = createBrowserRouter([
   {
@@ -42,14 +43,14 @@ const router = createBrowserRouter([
     children: [
       { path: "/", element: <Home /> },
       { path: "/customers", element: <CustomerTable />  },
-      { path: "/add-customer", element: <AddCustomer /> },
+      { path: "/add-customer", element: <CanEdit otherwise={<ViewOnlyNotice />}><AddCustomer /></CanEdit> },
       { path: "/manage-users", element: <ManageUsers /> },
       { path: "/calendar", element: <TabiCalendar /> },
       { path: "/reports", element: <Reports /> },
       { path: "/knowledge-base", element: <KnowledgeBase /> },
-      { path: "/knowledge-base/new", element: <EditKnowledgeArticle /> },
+      { path: "/knowledge-base/new", element: <CanEdit otherwise={<ViewOnlyNotice />}><EditKnowledgeArticle /></CanEdit> },
       { path: "/knowledge-base/:id", element: <KnowledgeArticle /> },
-      { path: "/knowledge-base/:id/edit", element: <EditKnowledgeArticle /> },
+      { path: "/knowledge-base/:id/edit", element: <CanEdit otherwise={<ViewOnlyNotice />}><EditKnowledgeArticle /></CanEdit> },
       { path: "/settings", element: <Settings /> },
       { path: "/profile", element: <Profile /> },
       { path: "/history", element: <History /> },
@@ -69,6 +70,7 @@ function App() {
 
   const { isAuthenticated, sessionChecked, user } = useSelector((store) => store.auth);
   const dispatch = useDispatch();
+  const canEdit = useCanEdit();
 
   // On load, ask the server whether we still have a valid session (e.g. after a page refresh)
   useEffect(() => {
@@ -85,6 +87,11 @@ function App() {
   useEffect(() => {
     if (user?.theme) applyTheme(user.theme);
   }, [user?.theme]);
+
+  // the pencil icons are all over, so the stylesheet hides them for view only accounts
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-view-only', !canEdit);
+  }, [canEdit]);
 
   if (!sessionChecked) {
     return <Loading />;

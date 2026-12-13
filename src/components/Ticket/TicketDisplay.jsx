@@ -13,6 +13,7 @@ import TicketHistory from './TicketHistory.jsx'
 import Buttontabi from '../Button/Buttontabi.jsx'
 import TicketContactInfo from './TicketContactInfo.jsx'
 import TicketVisits from '../Schedule/TicketVisits.jsx'
+import CanEdit from '../Display/CanEdit'
 
 const TicketDisplay = ({ id }) => {
 
@@ -68,10 +69,12 @@ const TicketDisplay = ({ id }) => {
                     <TicketDetails />
                     <TicketComments />
 
-                    <h5 className="text-center noticaText">Ticket Actions</h5>
-                    <hr></hr>
+                    <CanEdit>
+                        <h5 className="text-center noticaText">Ticket Actions</h5>
+                        <hr></hr>
 
-                    <StartTicketTask />
+                        <StartTicketTask />
+                    </CanEdit>
 
                     {/* <TicketTimes /> */}
                     {/* <TicketHistory /> */}

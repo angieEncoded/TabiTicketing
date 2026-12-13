@@ -9,6 +9,7 @@ import { allTags, tagsOf } from '../components/Vendors/tags'
 import VendorCard from '../components/Vendors/VendorCard'
 import VendorDetails from '../components/Vendors/VendorDetails'
 import urls from '../util/apiPaths.json'
+import CanEdit from '../components/Display/CanEdit'
 
 
 // what the search box looks through: the vendor itself, and separately who uses them
@@ -67,7 +68,9 @@ const Vendors = () => {
         <input type="search" className="form-control w-auto flex-grow-1" style={{ maxWidth: '26rem' }}
           aria-label="Search vendors" placeholder="Search vendors, people, customers..."
           value={search} onChange={e => setSearch(e.target.value)} />
-        <Buttontabi type="button" buttonClass="logo" title="Add vendor" onClick={() => setAdding(true)} disabled={adding} />
+        <CanEdit>
+          <Buttontabi type="button" buttonClass="logo" title="Add vendor" onClick={() => setAdding(true)} disabled={adding} />
+        </CanEdit>
       </div>
 
       {tags.length > 0 &&

@@ -4,6 +4,7 @@ import AddTicketComment from './AddTicketComment.jsx';
 import ClampedRichText from '../RichText/ClampedRichText';
 import { toPlainText } from '../RichText/richText';
 import classes from './comments.module.css';
+import CanEdit from '../Display/CanEdit'
 
 const FIRST_SHOWN = 3;
 const MORE_EACH_TIME = 5;
@@ -79,7 +80,9 @@ const TicketComments = () => {
         }
       </div>
 
-      <AddTicketComment />
+      <CanEdit>
+        <AddTicketComment />
+      </CanEdit>
 
       {comments.length < 1 && <p className="text-center tabi-text-light">There are no comments on this ticket</p>}
       {comments.length > 0 && matches.length < 1 && <p className="text-center">No comments match your search.</p>}

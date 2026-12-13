@@ -18,6 +18,7 @@ const VendorContact = require("../models/VendorContact");
 const CustomerVendor = require("../models/CustomerVendor");
 const Server = require("../models/Server");
 const { auditName } = require('../util/auth');
+const { canEdit } = require('../util/access');
 const { SCHEDULERS } = require('../util/scheduling');
 
 // /deleted
@@ -94,7 +95,7 @@ router.get("/", async (req, res, next) => {
                 customer: record.customer?.customer_name ?? null,
                 deletedAt: record.deletedAt,
                 deletedBy: record.updated_by,
-                canRestore: mayRestore(req.user, record),
+                canRestore: canEdit(req.user) && mayRestore(req.user, record),
             }));
         }));
 
