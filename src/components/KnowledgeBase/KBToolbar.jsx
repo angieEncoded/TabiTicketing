@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $createParagraphNode,
@@ -9,6 +9,7 @@ import {
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_LOW,
   FORMAT_TEXT_COMMAND,
+  KEY_DOWN_COMMAND,
   REDO_COMMAND,
   SELECTION_CHANGE_COMMAND,
   UNDO_COMMAND,
@@ -58,6 +59,31 @@ const normalizeUrl = (url) => {
 const KBToolbar = () => {
 
   const [editor] = useLexicalComposerContext();
+  const toolbar = useRef(null);
+
+  // Tab goes past the toolbar, straight to the writing area. Alt+F10 in the writing area comes
+  // here, the arrows move along it, and Escape goes back.
+  const controls = () => [...toolbar.current.querySelectorAll('button:not(:disabled), select')];
+  const onToolbarKey = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation(); // or a window the editor is in would close
+      editor.focus();
+      return;
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault(); // the block type list would otherwise change as you pass it
+    const all = controls();
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+  };
+
+  useEffect(() => editor.registerCommand(KEY_DOWN_COMMAND, event => {
+    if (!event.altKey || event.key !== 'F10') return false;
+    event.preventDefault();
+    controls()[0].focus();
+    return true;
+  }, COMMAND_PRIORITY_LOW), [editor]);
 
   const [blockType, setBlockType] = useState('paragraph');
   const [activeFormats, setActiveFormats] = useState({});
@@ -178,20 +204,20 @@ const KBToolbar = () => {
   const buttonClass = (isActive) => `${classes.toolbarButton} ${isActive ? classes.toolbarButtonActive : ''}`;
 
   return (
-    <div className={classes.toolbar}>
+    <div className={classes.toolbar} ref={toolbar} role="toolbar" aria-label="Formatting (Alt+F10)" onKeyDown={onToolbarKey}>
 
-      <button type="button" className={classes.toolbarButton} title="Undo (Ctrl+Z)" aria-label="Undo"
+      <button type="button" className={classes.toolbarButton} title="Undo (Ctrl+Z)" aria-label="Undo" tabIndex={-1}
         disabled={!canUndo} onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}>
         <i className="las la-undo"></i>
       </button>
-      <button type="button" className={classes.toolbarButton} title="Redo (Ctrl+Y)" aria-label="Redo"
+      <button type="button" className={classes.toolbarButton} title="Redo (Ctrl+Y)" aria-label="Redo" tabIndex={-1}
         disabled={!canRedo} onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}>
         <i className="las la-redo"></i>
       </button>
 
       <span className={classes.toolbarDivider}></span>
 
-      <select className={`form-select form-select-sm ${classes.blockSelect}`} aria-label="Block type"
+      <select className={`form-select form-select-sm ${classes.blockSelect}`} aria-label="Block type" tabIndex={-1}
         value={blockTypeOptions.some((option) => option.value === blockType) ? blockType : 'paragraph'}
         onChange={(e) => formatBlock(e.target.value)}>
         {blockTypeOptions.map((option) => (
@@ -202,7 +228,7 @@ const KBToolbar = () => {
       <span className={classes.toolbarDivider}></span>
 
       {textFormats.map(({ format, icon, title }) => (
-        <button key={format} type="button" className={buttonClass(activeFormats[format])} title={title} aria-label={title}
+        <button key={format} type="button" className={buttonClass(activeFormats[format])} title={title} aria-label={title} tabIndex={-1}
           aria-pressed={!!activeFormats[format]}
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}>
           <i className={icon}></i>
@@ -211,15 +237,15 @@ const KBToolbar = () => {
 
       <span className={classes.toolbarDivider}></span>
 
-      <button type="button" className={buttonClass(blockType === 'bullet')} title="Bulleted List" aria-label="Bulleted List"
+      <button type="button" className={buttonClass(blockType === 'bullet')} title="Bulleted List" aria-label="Bulleted List" tabIndex={-1}
         onClick={() => formatBlock('bullet')}>
         <i className="las la-list-ul"></i>
       </button>
-      <button type="button" className={buttonClass(blockType === 'number')} title="Numbered List" aria-label="Numbered List"
+      <button type="button" className={buttonClass(blockType === 'number')} title="Numbered List" aria-label="Numbered List" tabIndex={-1}
         onClick={() => formatBlock('number')}>
         <i className="las la-list-ol"></i>
       </button>
-      <button type="button" className={buttonClass(isLink)} title={isLink ? 'Remove Link' : 'Insert Link'} aria-label="Link"
+      <button type="button" className={buttonClass(isLink)} title={isLink ? 'Remove Link' : 'Insert Link'} aria-label="Link" tabIndex={-1}
         onClick={toggleLink}>
         <i className={isLink ? 'las la-unlink' : 'las la-link'}></i>
       </button>
