@@ -24,7 +24,7 @@ const Settings = () => {
       }
 
       <h4 className="baskerville-font">Drop-down lists</h4>
-      <p className="text-muted">What the forms offer to choose from. Renaming or removing something leaves records already saved as they are, except that renaming a picture location renames it on the pictures too.</p>
+      <p className="text-muted">What the forms offer to choose from. Renaming or removing something leaves records already saved as they are, except that a new name for a picture location, ticket status or ticket type shows on the pictures and tickets that have it.</p>
 
       {!result && <Loading />}
       {result &&

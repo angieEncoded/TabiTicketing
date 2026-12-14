@@ -4,6 +4,8 @@ const Contact = require("../models/Contact")
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewContact } = require("../util/validationHelpers")
+const { contactSchema } = require('../util/validationSchemas');
+const updateRecord = require('../util/updateRecord');
 
 // /contacts
 
@@ -63,6 +65,9 @@ router.post('/:recordType/:id', validateNewContact, async (req,res,next)=> {
 
 })
 
+
+
+router.put('/:id', updateRecord(Contact, contactSchema));
 
 
 // Marked as deleted, not removed

@@ -8,7 +8,7 @@ module.exports = {
         const { LISTS } = require('../util/pickLists');
         for (const [list, { defaults }] of Object.entries(LISTS)) {
             if (await PickList.count({ where: { list }, paranoid: false })) continue;
-            await PickList.bulkCreate(defaults.map(name => ({ list, name, uuid: randomUUID(), added_by: 'setup', updated_by: 'setup' })));
+            await PickList.bulkCreate(defaults.map(entry => ({ list, ...(typeof entry === 'string' ? { name: entry } : entry), uuid: randomUUID(), added_by: 'setup', updated_by: 'setup' })));
         }
     },
 };

@@ -5,6 +5,8 @@ const { Op } = require('sequelize');
 const logger = require('../util/logger');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewLicense } = require("../util/validationHelpers")
+const { licenseSchema } = require('../util/validationSchemas');
+const updateRecord = require('../util/updateRecord');
 const { stampAuditFields } = require('../util/auth');
 const { customerUploadStorage, uploadLimits } = require('../util/uploads');
 const multer = require('multer')
@@ -97,6 +99,11 @@ router.post('/:recordType/:id', upload.single('license_file'), stampAuditFields,
 
 
 
+
+
+// the customer's id is in the address so a replacement file lands in their folder
+router.put('/:recordType/:id/:recordId', upload.single('license_file'), stampAuditFields,
+  updateRecord(License, licenseSchema, { dates: ['sold_date', 'purchase_date', 'expires', 'end_of_life'], file: 'license_file', owned: true }));
 
 
 // Marked as deleted, not removed

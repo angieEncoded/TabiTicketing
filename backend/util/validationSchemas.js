@@ -167,7 +167,7 @@ module.exports.licenseSchema = Joi.object({
     customer_name: Joi.string().required(),
     license_file: Joi.object({
         mimetype: Joi.string().valid('image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'text/plain').required(),
-        size: Joi.number().max(5 * 1024 * 1024).required(), // 5MB limit
+        size: Joi.number().required(), // the upload limit is enforced by multer
     }).unknown(true), // Allow other multer properties
     added_by: Joi.string().required(),
     updated_by: Joi.string().required(),

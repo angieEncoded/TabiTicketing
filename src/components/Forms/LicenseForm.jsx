@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form"
 import { useState, useEffect } from "react";
 import Buttontabi from "../Button/Buttontabi";
 import regexPatterns from "../../util/regexPatterns";
+import formDefaults from "../../util/formDefaults";
 import { toast } from "react-toastify";
 import usStates from '../../util/usStates.json';
 import countries from '../../util/countries.json';
@@ -15,10 +16,13 @@ import RichTextField from '../RichText/RichTextField';
 import usePickList from '../../hooks/usePickList';
 
 
-const LicenseForm = ({recordType, closeComponent}) => {
+const FIELDS = ['product_name', 'vendor_name', 'sold_date', 'purchase_date', 'expires', 'license_key', 'email_of_record', 'end_of_life', 'notes'];
+const DATES = ['sold_date', 'purchase_date', 'expires', 'end_of_life'];
+
+const LicenseForm = ({recordType, closeComponent, record }) => {
 
     const [isPending, setIsPending] = useState(false);
-    const publishers = usePickList('software_vendor');
+    const publishers = usePickList('software_vendor', record?.vendor_name);
     const { maxMb, validateFileSize } = useUploadLimit();
 
     const selectedCustomer = useSelector(state => state.scust.customer);
@@ -36,6 +40,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
     } = useForm({
         mode: 'onChange',
+        defaultValues: formDefaults(record, FIELDS, DATES),
     })
 
 
@@ -69,8 +74,8 @@ const LicenseForm = ({recordType, closeComponent}) => {
 
         try {
 
-            const results = await fetch(`${urls.licenseAPI}/${recordType}/${selectedCustomer.id}`, {
-                method: "POST",
+            const results = await fetch(record ? `${urls.licenseAPI}/${recordType}/${selectedCustomer.id}/${record.id}` : `${urls.licenseAPI}/${recordType}/${selectedCustomer.id}`, {
+                method: record ? "PUT" : "POST",
                 body: formData
             })
 
@@ -87,7 +92,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
  
             // Successful submit
             if (serverResponse.status == "200") {
-                toast.success(`Successfully added a new license for ${selectedCustomer.customer_name}`);
+                toast.success(record ? 'Changes saved.' : `Successfully added a new license for ${selectedCustomer.customer_name}`);
 
                 // Refresh the selected customer
                 if(recordType === 'customer'){
@@ -131,7 +136,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Product Name</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('product_name', { required: true, pattern: regexPatterns.alphaNumeric })} className={errors.product_name && dirtyFields.product_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Product Name: (Required)"} />
+                                <input {...register('product_name', { required: true })} className={errors.product_name && dirtyFields.product_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Product Name: (Required)"} />
                             </div>
                         </div>
 
@@ -145,7 +150,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
                                 {publishers &&
                                   <select {...register('vendor_name', { required: true })} 
                                   className={errors.vendor_name && dirtyFields.vendor_name ? 'form-select is-invalid' : 'form-select'}
-                                  defaultValue={'Microsystems'}
+                                  defaultValue={record?.vendor_name ?? 'Microsystems'}
                                   >
                                     {publishers.map(name => <option key={name} value={name}>{name}</option>)}
                                   </select>
@@ -189,7 +194,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">License Key</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('license_key', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.license_key && dirtyFields.license_key ? 'form-control is-invalid' : 'form-control'} placeholder={"License Key: (Optional)"} />
+                                <input {...register('license_key', { required: false })} className={errors.license_key && dirtyFields.license_key ? 'form-control is-invalid' : 'form-control'} placeholder={"License Key: (Optional)"} />
                             </div>
                         </div> 
 
@@ -200,6 +205,7 @@ const LicenseForm = ({recordType, closeComponent}) => {
                             </div>
                             <div className="col-12 col-md-9">
                                 <input type='file' accept="image/jpeg,image/png,image/gif,text/plain,application/pdf" {...register('license_file', { required: false, validate: validateFileSize })} className={errors.license_file ? 'form-control is-invalid' : 'form-control'} />
+                                {record?.license_file && <div className="form-text">Leave empty to keep the current file.</div>}
                                 {errors.license_file?.message
                                     ? <div className="invalid-feedback d-block">{errors.license_file.message}</div>
                                     : <div className="form-text">Optional. PDF, text, JPEG, PNG or GIF, up to {maxMb} MB.</div>}
@@ -241,9 +247,9 @@ const LicenseForm = ({recordType, closeComponent}) => {
 
                         <div className={"text-end"}>
                             <div>
-                                <Buttontabi type='button' buttonClass={'warning float-start'} title={"Cancel and close"} onClick={() => cancelTask()} />
-                                <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />
-                                <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save License" : "Submitting..."} disabled={!isValid} />
+                                <Buttontabi type='button' buttonClass={'warning float-start'} title={record ? "Cancel" : "Cancel and close"} onClick={() => cancelTask()} />
+                                {!record && <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />}
+                                <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? record ? "Save changes" : "Save License" : "Submitting..."} disabled={!isValid && !errors.root} />
                             </div>
                         </div>
                     </form>

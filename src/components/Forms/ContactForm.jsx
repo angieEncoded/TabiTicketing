@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form"
 import { useState, useEffect } from "react";
 import Buttontabi from "../Button/Buttontabi";
 import regexPatterns from "../../util/regexPatterns";
+import formDefaults from "../../util/formDefaults";
 import { toast } from "react-toastify";
 import usStates from '../../util/usStates.json';
 import countries from '../../util/countries.json';
@@ -14,8 +15,10 @@ import PhoneInput from 'react-phone-number-input/react-hook-form-input';
 import RichTextField from '../RichText/RichTextField';
 import usePickList from '../../hooks/usePickList';
 
-const ContactForm = ({ recordType, closeComponent }) => {
-    const salutations = usePickList('salutation');
+const FIELDS = ['salutation', 'first_name', 'middle_name', 'last_name', 'work_phone', 'extension', 'cell_phone', 'fax', 'job_title', 'email', 'notes'];
+
+const ContactForm = ({ recordType, closeComponent, record }) => {
+    const salutations = usePickList('salutation', record?.salutation);
 
     const [isPending, setIsPending] = useState(false);
     const selectedCustomer = useSelector(state => state.scust.customer);
@@ -28,10 +31,12 @@ const ContactForm = ({ recordType, closeComponent }) => {
         reset,
         control,
         clearErrors,
+        setError,
         formState,
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
     } = useForm({
         mode: 'onChange',
+        defaultValues: formDefaults(record, FIELDS),
     })
 
 
@@ -52,8 +57,8 @@ const ContactForm = ({ recordType, closeComponent }) => {
 
         try {
 
-            const results = await fetch(`${urls.contactAPI}/${recordType}/${selectedCustomer.id}`, {
-                method: "POST",
+            const results = await fetch(record ? `${urls.contactAPI}/${record.id}` : `${urls.contactAPI}/${recordType}/${selectedCustomer.id}`, {
+                method: record ? "PUT" : "POST",
                 headers: {
                     "Content-Type": 'application/json'
                 },
@@ -65,6 +70,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
             if (!results.ok) {
                 // !!! TODO - logging here
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`${results.status}:${results.statusText}`);
                 return;
             }
@@ -75,12 +81,13 @@ const ContactForm = ({ recordType, closeComponent }) => {
             if (serverResponse.error && serverResponse.error.length > 1) {
                 // !!! TODO - logging here
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`Server responded with: ${serverResponse.error}`);
                 return;
             }
 
             if (serverResponse.status == "200") {
-                toast.success(`Successfully added new contact for ${selectedCustomer.customer_name}`);
+                toast.success(record ? 'Changes saved.' : `Successfully added new contact for ${selectedCustomer.customer_name}`);
 
                 // Refresh the selected customer
                 if (recordType === 'customer') {
@@ -92,12 +99,14 @@ const ContactForm = ({ recordType, closeComponent }) => {
                 return;
             } else {
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`${serverResponse.status} ${serverResponse.message}`);
                 return;
             }
         } catch (error) { // will capture if the server is down
             setIsPending(false)
             // console.log(error)
+            setError("root.serverError", { type: "500" }) // keeps the form
             toast.error(`${error.message} - is the server down?`)
         }
     }
@@ -130,7 +139,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">First Name</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <input {...register('first_name', { required: true, pattern: regexPatterns.alphaNumeric })} className={errors.first_name && dirtyFields.first_name ? 'form-control is-invalid' : 'form-control'} placeholder={"First Name: (Required)"} />
+                                    <input {...register('first_name', { required: true })} className={errors.first_name && dirtyFields.first_name ? 'form-control is-invalid' : 'form-control'} placeholder={"First Name: (Required)"} />
                                 </div>
                             </div>
 
@@ -140,7 +149,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">Last Name</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <input {...register('last_name', { required: true, pattern: regexPatterns.alphaNumeric })} className={errors.last_name && dirtyFields.last_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Last Name: (Required)"} />
+                                    <input {...register('last_name', { required: true })} className={errors.last_name && dirtyFields.last_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Last Name: (Required)"} />
                                 </div>
                             </div>
 
@@ -171,7 +180,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">Job Title</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <input  {...register('job_title', { required: true, pattern: regexPatterns.alphaNumeric })} className={errors.job_title && dirtyFields.job_title ? 'form-control is-invalid' : 'form-control'} placeholder={"Job Title: (Required)"} />
+                                    <input  {...register('job_title', { required: true })} className={errors.job_title && dirtyFields.job_title ? 'form-control is-invalid' : 'form-control'} placeholder={"Job Title: (Required)"} />
                                 </div>
                             </div>
 
@@ -201,7 +210,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                 </div>
                                 <div className="col-12 col-md-9">
                                     {salutations &&
-                                      <select {...register('salutation', { required: false })} defaultValue='' className={errors.salutation && dirtyFields.salutation ? 'form-select is-invalid' : 'form-select'}>
+                                      <select {...register('salutation', { required: false })} defaultValue={record?.salutation ?? ''} className={errors.salutation && dirtyFields.salutation ? 'form-select is-invalid' : 'form-select'}>
                                         <option value="">None</option>
                                         {salutations.map(name => <option key={name} value={name}>{name}</option>)}
                                       </select>
@@ -215,7 +224,7 @@ const ContactForm = ({ recordType, closeComponent }) => {
                                     <label className="form-label">Middle Name</label>
                                 </div>
                                 <div className="col-12 col-md-9">
-                                    <input {...register('middle_name', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.middle_name && dirtyFields.middle_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Middle Name: (Optional)"} />
+                                    <input {...register('middle_name', { required: false })} className={errors.middle_name && dirtyFields.middle_name ? 'form-control is-invalid' : 'form-control'} placeholder={"Middle Name: (Optional)"} />
                                 </div>
                             </div>
 
@@ -254,9 +263,9 @@ const ContactForm = ({ recordType, closeComponent }) => {
 
                     <div className={"text-end"}>
                         <div>
-                            <Buttontabi type='button' buttonClass={'warning float-start'} title={"Cancel and close"} onClick={() => cancelTask()} />
-                            <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />
-                            <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save Contact" : "Submitting..."} disabled={!isValid} />
+                            <Buttontabi type='button' buttonClass={'warning float-start'} title={record ? "Cancel" : "Cancel and close"} onClick={() => cancelTask()} />
+                            {!record && <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />}
+                            <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? record ? "Save changes" : "Save Contact" : "Submitting..."} disabled={!isValid && !errors.root} />
                         </div>
                     </div>
                 </form>

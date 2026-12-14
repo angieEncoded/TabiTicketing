@@ -9,10 +9,14 @@ import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData
 import RichTextEditForm from '../RichText/RichTextEditForm';
 import ClampedRichText from '../RichText/ClampedRichText';
 import FieldValue from '../Display/FieldValue';
+import useTicketLists from '../../hooks/useTicketLists';
 
 const TicketDetails = () => {
 
     const selectedTicket = useSelector(state => state.sticket.ticket);
+    const ticketLists = useTicketLists();
+    const statuses = ticketLists.statuses(selectedTicket?.status);
+    const types = ticketLists.types(selectedTicket?.ticket_type);
     const selectedCustomer = useSelector(state => state.scust.customer);
     const [isPending, setIsPending] = useState(false);
     const [editingField, setEditingField] = useState("empty");
@@ -222,19 +226,18 @@ const TicketDetails = () => {
                                         <label className="form-label">Ticket Status:<span className={'text-danger'}></span></label>
                                     </div>
                                     <div className="col-12 col-md-9">
-                                        <select   {...register('status', {
+                                        {statuses &&
+                                <select   {...register('status', {
                                             required: true,
                                             pattern: regexPatterns.alphaNumeric
                                         })}
                                             defaultValue={selectedTicket.status}
                                             className={errors.status && dirtyFields.status ? 'form-select is-invalid' : 'form-select'}>
-                                            {selectedTicket.customer ? <>
-                                                <option value={"OPEN"}>Open</option>
-                                                <option value={"INPROGRESS"}>In Progress</option>
-                                                <option value={"WAITINGONCUST"}>Waiting on Customer</option>
-                                            </> : <option value={"NONBILLABLE"}>Non-billable Call</option>}
-                                            <option value={"CLOSED"}>Closed</option>
+                                                                                        {statuses.filter(entry => entry.code === selectedTicket.status || entry.code === 'CLOSED'
+                                                || (selectedTicket.customer ? entry.code !== 'NONBILLABLE' : entry.code === 'NONBILLABLE'))
+                                                .map(entry => <option key={entry.code} value={entry.code}>{entry.name}</option>)}
                                         </select>
+                                }
                                     </div>
                                 </div>
                                 <div className="float-end">
@@ -248,11 +251,7 @@ const TicketDetails = () => {
                             <div className={"col-2"}><strong>Status:</strong></div>
                             <div className={"col-9"}>
 
-                                {selectedTicket.status === "OPEN" && "Open"}
-                                {selectedTicket.status === "INPROGRESS" && "In Progress"}
-                                {selectedTicket.status === "WAITINGONCUST" && "Waiting on Customer"}
-                                {selectedTicket.status === "CLOSED" && "Closed"}
-                                {selectedTicket.status === "NONBILLABLE" && "Non-billable Call"}
+                                {ticketLists.statusName(selectedTicket.status)}
 
 
                             </div>
@@ -334,17 +333,16 @@ const TicketDetails = () => {
                                         <label className="form-label">Ticket Type:<span className={'text-danger'}></span></label>
                                     </div>
                                     <div className="col-12 col-md-9">
-                                        <select   {...register('ticket_type', {
+                                        {types &&
+                                <select   {...register('ticket_type', {
                                             required: true,
                                             pattern: regexPatterns.alphaNumeric
                                         })}
                                             defaultValue={selectedTicket.ticket_type}
                                             className={errors.ticket_type && dirtyFields.ticket_type ? 'form-select is-invalid' : 'form-select'}>
-                                            <option value={"REMOTE"}>Remote</option>
-                                            <option value={"BUILD"}>Build</option>
-                                            <option value={"ONSITE"}>On Site</option>
-                                            <option value={"HYBRID"}>Hybrid</option>
+                                    {types.map(entry => <option key={entry.code} value={entry.code}>{entry.name}</option>)}
                                         </select>
+                                }
                                     </div>
                                 </div>
                                 <div className="float-end">
@@ -357,7 +355,7 @@ const TicketDetails = () => {
 
                         <div className="row mb-3">
                             <div className={"col-2"}><strong>Type:</strong></div>
-                            <div className={"col-9"}><FieldValue value={selectedTicket.ticket_type} /></div>
+                            <div className={"col-9"}><FieldValue value={ticketLists.typeName(selectedTicket.ticket_type)} /></div>
                             <div className={"col-1"}><i className="las la-edit icon-hover" onClick={() => swapToEditField("ticket_type", selectedTicket.ticket_type)}></i></div>
                         </div>
 

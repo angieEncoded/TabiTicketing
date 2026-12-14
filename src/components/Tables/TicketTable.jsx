@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ticketsActions } from '../../store/TicketSlice.js'
 import { toast } from 'react-toastify'
 import { useSelector, useDispatch } from 'react-redux'
 import Loading from '../LoadingScreens/Loading.jsx'
 import LargeModal from "../Modal/LargeModal.jsx"
-import COLUMNS from './columns/TicketColumns.jsx';
+import { ticketColumns } from './columns/TicketColumns.jsx'
+import useTicketLists from '../../hooks/useTicketLists'
 import { useReactTable, getCoreRowModel, flexRender, getPaginationRowModel, getFilteredRowModel } from '@tanstack/react-table'
 import ErrorAlert from "../ErrorAlert/ErrorAlert.jsx"
 import urls from "../../util/apiPaths.json";
@@ -28,11 +29,16 @@ const TicketTable = () => {
     const dispatch = useDispatch();
 
 
+    // a fresh array when the names arrive, so cells already worked out are redone
+    const { statusName } = useTicketLists();
+    const rows = useMemo(() => [...(ticketsForTable ?? [])], [ticketsForTable, statusName]);
+    const columns = useMemo(() => ticketColumns(statusName), [statusName]);
+
     // !!! TODO - add default sorting 
     const table = useReactTable({
         ...tableDefaults,
-        data: ticketsForTable,
-        columns: COLUMNS,
+        data: rows,
+        columns,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         getFilteredRowModel: getFilteredRowModel(),

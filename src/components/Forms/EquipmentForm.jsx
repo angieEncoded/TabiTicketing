@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form"
 import { useState, useEffect } from "react";
 import Buttontabi from "../Button/Buttontabi";
 import regexPatterns from "../../util/regexPatterns";
+import formDefaults from "../../util/formDefaults";
 import { toast } from "react-toastify";
 import { useSelector, useDispatch } from 'react-redux'
 import { getSelectedCustomerData } from "../../util/helperFunctions.js";
@@ -9,11 +10,14 @@ import urls from "../../util/apiPaths.json";
 import RichTextField from '../RichText/RichTextField';
 import usePickList from '../../hooks/usePickList';
 
-const EquipmentForm = ({recordType, closeComponent}) => {
+const FIELDS = ['equipment_type', 'vendor', 'model', 'serial_number', 'service_tag', 'os_type', 'os_version', 'internal_ip_address', 'notes', 'external_ip_address', 'subnet_mask', 'gateway', 'primary_dns', 'secondary_dns', 'tertiary_dns', 'sold_date', 'purchase_date', 'warranty_expires', 'end_of_life', 'install_date'];
+const DATES = ['sold_date', 'purchase_date', 'warranty_expires', 'end_of_life', 'install_date'];
+
+const EquipmentForm = ({recordType, closeComponent, record }) => {
 
     const [isPending, setIsPending] = useState(false);
-    const types = usePickList('equipment_type');
-    const makes = usePickList('equipment_vendor');
+    const types = usePickList('equipment_type', record?.equipment_type);
+    const makes = usePickList('equipment_vendor', record?.vendor);
     const selectedCustomer = useSelector(state => state.scust.customer);
     const dispatch = useDispatch();
 
@@ -24,10 +28,12 @@ const EquipmentForm = ({recordType, closeComponent}) => {
         control,
         reset,
         clearErrors,
+        setError,
         formState,
         formState: { errors, isValid, dirtyFields, isSubmitSuccessful },
     } = useForm({
         mode: 'onChange',
+        defaultValues: formDefaults(record, FIELDS, DATES),
     })
 
 
@@ -48,8 +54,8 @@ const EquipmentForm = ({recordType, closeComponent}) => {
 
         try {
 
-            const results = await fetch(`${urls.equipmentAPI}/${recordType}/${selectedCustomer.id}`, {
-                method: "POST",
+            const results = await fetch(record ? `${urls.equipmentAPI}/${record.id}` : `${urls.equipmentAPI}/${recordType}/${selectedCustomer.id}`, {
+                method: record ? "PUT" : "POST",
                 headers: {
                     "Content-Type": 'application/json'
                 },
@@ -61,6 +67,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
             if (!results.ok) {
                 // !!! TODO - logging here
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`${results.status}:${results.statusText}`);
                 return;
             }
@@ -71,12 +78,13 @@ const EquipmentForm = ({recordType, closeComponent}) => {
             if (serverResponse.error && serverResponse.error.length > 1) {
                 // !!! TODO - logging here
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`Server responded with: ${serverResponse.error}`);
                 return;
             }
 
             if (serverResponse.status == "200") {
-                toast.success(`Successfully added new equipment for ${selectedCustomer.customer_name}`);
+                toast.success(record ? 'Changes saved.' : `Successfully added new equipment for ${selectedCustomer.customer_name}`);
  
                 // Refresh the selected customer
                 if(recordType === 'customer'){
@@ -88,11 +96,13 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                 return;
             } else {
                 setIsPending(false);
+                setError("root.serverError", { type: "500" }) // keeps the form
                 toast.error(`${serverResponse.status} ${serverResponse.message}`);
                 return;
             }
         } catch (error) { // will capture if the server is down
             setIsPending(false)
+            setError("root.serverError", { type: "500" }) // keeps the form
             toast.error(`${error.message} - is the server down?`)
         }
     }
@@ -129,7 +139,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                             <div className="col-12 col-md-9">
                                 {types &&
                                   <select {...register('equipment_type', { required: true })} 
-                                  defaultValue='Laptop' className={errors.equipment_type && dirtyFields.equipment_type ? 'form-select is-invalid' : 'form-select'}>
+                                  defaultValue={record?.equipment_type ?? 'Laptop'} className={errors.equipment_type && dirtyFields.equipment_type ? 'form-select is-invalid' : 'form-select'}>
                                     {types.map(name => <option key={name} value={name}>{name}</option>)}
                                   </select>
                                 }
@@ -144,7 +154,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                             <div className="col-12 col-md-9">
                                 {makes &&
                                   <select {...register('vendor', { required: true })} 
-                                  defaultValue='Dell' className={errors.vendor && dirtyFields.vendor ? 'form-select is-invalid' : 'form-select'}>
+                                  defaultValue={record?.vendor ?? 'Dell'} className={errors.vendor && dirtyFields.vendor ? 'form-select is-invalid' : 'form-select'}>
                                     {makes.map(name => <option key={name} value={name}>{name}</option>)}
                                   </select>
                                 }
@@ -157,7 +167,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Model</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('model', { required: true, pattern: regexPatterns.alphaNumeric })} 
+                                <input {...register('model', { required: true })} 
                                 className={errors.model && dirtyFields.model ? 'form-control is-invalid' : 'form-control'} placeholder={"Model: (Required)"} />
                             </div>
                         </div>
@@ -167,7 +177,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Serial Number</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('serial_number', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.serial_number && dirtyFields.serial_number ? 'form-control is-invalid' : 'form-control'} placeholder={"Serial Number: (Required)"} />
+                                <input {...register('serial_number', { required: true })} className={errors.serial_number && dirtyFields.serial_number ? 'form-control is-invalid' : 'form-control'} placeholder={"Serial Number: (Required)"} />
                             </div>
                         </div> 
 
@@ -177,7 +187,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">PN/Service Tag</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('service_tag', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.service_tag && dirtyFields.service_tag ? 'form-control is-invalid' : 'form-control'} placeholder={"Product Number/Service Tag:(Optional)"} />
+                                <input {...register('service_tag', { required: false })} className={errors.service_tag && dirtyFields.service_tag ? 'form-control is-invalid' : 'form-control'} placeholder={"Product Number/Service Tag:(Optional)"} />
                             </div>
                         </div> 
 
@@ -187,7 +197,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">OS Type</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('os_type', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.os_type && dirtyFields.os_type ? 'form-control is-invalid' : 'form-control'} placeholder={"OS Type: (Optional)"} />
+                                <input {...register('os_type', { required: false })} className={errors.os_type && dirtyFields.os_type ? 'form-control is-invalid' : 'form-control'} placeholder={"OS Type: (Optional)"} />
                             </div>
                         </div>
 
@@ -197,7 +207,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">OS/Firmware Version</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('os_version', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.os_version && dirtyFields.os_version ? 'form-control is-invalid' : 'form-control'} placeholder={"OS/Firmware Version: (Optional)"} />
+                                <input {...register('os_version', { required: false })} className={errors.os_version && dirtyFields.os_version ? 'form-control is-invalid' : 'form-control'} placeholder={"OS/Firmware Version: (Optional)"} />
                             </div>
                         </div>
 
@@ -208,7 +218,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Internal IP Address</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('internal_ip_address', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.internal_ip_address && dirtyFields.internal_ip_address ? 'form-control is-invalid' : 'form-control'} placeholder={"Internal IP Address: (Optional)"} />
+                                <input {...register('internal_ip_address', { required: false })} className={errors.internal_ip_address && dirtyFields.internal_ip_address ? 'form-control is-invalid' : 'form-control'} placeholder={"Internal IP Address: (Optional)"} />
                             </div>
                         </div>
                         {/* ================= NOTES FIELD ====================== */}
@@ -232,7 +242,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">External IP Address</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('external_ip_address', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.external_ip_address && dirtyFields.external_ip_address ? 'form-control is-invalid' : 'form-control'} placeholder={"External IP Address: (Optional)"} />
+                                <input {...register('external_ip_address', { required: false })} className={errors.external_ip_address && dirtyFields.external_ip_address ? 'form-control is-invalid' : 'form-control'} placeholder={"External IP Address: (Optional)"} />
                             </div>
                         </div>
 
@@ -242,7 +252,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Subnet Mask</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('subnet_mask', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.subnet_mask && dirtyFields.subnet_mask ? 'form-control is-invalid' : 'form-control'} placeholder={"Subnet Mask: (Optional)"} />
+                                <input {...register('subnet_mask', { required: false })} className={errors.subnet_mask && dirtyFields.subnet_mask ? 'form-control is-invalid' : 'form-control'} placeholder={"Subnet Mask: (Optional)"} />
                             </div>
                         </div>       
                         
@@ -252,7 +262,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Gateway</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('gateway', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.gateway && dirtyFields.gateway ? 'form-control is-invalid' : 'form-control'} placeholder={"Gateway: (Optional)"} />
+                                <input {...register('gateway', { required: false })} className={errors.gateway && dirtyFields.gateway ? 'form-control is-invalid' : 'form-control'} placeholder={"Gateway: (Optional)"} />
                             </div>
                         </div>                                            
 
@@ -262,7 +272,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Primary DNS</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('primary_dns', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.primary_dns && dirtyFields.primary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Primary DNS: (Optional)"} />
+                                <input {...register('primary_dns', { required: false })} className={errors.primary_dns && dirtyFields.primary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Primary DNS: (Optional)"} />
                             </div>
                         </div>     
 
@@ -272,7 +282,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Secondary DNS</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('secondary_dns', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.secondary_dns && dirtyFields.secondary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Secondary DNS: (Optional)"} />
+                                <input {...register('secondary_dns', { required: false })} className={errors.secondary_dns && dirtyFields.secondary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Secondary DNS: (Optional)"} />
                             </div>
                         </div>    
 
@@ -282,7 +292,7 @@ const EquipmentForm = ({recordType, closeComponent}) => {
                                 <label className="form-label">Tertiary DNS</label>
                             </div>
                             <div className="col-12 col-md-9">
-                                <input {...register('tertiary_dns', { required: false, pattern: regexPatterns.alphaNumeric })} className={errors.tertiary_dns && dirtyFields.tertiary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Tertiary DNS: (Optional)"} />
+                                <input {...register('tertiary_dns', { required: false })} className={errors.tertiary_dns && dirtyFields.tertiary_dns ? 'form-control is-invalid' : 'form-control'} placeholder={"Tertiary DNS: (Optional)"} />
                             </div>
                         </div> 
 
@@ -347,9 +357,9 @@ const EquipmentForm = ({recordType, closeComponent}) => {
 
                         <div className={"text-end"}>
                             <div>
-                                <Buttontabi type='button' buttonClass={'warning float-start'} title={"Cancel and close"} onClick={() => cancelTask()} />
-                                <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />
-                                <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save Equipment" : "Submitting..."} disabled={!isValid} />
+                                <Buttontabi type='button' buttonClass={'warning float-start'} title={record ? "Cancel" : "Cancel and close"} onClick={() => cancelTask()} />
+                                {!record && <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />}
+                                <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? record ? "Save changes" : "Save Equipment" : "Submitting..."} disabled={!isValid && !errors.root} />
                             </div>
                         </div>
                     </form>

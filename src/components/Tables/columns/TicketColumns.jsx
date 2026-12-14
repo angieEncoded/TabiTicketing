@@ -57,4 +57,9 @@ const COLUMNS = [
     },
 ];
 
+// the same columns, showing each status by name
+export const ticketColumns = statusName => COLUMNS.map(column => column.accessorKey === 'status'
+    ? { id: 'status', header: 'Status', accessorFn: row => statusName(row.status), sortingFn: 'text' }
+    : column);
+
 export default COLUMNS

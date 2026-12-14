@@ -5,12 +5,16 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import DeleteLink from '../Display/DeleteLink';
+import { useCanEdit } from '../Display/CanEdit';
+import LicenseForm from '../Forms/LicenseForm';
 import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
 const LicenseCards = () => {
 
     const selectedCustomer = useSelector(state => state.scust.customer)
+    const canEdit = useCanEdit();
+    const [editingId, setEditingId] = useState(null);
 
     const [clipboard, setClipboard] = useState(false);
 
@@ -46,6 +50,15 @@ const LicenseCards = () => {
         toast.success(`Wire this up to download file ${filename}`)
     }
 
+    const editing = selectedCustomer?.licenses?.find(entry => entry.id === editingId);
+    if (editing) {
+        return (
+            <>
+                <h5 className="text-center baskerville-font mb-3">Edit license</h5>
+                <LicenseForm key={editing.id} recordType="customer" record={editing} closeComponent={() => setEditingId(null)} />
+            </>
+        );
+    }
 
     return (
         <>
@@ -98,7 +111,9 @@ const LicenseCards = () => {
                                     </ListGroup>
 
 
-                                <div className="text-end mt-2">
+                                <div className="d-flex justify-content-end gap-3 mt-2">
+                                    {canEdit &&
+                                        <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${license.product_name}`} onClick={() => setEditingId(license.id)}>Edit</button>}
                                     <DeleteLink url={`${urls.licenseAPI}/${license.id}`} what={license.product_name} customerId={selectedCustomer.id} />
                                 </div>
 

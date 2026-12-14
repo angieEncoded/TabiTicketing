@@ -5,6 +5,8 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import DeleteLink from '../Display/DeleteLink';
+import { useCanEdit } from '../Display/CanEdit';
+import EquipmentForm from '../Forms/EquipmentForm';
 import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
@@ -12,6 +14,8 @@ import FieldValue from '../Display/FieldValue';
 const EquipmentCards = () => {
 
     const selectedCustomer = useSelector(state => state.scust.customer)
+    const canEdit = useCanEdit();
+    const [editingId, setEditingId] = useState(null);
     const [clipboard, setClipboard] = useState(false);
 
     // handle these two timers with a reference
@@ -42,8 +46,15 @@ const EquipmentCards = () => {
         return;
     }
 
-
-
+    const editing = selectedCustomer?.equipment?.find(entry => entry.id === editingId);
+    if (editing) {
+        return (
+            <>
+                <h5 className="text-center baskerville-font mb-3">Edit equipment</h5>
+                <EquipmentForm key={editing.id} recordType="customer" record={editing} closeComponent={() => setEditingId(null)} />
+            </>
+        );
+    }
 
     return (
         <>
@@ -101,7 +112,9 @@ const EquipmentCards = () => {
                                 </ListGroup>
 
 
-                                <div className="text-end mt-2">
+                                <div className="d-flex justify-content-end gap-3 mt-2">
+                                    {canEdit &&
+                                        <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${equipment.vendor} ${equipment.model}`} onClick={() => setEditingId(equipment.id)}>Edit</button>}
                                     <DeleteLink url={`${urls.equipmentAPI}/${equipment.id}`} what={`${equipment.vendor} ${equipment.model}`} customerId={selectedCustomer.id} />
                                 </div>
 

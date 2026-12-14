@@ -28,16 +28,31 @@ const missing = { status: 404, message: "Record does not exist" };
 const taken = name => ({ status: 409, message: `${name} is already on that list.` });
 
 
-// every list, in alphabetical order
+// Every list. Most are alphabetical; those with codes keep the order they were added in,
+// and also report removed entries so old records can still be given their names.
 router.get("/", handle(async () => {
-    const items = await PickList.findAll({ order: [['name', 'ASC']] });
-    const lists = Object.fromEntries(Object.entries(LISTS).map(([key, { title, hint }]) => [key, {
-        title,
-        hint,
-        items: items.filter(item => item.list === key).map(item => ({ id: item.id, name: item.name, locked: isLocked(key, item.name) })),
-    }]));
+    const all = await PickList.findAll({ paranoid: false, order: [['name', 'ASC']] });
+    const lists = Object.fromEntries(Object.entries(LISTS).map(([key, { title, hint, codes, last = [] }]) => {
+        const entries = all.filter(item => item.list === key);
+        const items = entries.filter(item => !item.deletedAt);
+        if (codes) items.sort((a, b) => (last.indexOf(a.code) - last.indexOf(b.code)) || a.id - b.id);
+        return [key, {
+            title,
+            hint,
+            items: items.map(item => ({ id: item.id, name: item.name, ...(codes && { code: item.code }), locked: isLocked(key, item) })),
+            ...(codes && { removed: entries.filter(item => item.deletedAt).map(item => ({ name: item.name, code: item.code })) }),
+        }];
+    }));
     return { status: 200, message: "Successfully fetched", lists };
 }));
+
+// what records will store for a new entry: its name in capitals, numbered if that is taken
+const newCode = async (list, name) => {
+    const used = new Set((await PickList.findAll({ where: { list }, paranoid: false })).map(item => String(item.code).toUpperCase()));
+    let code = name.toUpperCase();
+    for (let n = 2; used.has(code); n++) code = `${name.toUpperCase()} ${n}`;
+    return code;
+};
 
 
 router.post("/:list", handle(async req => {
@@ -54,7 +69,8 @@ router.post("/:list", handle(async req => {
         await before.update({ name: value.name, updated_by: value.updated_by });
         return { status: 200, message: "Successfully saved", item: before };
     }
-    const item = await PickList.create({ uuid: uuidv4(), list, ...value });
+    const code = LISTS[list].codes ? await newCode(list, value.name) : null;
+    const item = await PickList.create({ uuid: uuidv4(), list, code, ...value });
     return { status: 200, message: "Successfully saved", item };
 }));
 
@@ -62,7 +78,7 @@ router.post("/:list", handle(async req => {
 router.put("/items/:id", handle(async req => {
     const item = await PickList.findByPk(req.params.id);
     if (!item) return missing;
-    if (isLocked(item.list, item.name)) return { status: 409, message: `${item.name} can't be renamed.` };
+    if (isLocked(item.list, item)) return { status: 409, message: `${item.name} can't be renamed.` };
     const { error, value } = schema.validate(req.body);
     if (error) return { status: 400, message: error.details.map(d => d.message).join(",") };
 
@@ -70,6 +86,8 @@ router.put("/items/:id", handle(async req => {
     if (other && other.id !== item.id) {
         // a removed entry still holds its name
         if (!other.deletedAt) return taken(other.name);
+        // ...and on a list with codes, records may still be showing it
+        if (LISTS[item.list].codes) return { status: 409, message: `${other.name} was removed from this list. Add it again to bring it back.` };
         await other.destroy({ force: true });
     }
     // pictures are filtered by their location, so a new name has to reach them too
@@ -82,7 +100,7 @@ router.put("/items/:id", handle(async req => {
 
 
 router.delete("/items/:id", softDelete(PickList, {
-    refuse: item => isLocked(item.list, item.name) && `${item.name} can't be removed.`,
+    refuse: item => isLocked(item.list, item) && `${item.name} can't be removed.`,
 }));
 
 

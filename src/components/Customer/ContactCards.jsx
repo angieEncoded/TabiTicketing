@@ -5,12 +5,16 @@ import ListGroup from 'react-bootstrap/ListGroup';
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import DeleteLink from '../Display/DeleteLink';
+import { useCanEdit } from '../Display/CanEdit';
+import ContactForm from '../Forms/ContactForm';
 import urls from '../../util/apiPaths.json';
 import FieldValue from '../Display/FieldValue';
 
 const ContactCards = () => {
 
     const selectedCustomer = useSelector(state => state.scust.customer)
+    const canEdit = useCanEdit();
+    const [editingId, setEditingId] = useState(null);
     const [clipboard, setClipboard] = useState(false);
 
     // handle these two timers with a reference
@@ -41,7 +45,15 @@ const ContactCards = () => {
         return;
     }
 
-
+    const editing = selectedCustomer?.contacts?.find(entry => entry.id === editingId);
+    if (editing) {
+        return (
+            <>
+                <h5 className="text-center baskerville-font mb-3">Edit contact</h5>
+                <ContactForm key={editing.id} recordType="customer" record={editing} closeComponent={() => setEditingId(null)} />
+            </>
+        );
+    }
 
     return (
         <>
@@ -110,7 +122,9 @@ const ContactCards = () => {
                                 </ListGroup>
 
 
-                                <div className="text-end mt-2">
+                                <div className="d-flex justify-content-end gap-3 mt-2">
+                                    {canEdit &&
+                                        <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Edit ${contact.first_name} ${contact.last_name}`} onClick={() => setEditingId(contact.id)}>Edit</button>}
                                     <DeleteLink url={`${urls.contactAPI}/${contact.id}`} what={`${contact.first_name} ${contact.last_name}`} customerId={selectedCustomer.id} />
                                 </div>
 

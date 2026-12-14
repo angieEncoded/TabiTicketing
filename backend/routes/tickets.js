@@ -1,4 +1,5 @@
 const express = require("express");
+const PickList = require('../models/PickList');
 const router = express.Router();
 const Ticket = require("../models/Ticket")
 const Technician = require("../models/User");
@@ -193,6 +194,12 @@ router.get("/:id", async (req, res, next) => {
 })
 
 
+// Phone tickets are Remote, unless the shop has taken that off its list of types
+const phoneTicketType = async transaction => {
+    const types = await PickList.findAll({ where: { list: 'ticket_type' }, order: [['id', 'ASC']], transaction });
+    return types.find(type => type.code === 'REMOTE')?.code ?? types[0]?.code ?? 'REMOTE';
+};
+
 // Open a ticket and start the clock on it in one go, for phone calls.
 // A non-billable call is from someone who isn't a customer, so no customer is attached.
 router.post("/quick", validateQuickTicket, async (req, res, next) => {
@@ -214,7 +221,7 @@ router.post("/quick", validateQuickTicket, async (req, res, next) => {
                 userId: req.user.id,
                 status: nonBillable ? 'NONBILLABLE' : 'OPEN',
                 priority: 'NORMAL',
-                ticket_type: 'REMOTE',
+                ticket_type: await phoneTicketType(transaction),
                 ticket_time: 0,
                 added_by,
                 updated_by,

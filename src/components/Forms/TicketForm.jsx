@@ -16,8 +16,13 @@ import Loading from '../LoadingScreens/Loading.jsx'
 import {tabActions} from "../../store/TabDisplaySlice.js";
 import urls from "../../util/apiPaths.json";
 import RichTextField from '../RichText/RichTextField';
+import useTicketLists from '../../hooks/useTicketLists';
 
 const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
+
+    const ticketLists = useTicketLists();
+    const statuses = ticketLists.statuses();
+    const types = ticketLists.types();
 
     // New tickets default to being assigned to whoever is logged in
     const loggedInUser = useSelector(state => state.auth.user?.id);
@@ -204,17 +209,16 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                                 <label className="form-label">Ticket Status:<span className={'text-danger'}></span></label>
                             </div>
                             <div className="col-12 col-md-9">
+                                {statuses &&
                                 <select   {...register('status', {
                                     required: true,
                                     pattern: regexPatterns.alphaNumeric
                                 })}
                                     defaultValue='OPEN'
                                     className={errors.status && dirtyFields.status ? 'form-select is-invalid' : 'form-select'}>
-                                    <option value={"OPEN"}>Open</option>
-                                    <option value={"INPROGRESS"}>In Progress</option>
-                                    <option value={"WAITINGONCUST"}>Waiting on Customer</option>
-                                    <option value={"CLOSED"}>Closed</option>
+                                    {statuses.filter(entry => entry.code !== 'NONBILLABLE').map(entry => <option key={entry.code} value={entry.code}>{entry.name}</option>)}
                                 </select>
+                                }
                             </div>
                         </div>
 
@@ -244,17 +248,16 @@ const TicketForm = ({ recordType, closeComponent, openNewTab }) => {
                                 <label className="form-label">Ticket Type:<span className={'text-danger'}></span></label>
                             </div>
                             <div className="col-12 col-md-9">
+                                {types &&
                                 <select   {...register('ticket_type', {
                                     required: true,
                                     pattern: regexPatterns.alphaNumeric
                                 })}
-                                    defaultValue='OPEN'
+                                    defaultValue={types[0]?.code}
                                     className={errors.ticket_type && dirtyFields.ticket_type ? 'form-select is-invalid' : 'form-select'}>
-                                    <option value={"REMOTE"}>Remote</option>
-                                    <option value={"BUILD"}>Build</option>
-                                    <option value={"ONSITE"}>On Site</option>
-                                    <option value={"HYBRID"}>Hybrid</option>
+                                    {types.map(entry => <option key={entry.code} value={entry.code}>{entry.name}</option>)}
                                 </select>
+                                }
                             </div>
                         </div>
 

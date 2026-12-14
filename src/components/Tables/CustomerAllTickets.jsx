@@ -6,19 +6,17 @@ import { useReactTable, getCoreRowModel, getPaginationRowModel, getFilteredRowMo
 import Loading from '../LoadingScreens/Loading.jsx'
 import urls from '../../util/apiPaths.json'
 import { tableDefaults } from '../../util/emptyValues';
+import useTicketLists from '../../hooks/useTicketLists';
 
-const statusNames = {
-    OPEN: 'Open', INPROGRESS: 'In Progress', WAITINGONCUST: 'Waiting on Customer', CLOSED: 'Closed', NONBILLABLE: 'Non-billable Call',
-};
 const statusColor = { OPEN: 'primary', INPROGRESS: 'info', WAITINGONCUST: 'warning', CLOSED: 'secondary' };
 // only the priorities that should catch the eye
 const urgent = { HIGH: 'High', CRITICAL: 'Critical' };
 const day = value => new Date(value).toLocaleDateString('en-US');
 
-const COLUMNS = [
+const columnsFor = statusName => [
     { header: 'Ticket#', accessorKey: 'id' },
     { header: 'Title', accessorKey: 'title' },
-    { header: 'Status', accessorFn: row => statusNames[row.status] ?? row.status },
+    { header: 'Status', accessorFn: row => statusName(row.status) },
     { header: 'Priority', accessorKey: 'priority' },
     { header: 'Opened', accessorFn: row => day(row.createdAt) },
     { header: 'Last Touched', accessorFn: row => day(row.updatedAt) },
@@ -63,12 +61,15 @@ const CustomerAllTickets = ({ customerId, active, onOpenTicket }) => {
         return () => { stale = true; };
     }, [active, customerId]);
 
-    const shown = useMemo(() => (tickets ?? []).filter(filters.find(f => f.key === filter).keep), [tickets, filter]);
+    const { statusName } = useTicketLists();
+    const columns = useMemo(() => columnsFor(statusName), [statusName]);
+    // a fresh array when the names arrive, so rows already worked out are redone
+    const shown = useMemo(() => (tickets ?? []).filter(filters.find(f => f.key === filter).keep), [tickets, filter, statusName]);
 
     const table = useReactTable({
         ...tableDefaults,
         data: shown,
-        columns: COLUMNS,
+        columns,
         getCoreRowModel: getCoreRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
@@ -106,7 +107,7 @@ const CustomerAllTickets = ({ customerId, active, onOpenTicket }) => {
                         <ListGroup.Item action as="button" type="button" key={ticket.id} onClick={() => onOpenTicket(ticket.id)}>
                             <div className="d-flex flex-wrap align-items-center gap-2">
                                 <strong>{ticket.title}</strong>
-                                <Badge bg={statusColor[ticket.status] ?? 'secondary'}>{row.getValue('Status')}</Badge>
+                                <Badge bg={statusColor[ticket.status] ?? 'info'}>{row.getValue('Status')}</Badge>
                                 {urgent[ticket.priority] && <Badge bg="danger">{urgent[ticket.priority]}</Badge>}
                             </div>
                             <div className="small text-muted">
