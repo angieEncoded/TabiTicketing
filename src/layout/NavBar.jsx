@@ -14,6 +14,7 @@ import { authenticationActions } from '../store/AuthenticationSlice'
 import { logout } from '../util/authApi'
 import ChangePasswordModal from '../components/Authentication/ChangePasswordModal'
 import { APP_NAME, useBranding } from '../util/branding'
+import NotificationBell from '../components/Notifications/NotificationBell'
 import QuickTicket from '../components/Ticket/QuickTicket'
 import CanEdit from '../components/Display/CanEdit'
 
@@ -76,6 +77,7 @@ const NavBar = () => {
 
                         {/* User Login Controls */}
                         <Nav>
+                            <NotificationBell />
                             <NavLink className={({ isActive }) => `btn btn-sm align-self-center me-md-2 ${isActive ? 'btn-light' : 'btn-outline-light'}`} to="/calendar">
                                 <i className="las la-calendar-alt fs-5 align-middle"></i> Calendar
                             </NavLink>

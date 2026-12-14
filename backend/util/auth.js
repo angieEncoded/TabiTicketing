@@ -15,6 +15,8 @@ const publicUser = (user) => ({
     job_title: user.job_title,
     theme: user.theme || 'LIGHT',
     default_visit_type: user.default_visit_type || 'ONSITE',
+    notify_unassigned: Boolean(user.notify_unassigned),
+    email_notifications: Boolean(user.email_notifications),
     must_change_password: Boolean(user.must_change_password),
     can_edit: canEdit(user),
 });

@@ -22,6 +22,7 @@ const TicketTime = require("../models/TicketTime");
 const TicketHistory = require("../models/TicketHistory");
 const User = require("../models/User");
 const Project = require("../models/Project");
+const notify = require('../util/notify');
 
 // The person posting a comment or starting a task is whoever is logged in,
 // never a user id sent by the browser
@@ -269,6 +270,7 @@ router.post("/:id", validateNewTicket, async (req, res, next) => {
     try {
 
         const ticket = await Ticket.create({ uuid: uuidv4(), customerId: id, ticket_time: 0, ...data });
+        await notify.ticketOpened(ticket.id, req.user);
         return res.json({ status: 200, message: "Successfully saved", ticket: ticket });
 
     } catch (error) {
@@ -288,14 +290,19 @@ router.put("/:id", validateTicketPut, async (req, res, next) => {
         data.contactId = null;
     }
 
+    if (data.userId === '-1') {
+        data.userId = null;
+    }
+
     const { id } = req.params;
 
     try {
 
+        const before = await Ticket.findByPk(id, { attributes: ['status', 'userId'] });
+
         // remember when it was closed, and forget that if it is reopened
         delete data.closed_at; // only ever set here
         if (data.status) {
-            const before = await Ticket.findByPk(id, { attributes: ['status'] });
             if (before && (before.status === 'CLOSED') !== (data.status === 'CLOSED')) {
                 data.closed_at = data.status === 'CLOSED' ? new Date() : null;
             }
@@ -314,6 +321,11 @@ router.put("/:id", validateTicketPut, async (req, res, next) => {
             }
             return updated;
         });
+
+        if (before && data.userId !== undefined && Number(data.userId) !== Number(before.userId)) {
+            await notify.ticketAssigned(id, req.user);
+        }
+        if (data.status === 'CLOSED') await notify.ticketClosed(id);
 
         return res.json({ status: 200, message: "Successfully updated", ticket: ticket, stoppedTasks });
 
@@ -396,6 +408,7 @@ router.post("/comment/:id", setUserFromSession, validateTicketComment, async (re
             ...data,
             ticketId: id,
         });
+        await notify.commentAdded(id, req.user);
 
         return res.json({ status: 200, message: "Successfully saved your comment.", ticketComment: ticketComment });
 

@@ -41,6 +41,7 @@ const Vendor = require("./models/Vendor");
 const VendorContact = require("./models/VendorContact");
 const CustomerVendor = require("./models/CustomerVendor");
 const Server = require("./models/Server");
+const Notification = require("./models/Notification");
 
 
 // Each on-call week is one person's
@@ -98,6 +99,10 @@ TicketComment.belongsTo(Ticket, {constraints: true, onDelete: 'NO ACTION'});
 TicketComment.belongsTo(User, {constraints: true, onDelete: 'NO ACTION'});
 Ticket.hasMany(TicketComment);
 User.hasMany(TicketComment);
+
+// a notification is for one person, about one ticket, and goes if either is ever removed for good
+Notification.belongsTo(User, {constraints: true, onDelete: 'CASCADE'});
+Notification.belongsTo(Ticket, {constraints: true, onDelete: 'CASCADE'});
 
 // A ticket time belongs to a ticket and a user
 TicketTime.belongsTo(Ticket, {constraints: true, onDelete:'NO ACTION'});
@@ -188,6 +193,8 @@ const vendorRoutes = require("./routes/vendors");
 const serverRoutes = require("./routes/servers");
 const pickListRoutes = require("./routes/picklists");
 const settingsRoutes = require("./routes/settings");
+const notificationRoutes = require("./routes/notifications");
+const { closeStreams, startEmailing } = require("./util/notify");
 const brandingRoutes = require("./routes/branding");
 const appSettings = require("./util/appSettings");
 const { requireAuth, requireEditAccess, stampAuditFields } = require('./util/auth');
@@ -302,6 +309,8 @@ api.use((req, res, next) => {
     next();
 });
 
+// ahead of the view only check: marking your own alerts read is open to everyone
+api.use('/notifications', notificationRoutes);
 api.use(requireEditAccess);
 
 // also what upload forms read to refuse an oversized file before sending it
@@ -375,6 +384,7 @@ const start = async () => {
     await db.sync(IN_DEV ? { alter: true } : {});
     await runMigrations();
     await appSettings.apply();
+    startEmailing();
 
     const port = Number(process.env.PORT) || 8080;
     const host = process.env.HOST || undefined; // undefined listens on every network interface
@@ -385,6 +395,7 @@ const start = async () => {
     // systemd sends SIGTERM to stop or restart the service: finish open requests, then exit
     const shutdown = (signal) => {
         console.log(`${signal} received, shutting down`);
+        closeStreams();
         server.close(() => {
             db.close().finally(() => process.exit(0));
         });

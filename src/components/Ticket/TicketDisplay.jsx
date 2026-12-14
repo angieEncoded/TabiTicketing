@@ -14,6 +14,7 @@ import Buttontabi from '../Button/Buttontabi.jsx'
 import TicketContactInfo from './TicketContactInfo.jsx'
 import TicketVisits from '../Schedule/TicketVisits.jsx'
 import CanEdit from '../Display/CanEdit'
+import { markTicketNotificationsRead } from '../../util/notifications'
 
 const TicketDisplay = ({ id }) => {
 
@@ -47,6 +48,7 @@ const TicketDisplay = ({ id }) => {
             }
         }
         getData();
+        markTicketNotificationsRead(id); // you are looking at it now
     }, []);
 
     return (

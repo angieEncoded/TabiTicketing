@@ -5,6 +5,8 @@ import Loading from '../components/LoadingScreens/Loading.jsx'
 import { authenticationActions } from '../store/AuthenticationSlice'
 import { fetchCurrentUser, savePreferences } from '../util/authApi'
 import { applyTheme } from '../util/theme'
+import PopupControl from '../components/Notifications/PopupControl'
+import { useNotifications } from '../util/notifications'
 
 
 const themes = [
@@ -18,6 +20,7 @@ const Profile = () => {
 
   const [preferences, setPreferences] = useState(null);
   const dispatch = useDispatch();
+  const { emailAvailable } = useNotifications();
 
   // asked for afresh, since the calendar can change one of these too
   useEffect(() => {
@@ -70,6 +73,26 @@ const Profile = () => {
           <option value="ONSITE">On site</option>
           <option value="REMOTE">Remote</option>
         </select>
+      </div>
+
+      <div className="form-background mb-3">
+        <h3 className="fs-6 fw-bold">Notifications</h3>
+        <p className="small">You're told when a ticket is assigned to you or someone comments on one of yours.</p>
+        <div className="mb-3"><PopupControl /></div>
+
+        {['1', 'true'].includes(String(preferences.is_technician)) &&
+          <div className="form-check">
+            <input type="checkbox" id="notify-unassigned" className="form-check-input" checked={Boolean(preferences.notify_unassigned)}
+              onChange={e => save({ notify_unassigned: e.target.checked })} />
+            <label className="form-check-label" htmlFor="notify-unassigned">Also tell me about new tickets nobody is assigned to</label>
+          </div>}
+
+        {emailAvailable &&
+          <div className="form-check">
+            <input type="checkbox" id="email-notifications" className="form-check-input" checked={Boolean(preferences.email_notifications)}
+              onChange={e => save({ email_notifications: e.target.checked })} />
+            <label className="form-check-label" htmlFor="email-notifications">Email me the ones I haven't seen after 5 minutes</label>
+          </div>}
       </div>
     </div>
   )

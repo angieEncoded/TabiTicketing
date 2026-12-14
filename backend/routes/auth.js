@@ -92,6 +92,8 @@ router.get("/me", requireAuth, (req, res) => {
 const PREFERENCES = {
     theme: ['LIGHT', 'DARK', 'AUTO'],
     default_visit_type: ['ONSITE', 'REMOTE'],
+    notify_unassigned: [true, false],
+    email_notifications: [true, false],
 };
 
 router.put("/preferences", requireAuth, async (req, res, next) => {

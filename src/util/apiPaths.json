@@ -21,5 +21,6 @@
     "verificationsAPI": "/api/verifications",
     "reportsAPI": "/api/reports",
     "knowledgeBaseAPI": "/api/knowledge-base",
-    "settingsAPI": "/api/settings"
+    "settingsAPI": "/api/settings",
+    "notificationsAPI": "/api/notifications"
 }

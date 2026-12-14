@@ -18,6 +18,8 @@ const User = db.define('user', {
     is_technician:  {type: Sequelize.STRING, allowNull: false},
     notes: {type: Sequelize.TEXT('medium'), allowNull: true},
     theme: {type: Sequelize.STRING, allowNull: false, defaultValue: 'LIGHT'}, // LIGHT, DARK or AUTO
+    notify_unassigned: {type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true},
+    email_notifications: {type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false},
     default_visit_type: {type: Sequelize.STRING, allowNull: false, defaultValue: 'ONSITE'},
     password_hash: {type: Sequelize.STRING(255), allowNull: true},
     last_login: {type: Sequelize.DATE, allowNull: true},

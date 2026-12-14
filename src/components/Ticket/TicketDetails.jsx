@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import Buttontabi from '../Button/Buttontabi';
 import { useForm } from "react-hook-form"
 import regexPatterns from '../../util/regexPatterns';
-import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData } from "../../util/helperFunctions";
+import { getSelectedTicketData, getSelectedCustomerData, getTicketQueueTableData, getTechnicianData } from "../../util/helperFunctions";
 import RichTextEditForm from '../RichText/RichTextEditForm';
 import ClampedRichText from '../RichText/ClampedRichText';
 import FieldValue from '../Display/FieldValue';
@@ -18,6 +18,7 @@ const TicketDetails = () => {
     const statuses = ticketLists.statuses(selectedTicket?.status);
     const types = ticketLists.types(selectedTicket?.ticket_type);
     const selectedCustomer = useSelector(state => state.scust.customer);
+    const technicians = useSelector(state => state.technicians.technicians);
     const [isPending, setIsPending] = useState(false);
     const [editingField, setEditingField] = useState("empty");
 
@@ -45,6 +46,16 @@ const TicketDetails = () => {
     const swapToNormalField = () => {
         setEditingField("empty");
     }
+
+    const editAssignee = async () => {
+        const results = await getTechnicianData(dispatch);
+        if (results.status !== 200) { toast.error(`${results.status} - ${results.message}`); return; }
+        swapToEditField("userId");
+    }
+
+    // whoever has it now stays on offer, even if they're no longer listed as a technician
+    const assignee = selectedTicket?.user;
+    const assigneeChoices = assignee && !technicians?.some(t => t.id === assignee.id) ? [...(technicians ?? []), assignee] : technicians ?? [];
 
     const onSubmit = async (formData) => {
 
@@ -322,6 +333,35 @@ const TicketDetails = () => {
 
                     }
 
+
+                    {editingField === "userId" ?
+                        <div className="row mb-3">
+                            <form onSubmit={handleSubmit(onSubmit)}>
+                                {/* ================= ASSIGNED TECHNICIAN ====================== */}
+                                <div className="mb-3 row  align-items-center">
+                                    <div className="col-12 col-md-3">
+                                        <label className="form-label" htmlFor="ticket-assignee">Assigned to:</label>
+                                    </div>
+                                    <div className="col-12 col-md-9">
+                                        <select id="ticket-assignee" {...register('userId')} defaultValue={selectedTicket.userId ?? -1} className="form-select">
+                                            <option value={-1}>UNASSIGNED</option>
+                                            {assigneeChoices.map(t => <option key={t.id} value={t.id}>{t.first_name} {t.last_name}</option>)}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="float-end">
+                                    <Buttontabi type='button' buttonClass={'secondary btn-sm'} title={"Cancel"} onClick={swapToNormalField} />
+                                    <Buttontabi type='submit' buttonClass={'logo btn-sm'} title={!isPending ? "Save Edit" : "Submitting..."} />
+                                </div>
+                            </form>
+                        </div>
+                        :
+                        <div className="row mb-3">
+                            <div className={"col-2"}><strong>Assigned:</strong></div>
+                            <div className={"col-9"}><FieldValue value={assignee ? `${assignee.first_name} ${assignee.last_name}` : 'Unassigned'} /></div>
+                            <div className={"col-1"}><i className="las la-edit icon-hover" onClick={editAssignee}></i></div>
+                        </div>
+                    }
 
                     {editingField && editingField === "ticket_type" ?
                         <div className="row mb-3">
