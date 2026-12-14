@@ -57,8 +57,9 @@ const DeleteLink = ({ url, what, detail, note, label = 'Delete', customerId, onD
   if (!canEdit) return null;
 
   return (
+    // inline-flex so the link lines up with any Edit link beside it
     // clicks stay here, so deleting a table row doesn't also open it
-    <span onClick={event => event.stopPropagation()}>
+    <span className="d-inline-flex" onClick={event => event.stopPropagation()}>
       {!confirming ?
         <button type="button" className="btn btn-link btn-sm text-danger p-0" aria-label={`Delete ${fullName}`}
           onClick={() => setConfirming(true)}>{label}</button>

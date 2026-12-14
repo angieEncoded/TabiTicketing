@@ -3,6 +3,7 @@ const router = express.Router();
 const Joi = require('joi');
 const { v4: uuidv4 } = require('uuid');
 const PickList = require("../models/PickList");
+const Picture = require("../models/Picture");
 const softDelete = require('../util/softDelete');
 const { LISTS, isLocked } = require("../util/pickLists");
 
@@ -30,8 +31,9 @@ const taken = name => ({ status: 409, message: `${name} is already on that list.
 // every list, in alphabetical order
 router.get("/", handle(async () => {
     const items = await PickList.findAll({ order: [['name', 'ASC']] });
-    const lists = Object.fromEntries(Object.entries(LISTS).map(([key, { title }]) => [key, {
+    const lists = Object.fromEntries(Object.entries(LISTS).map(([key, { title, hint }]) => [key, {
         title,
+        hint,
         items: items.filter(item => item.list === key).map(item => ({ id: item.id, name: item.name, locked: isLocked(key, item.name) })),
     }]));
     return { status: 200, message: "Successfully fetched", lists };
@@ -69,6 +71,10 @@ router.put("/items/:id", handle(async req => {
         // a removed entry still holds its name
         if (!other.deletedAt) return taken(other.name);
         await other.destroy({ force: true });
+    }
+    // pictures are filtered by their location, so a new name has to reach them too
+    if (item.list === 'picture_location') {
+        await Picture.update({ location: value.name, updated_by: value.updated_by }, { where: { location: item.name }, paranoid: false });
     }
     await item.update(value);
     return { status: 200, message: "Successfully updated", item };

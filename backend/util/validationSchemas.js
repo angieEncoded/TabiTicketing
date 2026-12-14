@@ -173,14 +173,23 @@ module.exports.licenseSchema = Joi.object({
     updated_by: Joi.string().required(),
 })
 
+// editing a picture that is already saved
+module.exports.pictureDetailsSchema = Joi.object({
+    title: Joi.string().trim().max(255).required(),
+    location: Joi.string().trim().max(255).allow('').required(),
+    notes: Joi.string().allow('').required(),
+    added_by: Joi.string(),
+    updated_by: Joi.string().required(),
+})
+
 module.exports.pictureSchema = Joi.object({
-    title: Joi.string().required(),
-    location: Joi.string().allow(''),
+    title: Joi.string().max(255).required(),
+    location: Joi.string().max(255).allow(''),
     notes: Joi.string().allow(''),
     customer_name: Joi.string().required(),
     picture_file: Joi.object({
         mimetype: Joi.string().valid('image/jpeg', 'image/png', 'image/gif').required(),
-        size: Joi.number().max(10 * 1024 * 1024).required(), // 10MB limit
+        size: Joi.number().required(), // the upload limit is enforced by multer
     }).unknown(true), // Allow other multer properties
     added_by: Joi.string().required(),
     updated_by: Joi.string().required(),

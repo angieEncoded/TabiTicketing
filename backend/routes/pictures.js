@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Picture = require("../models/Picture")
 const logger = require('../util/logger');
+const { pictureDetailsSchema } = require('../util/validationSchemas');
 const { v4: uuidv4 } = require('uuid');
 const { validateNewCustomer, validateExistingCustomer, validateNewPicture } = require("../util/validationHelpers")
 const { stampAuditFields } = require('../util/auth');
@@ -55,6 +56,24 @@ router.post('/:recordType/:id', upload.single('picture_file'), stampAuditFields,
          return res.json({ status: 500, message: error.message })
     }
 
+})
+
+
+// What a picture is called, where it was taken and the notes. The file itself stays as it is.
+router.put('/:id', async (req, res) => {
+    const { error, value } = pictureDetailsSchema.validate(req.body);
+    if (error) return res.json({ status: 400, message: error.details.map(d => d.message).join(",") });
+
+    try {
+        const picture = await Picture.findByPk(req.params.id);
+        if (!picture) return res.json({ status: 404, message: "Record does not exist" });
+
+        const { title, location, notes, updated_by } = value;
+        await picture.update({ title, location, notes, updated_by });
+        return res.json({ status: 200, message: "Successfully updated", customerPicture: picture });
+    } catch (error) {
+        return res.json({ status: 500, message: error.message });
+    }
 })
 
 
