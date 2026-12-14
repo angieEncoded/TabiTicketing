@@ -1,5 +1,5 @@
 import { useForm, Controller } from "react-hook-form"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSelector } from 'react-redux';
 import Buttontabi from "../Button/Buttontabi";
 import regexPatterns from "../../util/regexPatterns";
@@ -15,6 +15,7 @@ const CustomerForm = () => {
     const [isPending, setIsPending] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [customerId, setCustomerId] = useState(0);
+    const saving = useRef(false); // a second click can land before the button is greyed out
 
     const selectedCustomerForModal = useSelector(state => state.scust.customer);
 
@@ -35,6 +36,8 @@ const CustomerForm = () => {
 
     const onSubmit = async (formData) => {
 
+        if (saving.current) return;
+        saving.current = true;
         setIsPending(true); // invoke our spinner
         setShowModal(false) // Don't depend on the form state, it doesn't track server validation
 
@@ -75,6 +78,7 @@ const CustomerForm = () => {
                 toast.success(`Successfully added ${serverResponse.customer.customer_name}`);
                 setCustomerId(serverResponse.customer.id);
                 setShowModal(true); // Just show the modal here, we know we are successful at this time. 
+                reset(); // or Save would add the same customer again. A failed save keeps what was typed
                 setIsPending(false);
                 return;
             } else {
@@ -85,6 +89,8 @@ const CustomerForm = () => {
         } catch (error) { // will capture if the server is down
             setIsPending(false)
             toast.error(`${error.message} - is the server down?`)
+        } finally {
+            saving.current = false;
         }
     }
 
@@ -334,7 +340,7 @@ const CustomerForm = () => {
                     <div className={"text-end"}>
                         <div>
                             <Buttontabi type='button' buttonClass={'secondary'} title={"Clear Form"} onClick={() => reset()} />
-                            <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save Customer" : "Submitting..."} disabled={!isValid} />
+                            <Buttontabi type='submit' buttonClass={'logo'} title={!isPending ? "Save Customer" : "Submitting..."} disabled={!isValid || isPending} />
                         </div>
                     </div>
                 </form>
