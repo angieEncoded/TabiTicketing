@@ -63,7 +63,8 @@ const NotificationBell = () => {
       </NavDropdown>
 
       <LargeModal showFormModal={ticketId !== null} hideFormModal={close} title="Ticket">
-        <TicketDisplay key={ticketId} id={ticketId} />
+        {/* nothing to load once it's closing, or it would ask for a ticket with no number */}
+        {ticketId !== null && <TicketDisplay key={ticketId} id={ticketId} />}
       </LargeModal>
     </>
   )
