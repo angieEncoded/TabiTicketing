@@ -44,7 +44,7 @@ router.get("/", async (req, res, next) => {
 // Add a new customer
 router.post("/", validateNewCustomer, async (req, res, next) => {
     const data = req.body;
-    console.log(data)
+    // console.log(data)
     try {
         const customer = await Customer.create({
             uuid: uuidv4(),
@@ -94,9 +94,9 @@ router.get("/:id", async (req, res, next) => {
 // Update a customer
 router.put("/:id", validateCustomerPut, async (req, res, next) => {
 
-    console.log("got into the put")
+    // console.log("got into the put")
     const data = req.body;
-    console.log(data)
+    // console.log(data)
     if (data.contactId === '') {
         data.contactId = null;
     }

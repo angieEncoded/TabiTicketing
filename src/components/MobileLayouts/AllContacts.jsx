@@ -40,7 +40,7 @@ const AllContacts = () => {
             try {
                 setIsPending(true)
                 const results = await getAllContactsData(); // reach out to the helper function
-                console.log(results)
+                // console.log(results)
                 if (results.status === 200) {
                     setContacts({ contacts: results.contacts.contacts })
                     setIsPending(false);

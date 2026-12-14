@@ -53,7 +53,7 @@ router.post('/:recordType/:id', validateNewContact, async (req,res,next)=> {
         
         if(recordType === 'customer'){ 
             const customerContacts = await Contact.create({uuid: uuidv4(), customerId: id, ...data})
-            console.log(customerContacts);
+            // console.log(customerContacts);
             return res.json({status: 200, message: "Successfully saved", customerContacts: customerContacts });
         }
 

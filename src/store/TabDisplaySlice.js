@@ -9,7 +9,7 @@ const tabSlice = createSlice({
     initialState: initialTabState,
     reducers: {
         loadTabData(state, data) {
-            console.log(data)
+            // console.log(data)
             state = data.payload
         }
     }

@@ -21,7 +21,7 @@ const TicketTable = () => {
     const [showModal, setShowModal] = useState(false);
     const [selectedTicket, setSelectedTicket] = useState(false);
 
-    console.log()
+    // console.log()
 
     // Grab items from the slices
     const ticketsForTable = useSelector(state => state.ticket.tickets);

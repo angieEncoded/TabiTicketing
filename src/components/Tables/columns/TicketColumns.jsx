@@ -44,7 +44,7 @@ const COLUMNS = [
         header: 'Ticket Time',
         // The cell property is specifically for rendering the UI (icons, JSX)
         cell: (info) => {
-            console.log(info.getValue())
+            // console.log(info.getValue())
             const hours = Math.floor(info.getValue() / 60);
             const minutes = info.getValue() % 60;
             return `${hours}h ${minutes}m`; // e.g., "5/7/2026"
