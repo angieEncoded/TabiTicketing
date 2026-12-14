@@ -12,8 +12,10 @@
   transition: width 0.2s ease;
 }
 
+/* Open under the mouse, or while someone is tabbing through it. Not just because a clicked
+   link still has focus, which would hold it open after the mouse has left. */
 .sidebar-cont:hover,
-.sidebar-cont:focus-within {
+.sidebar-cont:has(:focus-visible) {
   width: 200px;
 }
 
